@@ -479,7 +479,9 @@ def trova_segnalazioni(prossime, campionati, stato, bc, bt):
     for i, p in enumerate(prossime):
         if not p.get("corner"):
             continue
-        c = campionati[p["campionato"]]
+        c = campionati.get(p["campionato"])
+        if c is None:
+            continue
         p1, p2, pg = 0.45, 0.28, 0.55
         if p.get("q1") and p.get("qx") and p.get("q2"):
             s_ = 1 / p["q1"] + 1 / p["qx"] + 1 / p["q2"]
@@ -549,7 +551,11 @@ def main():
                         if p["campionato"] in campionati
                         and p["casa"] in campionati[p["campionato"]]["squadre"]
                         and p["trasferta"] in campionati[p["campionato"]]["squadre"]]
-    segnalazioni = trova_segnalazioni(prossime, campionati, stato, bc, bt)
+    try:
+        segnalazioni = trova_segnalazioni(prossime, campionati, stato, bc, bt)
+    except Exception as e:  # senza segnalazioni il sito si aggiorna lo stesso
+        print(f"ATTENZIONE segnalazioni non calcolate: {type(e).__name__}: {e}")
+        segnalazioni = []
     dati = {"bc": list(map(float, bc)), "bt": list(map(float, bt)), "campionati": campionati,
             "segnalazioni": segnalazioni,
             "aggiornato": datetime.now(ZoneInfo("Europe/Rome")).strftime("%d/%m/%Y %H:%M"),

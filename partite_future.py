@@ -165,7 +165,7 @@ def quote_corner(chiave, partite):
                         merc, linea, periodo, esiti = info[str(mid)]
                         for oid, es in (mk.get("outcomes") or {}).items():
                             lato = esiti.get(str(oid))
-                            pr = prezzo(es.get("players"))
+                            pr = prezzo(es.get("players")) if isinstance(es, dict) else None
                             if lato and pr and pr > 1:
                                 (p.setdefault("corner", {}).setdefault(merc, {})
                                   .setdefault(f"{linea:.1f}", {}).setdefault(lato, {}))[bk] = pr
@@ -274,7 +274,10 @@ def main():
         if partite:
             break          # basta il primo bookmaker che ha quote
 
-    quote_corner(chiave, partite)
+    try:
+        quote_corner(chiave, partite)
+    except Exception as e:  # le quote corner non devono bloccare l'aggiornamento del sito
+        print(f"ATTENZIONE quote corner non scaricate: {type(e).__name__}: {e}")
 
     if any(not p["casa_op"] for p in partite.values()):
         nomi = nomi_partite(chiave, ora, [f for f, p in partite.items() if not p["casa_op"]])
