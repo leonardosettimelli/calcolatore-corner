@@ -87,9 +87,19 @@ def chiama(path, chiave, **params):
     return None
 
 
+CHIAVI_QUOTE = ("bookmakerOdds", "bookmakers", "odds")
+
+
+def quote_di(fx):
+    for k in CHIAVI_QUOTE:
+        if isinstance(fx.get(k), dict):
+            return fx[k]
+    return {}
+
+
 def trova_partite(dati):
     if isinstance(dati, dict):
-        if "fixtureId" in dati and "bookmakerOdds" in dati:
+        if "fixtureId" in dati and any(k in dati for k in CHIAVI_QUOTE):
             return [dati]
         return [p for v in dati.values() for p in trova_partite(v)]
     if isinstance(dati, list):
@@ -126,6 +136,7 @@ def main():
     info = mercati(chiave)
     if not info:
         sys.exit("Elenco mercati non ricevuto.")
+    print("Mercati 1X2 / O-U 2,5 riconosciuti:", {k: v[0] for k, v in info.items()})
     storico = pd.read_csv("dati/partite.csv")
     storico["stagione"] = storico.stagione.astype(str).str.zfill(4)
     ora = datetime.now(timezone.utc)
@@ -135,14 +146,20 @@ def main():
         for i in range(0, len(ids), 5):
             gruppo = ",".join(str(t) for t in ids[i:i + 5])
             dati = chiama("/odds-by-tournaments", chiave, bookmaker=book, tournamentIds=gruppo)
-            for fx in trova_partite(dati or []):
+            trovate = trova_partite(dati or [])
+            n_quote = 0
+            print(f"[{book}] tornei {gruppo}: risposta {type(dati).__name__}, partite trovate {len(trovate)}")
+            if dati and not trovate:
+                testo = json.dumps(dati)[:600]
+                print(f"   inizio risposta: {testo}")
+            for fx in trovate:
                 fid = fx["fixtureId"]
                 inizio = pd.Timestamp(fx.get("startTime"))
                 inizio = inizio.tz_localize("UTC") if inizio.tzinfo is None else inizio.tz_convert("UTC")
                 if not (ora < inizio < ora + timedelta(days=GIORNI)) or fid in partite:
                     continue
                 q = {}
-                for _, cont in (fx.get("bookmakerOdds") or {}).items():
+                for _, cont in quote_di(fx).items():
                     for mid, mk in (cont.get("markets") or {}).items():
                         if str(mid) not in info:
                             continue
@@ -159,6 +176,10 @@ def main():
                             if k:
                                 q[k] = pr
                 if not {"q1", "qx", "q2"} <= set(q):
+                    if n_quote == 0:
+                        mk = list((next(iter(quote_di(fx).values()), {}) or {}).get("markets", {}))[:15]
+                        print(f"   senza quote 1X2: {fx.get('participant1Name')} - {fx.get('participant2Name')} | mercati: {mk}")
+                    n_quote += 1
                     continue
                 partite[fid] = {"torneo": fx.get("tournamentId"), "casa_op": fx.get("participant1Name"),
                                 "trasferta_op": fx.get("participant2Name"), "inizio": inizio.isoformat(),
