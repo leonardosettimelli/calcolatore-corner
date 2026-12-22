@@ -44,7 +44,16 @@ SOSTITUZIONI = {"man ": "manchester ", "nott'm": "nottingham", "ath ": "athletic
                 "betis": "real betis", "sociedad": "real sociedad", "leverkusen": "bayer leverkusen",
                 "dortmund": "borussia dortmund", "st. gilloise": "union saint gilloise",
                 "st ": "saint ", "for sittard": "fortuna sittard", "sp lisbon": "sporting lisbon",
-                "sp braga": "braga", "sp gijon": "sporting gijon", "peterboro": "peterborough"}
+                "sp braga": "braga", "sp gijon": "sporting gijon", "peterboro": "peterborough",
+                # nomi italiani usati da Betaland
+                "bayern monaco": "bayern munich", "siviglia": "sevilla", "colonia": "koln", "friburgo": "freiburg",
+                "magonza": "mainz", "norimberga": "nurnberg", "amburgo": "hamburg", "stoccarda": "stuttgart",
+                "francoforte": "eintracht frankfurt", "lipsia": "leipzig", "brema": "werder bremen",
+                "maiorca": "mallorca", "saragozza": "zaragoza", "nizza": "nice", "marsiglia": "marseille",
+                "lione": "lyon", "tolosa": "toulouse", "strasburgo": "strasbourg", "lilla": "lille",
+                "psg": "paris saint germain", "anversa": "antwerp", "bruges": "club brugge", "gand": "gent",
+                "siviglia ": "sevilla ", "atletico madrid": "atletico madrid", "celta vigo": "celta",
+                "real saragozza": "zaragoza", "dusseldorf": "fortuna dusseldorf"}
 
 
 def normalizza(nome):
@@ -218,6 +227,48 @@ def trova_fixture(dati):
     return []
 
 
+FILE_BETALAND = "dati/betaland.json"
+ORE_VALIDITA_BETALAND = 12
+
+
+def unisci_betaland(risultato, ora):
+    """Aggiunge le quote corner Betaland (caricate dal Mac con betaland.py) alle partite."""
+    if not os.path.exists(FILE_BETALAND):
+        print("Betaland: nessun file di quote.")
+        return None
+    with open(FILE_BETALAND) as f:
+        dati = json.load(f)
+    quando = pd.Timestamp(dati["aggiornato"]).tz_convert("UTC")
+    if ora - quando > timedelta(hours=ORE_VALIDITA_BETALAND):
+        print(f"Betaland: quote troppo vecchie ({quando}), non le uso.")
+        return None
+    unite = 0
+    for r in risultato:
+        t = pd.Timestamp(r["inizio"])
+        migliore, punti_max = None, 0.0
+        for b in dati["partite"]:
+            if b.get("campionato") != r["campionato"] or not b.get("inizio") or " - " not in b.get("nome", ""):
+                continue
+            if abs((pd.Timestamp(b["inizio"]) - t).total_seconds()) > 3 * 3600:
+                continue
+            casa_b, tras_b = b["nome"].split(" - ", 1)
+            nomi_c = r["nome"].split(" - ", 1) if " - " in r["nome"] else [r["casa"], r["trasferta"]]
+            pc = max(somiglianza(casa_b, nomi_c[0]), somiglianza(casa_b, r["casa"]))
+            pt = max(somiglianza(tras_b, nomi_c[1]), somiglianza(tras_b, r["trasferta"]))
+            if min(pc, pt) >= 0.45 and pc + pt > punti_max:
+                migliore, punti_max = b, pc + pt
+        if migliore is None or punti_max < 1.1:
+            continue
+        unite += 1
+        for merc, linee in migliore["corner"].items():
+            for linea, lati in linee.items():
+                for lato, q in lati.items():
+                    (r.setdefault("corner", {}).setdefault(merc, {}).setdefault(linea, {})
+                      .setdefault(lato, {}))["betaland.it"] = q
+    print(f"Betaland: quote unite a {unite} partite su {len(risultato)} (file delle {dati['aggiornato']}).")
+    return dati["aggiornato"]
+
+
 def main():
     chiave = os.environ.get("ODDSPAPI_KEY") or getpass.getpass("API key OddsPapi: ").strip()
     info = mercati(chiave)
@@ -306,9 +357,15 @@ def main():
                           **{k: p.get(k) for k in ("q1", "qx", "q2", "qo", "qu")}, "fonte": p["bookmaker"],
                           "corner": p.get("corner", {})})
     risultato.sort(key=lambda x: x["inizio"])
+    betaland_ora = None
+    try:
+        betaland_ora = unisci_betaland(risultato, ora)
+    except Exception as e:  # Betaland non deve bloccare l'aggiornamento
+        print(f"ATTENZIONE quote Betaland non unite: {type(e).__name__}: {e}")
     os.makedirs("dati", exist_ok=True)
     with open(FILE_OUT, "w") as f:
-        json.dump({"aggiornato": ora.isoformat(), "partite": risultato}, f, ensure_ascii=False, indent=1)
+        json.dump({"aggiornato": ora.isoformat(), "betaland": betaland_ora, "partite": risultato},
+                  f, ensure_ascii=False, indent=1)
     print(f"Prossime partite: {len(risultato)} salvate in {FILE_OUT}")
     if saltate:
         print(f"Non abbinate ai dati statistici ({len(saltate)}):")

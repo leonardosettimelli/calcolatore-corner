@@ -42,6 +42,11 @@ TEMPLATE = r'''<!DOCTYPE html>
   .lato-segn { position: sticky; top: 12px; max-height: calc(100vh - 24px); display: flex; flex-direction: column; margin: 0; }
   .lato-segn .prossime { overflow-y: auto; flex: 1; max-height: none; }
   .filtri { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+  .tab { flex: 1; padding: 9px 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg);
+         color: var(--ink); font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; min-height: 44px; }
+  .tab.sel { background: var(--accent); color: var(--card); border-color: var(--accent); }
+  .tab small { font-weight: 400; }
   .giorno-s { font-size: 12px; font-weight: 700; color: var(--muted); padding: 10px 8px 4px; text-transform: capitalize; }
   .chk { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); grid-column: 1 / -1;
          text-transform: none; letter-spacing: 0; font-weight: 400; margin: 0; }
@@ -184,7 +189,7 @@ TEMPLATE = r'''<!DOCTYPE html>
 
   <section class="card" id="sez-mercato">
     <h2 id="titolo-mercato"></h2>
-    <p class="hint" style="margin:0 0 12px">Tocca un riquadro sopra per cambiare mercato. Per ogni linea: <b>quota reale</b> secondo il modello e <b>"gioca da"</b> = quota minima per avere valore (reale + vantaggio minimo e valore minimo % scelti nei filtri). Sotto, le quote di Snai, Eurobet e Goldbet: in verde quelle sopra "gioca da". La barra mostra la probabilità di Over e di Under.</p>
+    <p class="hint" style="margin:0 0 12px">Tocca un riquadro sopra per cambiare mercato. Per ogni linea: <b>quota reale</b> secondo il modello e <b>"gioca da"</b> = quota minima per avere valore (reale + vantaggio minimo e valore minimo % scelti nei filtri). Sotto, le quote di Snai, Eurobet, Goldbet e Betaland: in verde quelle sopra "gioca da". La barra mostra la probabilità di Over e di Under.</p>
     <div class="mercato-h"><span>OVER</span><span class="c">LINEA · PROBABILITÀ</span><span class="d">UNDER</span></div>
     <div id="righe"></div>
   </section>
@@ -195,8 +200,12 @@ TEMPLATE = r'''<!DOCTYPE html>
   </section>
   </div>
   <aside class="card lato-segn" id="sez-segn" hidden>
-    <h2>Segnalazioni <small id="n-segn"></small></h2>
-    <p class="hint" style="margin:0 0 8px">In ordine di orario. Una linea compare se la quota supera la reale sia di almeno il vantaggio minimo sia del valore minimo %. Tocca una riga per aprire la partita.</p>
+    <div class="tabs">
+      <button class="tab sel" data-v="valore">Valore <small id="n-segn"></small></button>
+      <button class="tab" data-v="betaland">Controlla su Betaland <small id="n-bl"></small></button>
+    </div>
+    <p class="hint" id="spiega-segn" style="margin:0 0 8px"></p>
+    <p class="hint" id="info-betaland" style="margin:0 0 8px"></p>
     <div class="grid filtri">
       <div><label for="f-diff">Vantaggio minimo</label><select id="f-diff">
         <option value="0.05">+0,05</option><option value="0.10">+0,10</option><option value="0.15" selected>+0,15</option>
@@ -212,7 +221,7 @@ TEMPLATE = r'''<!DOCTYPE html>
       <div><label for="f-lato">Over / Under</label><select id="f-lato"><option value="">Entrambi</option>
         <option value="over">Solo Over</option><option value="under">Solo Under</option></select></div>
       <div><label for="f-book">Bookmaker</label><select id="f-book"><option value="">Tutti</option>
-        <option value="snai.it">Snai</option><option value="eurobet.it">Eurobet</option><option value="goldbet.it">Goldbet</option></select></div>
+        <option value="snai.it">Snai</option><option value="eurobet.it">Eurobet</option><option value="goldbet.it">Goldbet</option><option value="betaland.it">Betaland</option></select></div>
       <div><label for="f-camp">Campionato</label><select id="f-camp"><option value="">Tutti</option></select></div>
       <div><label for="f-dist">Linea vicina agli attesi</label><select id="f-dist">
         <option value="1">entro ±1 corner</option><option value="1.5">entro ±1,5 corner</option>
@@ -270,7 +279,7 @@ function riempiSquadre() {
 }
 
 let mercato = "tot", ultimo = null, attuale = null;
-const BOOK = {"snai.it": "Snai", "eurobet.it": "Eurobet", "goldbet.it": "Goldbet"};
+const BOOK = {"snai.it": "Snai", "eurobet.it": "Eurobet", "goldbet.it": "Goldbet", "betaland.it": "Betaland"};
 const CHIAVE_M = {tot: "corner", casa: "corner_casa", osp: "corner_ospite"};
 function quoteBook(L, lato, minima) {
   if (attuale === null) return "";
@@ -359,19 +368,43 @@ function leggiFiltri() {
           lato: $("f-lato").value, book: $("f-book").value, camp: $("f-camp").value,
           dist: parseFloat($("f-dist").value), anom: $("f-anom").checked};
 }
+let vista = "valore";
+function filtroBase(x, f) {
+  return (!f.merc || x.mercato === f.merc) && (!f.lato || x.lato === f.lato) &&
+    (!f.camp || x.campionato === f.camp) && x.dist <= f.dist + 1e-9;
+}
+const passa = (x, f) => x.diff >= f.diff - 1e-9 && x.quota / x.reale - 1 >= f.ev - 1e-9;
+const ordina = el => el.slice().sort((a, b) => a.inizio.localeCompare(b.inizio) || b.diff - a.diff);
 function segnFiltrate() {
   const f = leggiFiltri();
-  const el = (DATI.segnalazioni || []).filter(x => x.diff >= f.diff - 1e-9 &&
+  return ordina((DATI.segnalazioni || []).filter(x => filtroBase(x, f) && passa(x, f) &&
     (f.qmin === null || x.quota >= f.qmin) && (f.qmax === null || x.quota <= f.qmax) &&
-    (!f.merc || x.mercato === f.merc) && (!f.lato || x.lato === f.lato) &&
-    (!f.book || x.bookmaker === f.book) && (!f.camp || x.campionato === f.camp) &&
-    x.quota / x.reale - 1 >= f.ev - 1e-9 && x.dist <= f.dist + 1e-9 && (f.anom || x.quota / x.reale - 1 <= 0.4));
-  return el.slice().sort((a, b) => a.inizio.localeCompare(b.inizio) || b.diff - a.diff);
+    (!f.book || x.bookmaker === f.book) && (f.anom || x.quota / x.reale - 1 <= 0.4)));
+}
+function daControllare() {
+  // linee in cui nessun bookmaker ha valore, ma il migliore è vicino alla quota reale:
+  // Betaland, che spesso paga di più, potrebbe superare "gioca da"
+  const f = leggiFiltri(), gruppi = new Map();
+  for (const x of DATI.segnalazioni || []) {
+    if (!filtroBase(x, f)) continue;
+    const k = `${x.i}|${x.mercato}|${x.linea}|${x.lato}`, g = gruppi.get(k);
+    if (!g) gruppi.set(k, {...x, quote: {[x.bookmaker]: x.quota}, ok: passa(x, f)});
+    else { g.quote[x.bookmaker] = x.quota; g.ok = g.ok || passa(x, f); if (x.quota > g.quota) Object.assign(g, {quota: x.quota, bookmaker: x.bookmaker}); }
+  }
+  return ordina([...gruppi.values()].filter(g => {
+    const soglia = Math.max(g.reale + f.diff, g.reale * (1 + f.ev));
+    g.soglia = soglia;
+    return !g.ok && !g.quote["betaland.it"] && (f.qmin === null || soglia >= f.qmin) && (f.qmax === null || soglia <= f.qmax);
+  }));
 }
 function disegnaSegnalazioni() {
   DIFF = parseFloat($("f-diff").value); EV = parseFloat($("f-ev").value) / 100;
-  const el = segnFiltrate();
-  $("n-segn").textContent = `· ${el.length}`;
+  const val = segnFiltrate(), bl = daControllare();
+  $("n-segn").textContent = `· ${val.length}`; $("n-bl").textContent = `· ${bl.length}`;
+  const el = vista === "valore" ? val : bl;
+  $("spiega-segn").innerHTML = vista === "valore"
+    ? "In ordine di orario. La quota di un bookmaker supera la reale di almeno il vantaggio minimo <b>e</b> del valore minimo %. Tocca una riga per aprire la partita."
+    : "Nessuno tra Snai, Eurobet e Goldbet ha valore, ma il migliore è vicino alla quota reale. Apri Betaland: se paga almeno <b>gioca da</b>, c'è valore.";
   $("riep-segn").textContent = el.length ? "" : "Nessuna linea con questi filtri.";
   let giornoPrec = "";
   $("lista-segn").innerHTML = el.map((x, k) => {
@@ -384,18 +417,23 @@ function disegnaSegnalazioni() {
       <span><span class="g">${x.lato === "over" ? "Over" : "Under"} ${x.linea.replace(".", ",")} · ${NOME_M[x.mercato]}${esc(squadra)}</span><br>
       <span class="s">${quando.split(" ").pop()} · ${esc(x.partita)} · ${esc(x.campionato)}</span><br>
       <span class="s">quota reale ${f2(x.reale)} · corner attesi ${f2(x.attesi)}</span></span>
-      <span class="d">${BOOK[x.bookmaker] || esc(x.bookmaker)} ${f2(x.quota)}<br>
-      <span class="s">+${f2(x.diff)} · valore +${Math.round((x.quota / x.reale - 1) * 100)}%</span>${x.sospetta ? `<br><span class="warn">controlla la linea</span>` : ""}</span>
+      ${vista === "valore" ? `<span class="d">${BOOK[x.bookmaker] || esc(x.bookmaker)} ${f2(x.quota)}<br>
+      <span class="s">+${f2(x.diff)} · valore +${Math.round((x.quota / x.reale - 1) * 100)}%</span>${x.sospetta ? `<br><span class="warn">controlla la linea</span>` : ""}</span>`
+      : `<span class="d">Betaland da ${f2(x.soglia)}<br><span class="s">miglior: ${BOOK[x.bookmaker] || esc(x.bookmaker)} ${f2(x.quota)}</span></span>`}
     </button>`;
   }).join("");
-  segnCorrenti = el;
+  segnCorrenti = val; vistaCorrente = el;
   if (DATI.prossime && DATI.prossime.length) disegnaLista();
   mostraMercato();
 }
-let segnCorrenti = [];
+let segnCorrenti = [], vistaCorrente = [];
 function avviaSegnalazioni() {
   if (!(DATI.segnalazioni || []).length) return;
   $("sez-segn").hidden = false;
+  if (DATI.betaland) {
+    const d = new Date(DATI.betaland);
+    $("info-betaland").innerHTML = `Quote Betaland lette alle <b>${d.toLocaleTimeString("it-IT", {hour: "2-digit", minute: "2-digit"})}</b> del ${d.getDate()}/${d.getMonth() + 1}: ricontrolla la quota prima di giocare.`;
+  } else $("info-betaland").textContent = "Quote Betaland non disponibili: lancia betaland.py sul Mac.";
   const camps = [...new Set(DATI.segnalazioni.map(x => x.campionato))].sort();
   $("f-camp").innerHTML += camps.map(c => `<option>${esc(c)}</option>`).join("");
   try {
@@ -408,8 +446,13 @@ function avviaSegnalazioni() {
   });
   $("lista-segn").addEventListener("click", e => {
     const b = e.target.closest(".segn"); if (!b) return;
-    const x = segnCorrenti[+b.dataset.k]; scegli(x.i, M_DA_CHIAVE[x.mercato]);
+    const x = vistaCorrente[+b.dataset.k]; scegli(x.i, M_DA_CHIAVE[x.mercato]);
   });
+  document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => {
+    vista = t.dataset.v;
+    document.querySelectorAll(".tab").forEach(u => u.classList.toggle("sel", u === t));
+    disegnaSegnalazioni();
+  }));
   disegnaSegnalazioni();
 }
 
@@ -505,7 +548,7 @@ def trova_segnalazioni(prossime, campionati, stato, bc, bt):
                         continue
                     reale = 1 / prob
                     for book, q in quote.items():
-                        if q >= reale:
+                        if q >= reale * 0.97:   # anche poco sotto: servono per la lista Betaland
                             out.append({"i": i, "partita": p["nome"], "inizio": p["inizio"], "campionato": p["campionato"],
                                         "mercato": merc, "linea": linea, "lato": lato, "bookmaker": book,
                                         "quota": q, "reale": round(reale, 3), "diff": round(q - reale, 3),
@@ -544,10 +587,12 @@ def main():
             "r_tot": r_recente(prev, "corner", camp), "r_casa": r_recente(prev, "corner_casa", camp),
             "r_osp": r_recente(prev, "corner_ospite", camp), "squadre": squadre,
             "media_tot": round(m["cc"].s / m["cc"].w + m["ct"].s / m["ct"].w, 2)}
-    prossime = []
+    prossime, betaland = [], None
     if os.path.exists("dati/partite_future.json"):
         with open("dati/partite_future.json") as f:
-            prossime = [p for p in json.load(f)["partite"]
+            pf_dati = json.load(f)
+            betaland = pf_dati.get("betaland")
+            prossime = [p for p in pf_dati["partite"]
                         if p["campionato"] in campionati
                         and p["casa"] in campionati[p["campionato"]]["squadre"]
                         and p["trasferta"] in campionati[p["campionato"]]["squadre"]]
@@ -557,7 +602,7 @@ def main():
         print(f"ATTENZIONE segnalazioni non calcolate: {type(e).__name__}: {e}")
         segnalazioni = []
     dati = {"bc": list(map(float, bc)), "bt": list(map(float, bt)), "campionati": campionati,
-            "segnalazioni": segnalazioni,
+            "segnalazioni": segnalazioni, "betaland": betaland,
             "aggiornato": datetime.now(ZoneInfo("Europe/Rome")).strftime("%d/%m/%Y %H:%M"),
             "prossime": prossime}
 
