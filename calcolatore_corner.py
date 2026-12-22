@@ -37,7 +37,21 @@ TEMPLATE = r'''<!DOCTYPE html>
   * { box-sizing: border-box; min-width: 0; }
   body { margin: 0; background: var(--bg); color: var(--ink);
          font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-  main { max-width: 980px; margin: 0 auto; padding: 28px 20px 60px; }
+  main { max-width: 1400px; margin: 0 auto; padding: 28px 20px 60px; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 16px; align-items: start; }
+  .lato-segn { position: sticky; top: 12px; max-height: calc(100vh - 24px); display: flex; flex-direction: column; margin: 0; }
+  .lato-segn .prossime { overflow-y: auto; flex: 1; max-height: none; }
+  .filtri { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .giorno-s { font-size: 12px; font-weight: 700; color: var(--muted); padding: 10px 8px 4px; text-transform: capitalize; }
+  .chk { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); grid-column: 1 / -1;
+         text-transform: none; letter-spacing: 0; font-weight: 400; margin: 0; }
+  .chk input { width: auto; }
+  .book .no { opacity: .55; }
+  @media (max-width: 1000px) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+    .lato-segn { position: static; max-height: none; order: -1; }
+    .lato-segn .prossime { max-height: 60vh; }
+  }
   h1 { font-size: 24px; margin: 0 0 4px; letter-spacing: -0.01em; }
   .sub { color: var(--muted); margin: 0 0 22px; }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; margin-bottom: 16px; }
@@ -127,29 +141,8 @@ TEMPLATE = r'''<!DOCTYPE html>
   <h1>Calcolatore corner</h1>
   <p class="sub" id="sub"></p>
 
-  <section class="card" id="sez-segn" hidden>
-    <h2>Segnalazioni <small id="n-segn"></small></h2>
-    <p class="hint" style="margin:0 0 8px">Linee in cui un bookmaker paga più della quota reale del modello, secondo i filtri. Tocca una riga per aprire la partita.</p>
-    <div class="grid filtri">
-      <div><label for="f-diff">Vantaggio minimo</label><select id="f-diff">
-        <option value="0.05">+0,05</option><option value="0.10">+0,10</option><option value="0.15" selected>+0,15</option>
-        <option value="0.20">+0,20</option><option value="0.25">+0,25</option><option value="0.30">+0,30</option>
-        <option value="0.40">+0,40</option><option value="0.50">+0,50</option></select></div>
-      <div><label for="f-qmin">Quota min</label><input id="f-qmin" inputmode="decimal" placeholder="es. 1.70"></div>
-      <div><label for="f-qmax">Quota max</label><input id="f-qmax" inputmode="decimal" placeholder="es. 2.40"></div>
-      <div><label for="f-merc">Mercato</label><select id="f-merc"><option value="">Tutti</option>
-        <option value="corner">Corner totali</option><option value="corner_casa">Corner casa</option><option value="corner_ospite">Corner ospite</option></select></div>
-      <div><label for="f-lato">Over / Under</label><select id="f-lato"><option value="">Entrambi</option>
-        <option value="over">Solo Over</option><option value="under">Solo Under</option></select></div>
-      <div><label for="f-book">Bookmaker</label><select id="f-book"><option value="">Tutti</option>
-        <option value="snai.it">Snai</option><option value="eurobet.it">Eurobet</option><option value="goldbet.it">Goldbet</option></select></div>
-      <div><label for="f-camp">Campionato</label><select id="f-camp"><option value="">Tutti</option></select></div>
-      <div><label for="f-ord">Ordina per</label><select id="f-ord"><option value="diff">Vantaggio</option><option value="ora">Orario</option></select></div>
-    </div>
-    <p class="hint" id="riep-segn" style="margin:10px 0 0"></p>
-    <div class="prossime" id="lista-segn"></div>
-  </section>
-
+  <div class="layout">
+  <div class="col-main">
   <section class="card" id="sez-prossime" hidden>
     <h2>Prossime partite <small id="n-prossime"></small></h2>
     <div class="riga-cerca">
@@ -196,6 +189,34 @@ TEMPLATE = r'''<!DOCTYPE html>
     <p style="margin:0 0 6px"><strong>Come si usa:</strong> se la quota di un bookmaker è uguale o superiore a "gioca da", secondo il modello c'è valore.</p>
     <p class="warn" style="margin:0">Nel backtest le quote reali di questo modello sono risultate precise <em>quanto</em> quelle dei bookmaker, non di più. Usalo in prova, senza soldi, e annota le quote trovate.</p>
   </section>
+  </div>
+  <aside class="card lato-segn" id="sez-segn" hidden>
+    <h2>Segnalazioni <small id="n-segn"></small></h2>
+    <p class="hint" style="margin:0 0 8px">In ordine di orario. Solo linee vicine ai corner attesi, dove un bookmaker paga più della quota reale. Tocca una riga per aprire la partita.</p>
+    <div class="grid filtri">
+      <div><label for="f-diff">Vantaggio minimo</label><select id="f-diff">
+        <option value="0.05">+0,05</option><option value="0.10">+0,10</option><option value="0.15" selected>+0,15</option>
+        <option value="0.20">+0,20</option><option value="0.25">+0,25</option><option value="0.30">+0,30</option>
+        <option value="0.40">+0,40</option><option value="0.50">+0,50</option></select></div>
+      <div><label for="f-qmin">Quota min</label><input id="f-qmin" inputmode="decimal" placeholder="es. 1.70"></div>
+      <div><label for="f-qmax">Quota max</label><input id="f-qmax" inputmode="decimal" placeholder="es. 2.40"></div>
+      <div><label for="f-merc">Mercato</label><select id="f-merc"><option value="">Tutti</option>
+        <option value="corner">Corner totali</option><option value="corner_casa">Corner casa</option><option value="corner_ospite">Corner ospite</option></select></div>
+      <div><label for="f-lato">Over / Under</label><select id="f-lato"><option value="">Entrambi</option>
+        <option value="over">Solo Over</option><option value="under">Solo Under</option></select></div>
+      <div><label for="f-book">Bookmaker</label><select id="f-book"><option value="">Tutti</option>
+        <option value="snai.it">Snai</option><option value="eurobet.it">Eurobet</option><option value="goldbet.it">Goldbet</option></select></div>
+      <div><label for="f-camp">Campionato</label><select id="f-camp"><option value="">Tutti</option></select></div>
+      <div><label for="f-dist">Linea vicina agli attesi</label><select id="f-dist">
+        <option value="1">entro ±1 corner</option><option value="1.5" selected>entro ±1,5 corner</option>
+        <option value="2">entro ±2 corner</option><option value="99">tutte</option></select></div>
+      <label class="chk"><input type="checkbox" id="f-anom"> Mostra anche errori enormi (oltre +0,60, quasi sempre dati sbagliati)</label>
+    </div>
+    <p class="hint" id="riep-segn" style="margin:10px 0 0"></p>
+    <div class="prossime" id="lista-segn"></div>
+  </aside>
+
+  </div>
 </main>
 
 <script>
@@ -245,10 +266,12 @@ const BOOK = {"snai.it": "Snai", "eurobet.it": "Eurobet", "goldbet.it": "Goldbet
 const CHIAVE_M = {tot: "corner", casa: "corner_casa", osp: "corner_ospite"};
 function quoteBook(L, lato, minima) {
   if (attuale === null) return "";
-  const q = DATI.prossime[attuale].corner?.[CHIAVE_M[mercato]]?.[L.toFixed(1)]?.[lato];
-  if (!q) return "";
-  return `<div class="book">${Object.entries(q).sort((a, b) => b[1] - a[1]).map(([b, v]) =>
-    `<span class="${v >= minima ? "ok" : ""}">${BOOK[b] || esc(b)} ${f2(v)}${v >= minima ? " ✓" : ""}</span>`).join(" · ")}</div>`;
+  const q = DATI.prossime[attuale].corner?.[CHIAVE_M[mercato]]?.[L.toFixed(1)]?.[lato] || {};
+  return `<div class="book">${Object.keys(BOOK).map(b => {
+    const v = q[b];
+    if (!v) return `<span class="no">${BOOK[b]} –</span>`;
+    return `<span class="${v >= minima ? "ok" : ""}">${BOOK[b]} ${f2(v)}${v >= minima ? " ✓" : ""}</span>`;
+  }).join(" · ")}</div>`;
 }
 function righe(mu, r) {
   const base = Math.round(mu) + 0.5;
@@ -321,34 +344,40 @@ function disegnaLista() {
 }
 const NOME_M = {corner: "Corner totali", corner_casa: "Corner casa", corner_ospite: "Corner ospite"};
 const M_DA_CHIAVE = {corner: "tot", corner_casa: "casa", corner_ospite: "osp"};
-const FILTRI = ["f-diff", "f-qmin", "f-qmax", "f-merc", "f-lato", "f-book", "f-camp", "f-ord"];
+const FILTRI = ["f-diff", "f-qmin", "f-qmax", "f-merc", "f-lato", "f-book", "f-camp", "f-dist", "f-anom"];
 function leggiFiltri() {
   const n = id => { const v = parseFloat(String($(id).value).replace(",", ".")); return isFinite(v) ? v : null; };
   return {diff: parseFloat($("f-diff").value), qmin: n("f-qmin"), qmax: n("f-qmax"), merc: $("f-merc").value,
-          lato: $("f-lato").value, book: $("f-book").value, camp: $("f-camp").value, ord: $("f-ord").value};
+          lato: $("f-lato").value, book: $("f-book").value, camp: $("f-camp").value,
+          dist: parseFloat($("f-dist").value), anom: $("f-anom").checked};
 }
 function segnFiltrate() {
   const f = leggiFiltri();
   const el = (DATI.segnalazioni || []).filter(x => x.diff >= f.diff - 1e-9 &&
     (f.qmin === null || x.quota >= f.qmin) && (f.qmax === null || x.quota <= f.qmax) &&
     (!f.merc || x.mercato === f.merc) && (!f.lato || x.lato === f.lato) &&
-    (!f.book || x.bookmaker === f.book) && (!f.camp || x.campionato === f.camp));
-  return f.ord === "ora" ? el.slice().sort((a, b) => a.inizio.localeCompare(b.inizio) || b.diff - a.diff) : el;
+    (!f.book || x.bookmaker === f.book) && (!f.camp || x.campionato === f.camp) &&
+    x.dist <= f.dist + 1e-9 && (f.anom || x.diff <= 0.6));
+  return el.slice().sort((a, b) => a.inizio.localeCompare(b.inizio) || b.diff - a.diff);
 }
 function disegnaSegnalazioni() {
   DIFF = parseFloat($("f-diff").value);
   const el = segnFiltrate();
   $("n-segn").textContent = `· ${el.length}`;
   $("riep-segn").textContent = el.length ? "" : "Nessuna linea con questi filtri.";
+  let giornoPrec = "";
   $("lista-segn").innerHTML = el.map((x, k) => {
     const d = new Date(x.inizio), p = DATI.prossime[x.i];
+    const giorno = `${GIORNI[d.getDay()]} ${d.getDate()}/${d.getMonth() + 1}`;
+    const testa = giorno !== giornoPrec ? `<div class="giorno-s">${giorno}</div>` : ""; giornoPrec = giorno;
     const quando = `${GIORNI[d.getDay()].slice(0, 3)} ${d.getDate()}/${d.getMonth() + 1} ${d.toLocaleTimeString("it-IT", {hour: "2-digit", minute: "2-digit"})}`;
     const squadra = x.mercato === "corner_casa" ? ` (${p.casa})` : x.mercato === "corner_ospite" ? ` (${p.trasferta})` : "";
-    return `<button class="segn" data-k="${k}">
+    return testa + `<button class="segn" data-k="${k}">
       <span><span class="g">${x.lato === "over" ? "Over" : "Under"} ${x.linea.replace(".", ",")} · ${NOME_M[x.mercato]}${esc(squadra)}</span><br>
-      <span class="s">${esc(x.partita)} · ${esc(x.campionato)} · ${quando}</span></span>
+      <span class="s">${quando.split(" ").pop()} · ${esc(x.partita)} · ${esc(x.campionato)}</span><br>
+      <span class="s">quota reale ${f2(x.reale)} · corner attesi ${f2(x.attesi)}</span></span>
       <span class="d">${BOOK[x.bookmaker] || esc(x.bookmaker)} ${f2(x.quota)}<br>
-      <span class="s">reale ${f2(x.reale)} · +${f2(x.diff)}</span>${x.sospetta ? `<br><span class="warn">controlla la linea</span>` : ""}</span>
+      <span class="s">+${f2(x.diff)}</span>${x.sospetta ? `<br><span class="warn">controlla la linea</span>` : ""}</span>
     </button>`;
   }).join("");
   segnCorrenti = el;
@@ -363,10 +392,10 @@ function avviaSegnalazioni() {
   $("f-camp").innerHTML += camps.map(c => `<option>${esc(c)}</option>`).join("");
   try {
     const salvati = JSON.parse(localStorage.getItem("filtri-corner") || "{}");
-    for (const id of FILTRI) if (salvati[id] !== undefined) $(id).value = salvati[id];
+    for (const id of FILTRI) if (salvati[id] !== undefined) { if (id === "f-anom") $(id).checked = salvati[id]; else $(id).value = salvati[id]; }
   } catch (e) {}
   for (const id of FILTRI) $(id).addEventListener(id.startsWith("f-q") ? "input" : "change", () => {
-    try { localStorage.setItem("filtri-corner", JSON.stringify(Object.fromEntries(FILTRI.map(i => [i, $(i).value])))); } catch (e) {}
+    try { localStorage.setItem("filtri-corner", JSON.stringify(Object.fromEntries(FILTRI.map(i => [i, i === "f-anom" ? $(i).checked : $(i).value])))); } catch (e) {}
     disegnaSegnalazioni();
   });
   $("lista-segn").addEventListener("click", e => {
@@ -470,8 +499,9 @@ def trova_segnalazioni(prossime, campionati, stato, bc, bt):
                             out.append({"i": i, "partita": p["nome"], "inizio": p["inizio"], "campionato": p["campionato"],
                                         "mercato": merc, "linea": linea, "lato": lato, "bookmaker": book,
                                         "quota": q, "reale": round(reale, 3), "diff": round(q - reale, 3),
+                                        "attesi": round(mu, 2), "dist": round(abs(float(linea) - mu), 2),
                                         "sospetta": q - reale > 0.6})
-    out.sort(key=lambda x: -x["diff"])
+    out.sort(key=lambda x: (x["inizio"], -x["diff"]))
     print(f"Segnalazioni: {len(out)}")
     return out
 
