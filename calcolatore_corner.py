@@ -129,8 +129,12 @@ TEMPLATE = r'''<!DOCTYPE html>
   .filtri { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 8px; }
   @media (max-width: 680px) { .filtri { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .badge { font-size: 12px; font-weight: 700; color: var(--card); background: var(--accent); border-radius: 999px; padding: 2px 8px; }
-  .book { font-size: 12px; margin-top: 3px; color: var(--muted); font-variant-numeric: tabular-nums; }
-  .book .ok { color: var(--accent); font-weight: 700; }
+  .book { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; font-size: 13px; font-variant-numeric: tabular-nums; }
+  .lato.dx .book { justify-content: flex-end; }
+  .book span { border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px; color: var(--ink); background: var(--bg); }
+  .book span b { font-weight: 400; color: var(--muted); font-size: 11px; margin-right: 3px; }
+  .book .ok { color: var(--card); background: var(--accent); border-color: var(--accent); font-weight: 700; }
+  .book .ok b { color: var(--card); }
   .riga-cerca > * { flex: 1 1 180px; }
   @media (max-width: 600px) { .p { display: none; } th, td { padding: 7px 5px; } }
   .scroll { overflow-x: auto; }
@@ -180,7 +184,7 @@ TEMPLATE = r'''<!DOCTYPE html>
 
   <section class="card" id="sez-mercato">
     <h2 id="titolo-mercato"></h2>
-    <p class="hint" style="margin:0 0 12px">Tocca un riquadro sopra per cambiare mercato. Per ogni linea: <b>quota reale</b> secondo il modello e <b>"gioca da"</b> = quota minima per avere valore (reale + il vantaggio minimo scelto nei filtri, di base 0,15). Sotto, le quote di Snai, Eurobet e Goldbet: ✓ = sopra "gioca da". La barra mostra la probabilità di Over e di Under.</p>
+    <p class="hint" style="margin:0 0 12px">Tocca un riquadro sopra per cambiare mercato. Per ogni linea: <b>quota reale</b> secondo il modello e <b>"gioca da"</b> = quota minima per avere valore (reale + vantaggio minimo e valore minimo % scelti nei filtri). Sotto, le quote di Snai, Eurobet e Goldbet: in verde quelle sopra "gioca da". La barra mostra la probabilità di Over e di Under.</p>
     <div class="mercato-h"><span>OVER</span><span class="c">LINEA · PROBABILITÀ</span><span class="d">UNDER</span></div>
     <div id="righe"></div>
   </section>
@@ -192,12 +196,15 @@ TEMPLATE = r'''<!DOCTYPE html>
   </div>
   <aside class="card lato-segn" id="sez-segn" hidden>
     <h2>Segnalazioni <small id="n-segn"></small></h2>
-    <p class="hint" style="margin:0 0 8px">In ordine di orario. Solo linee vicine ai corner attesi, dove un bookmaker paga più della quota reale. Tocca una riga per aprire la partita.</p>
+    <p class="hint" style="margin:0 0 8px">In ordine di orario. Una linea compare se la quota supera la reale sia di almeno il vantaggio minimo sia del valore minimo %. Tocca una riga per aprire la partita.</p>
     <div class="grid filtri">
       <div><label for="f-diff">Vantaggio minimo</label><select id="f-diff">
         <option value="0.05">+0,05</option><option value="0.10">+0,10</option><option value="0.15" selected>+0,15</option>
         <option value="0.20">+0,20</option><option value="0.25">+0,25</option><option value="0.30">+0,30</option>
         <option value="0.40">+0,40</option><option value="0.50">+0,50</option></select></div>
+      <div><label for="f-ev">Valore minimo %</label><select id="f-ev">
+        <option value="0">nessuno</option><option value="5">+5%</option><option value="8" selected>+8%</option>
+        <option value="10">+10%</option><option value="15">+15%</option><option value="20">+20%</option></select></div>
       <div><label for="f-qmin">Quota min</label><input id="f-qmin" inputmode="decimal" placeholder="es. 1.70"></div>
       <div><label for="f-qmax">Quota max</label><input id="f-qmax" inputmode="decimal" placeholder="es. 2.40"></div>
       <div><label for="f-merc">Mercato</label><select id="f-merc"><option value="">Tutti</option>
@@ -208,9 +215,9 @@ TEMPLATE = r'''<!DOCTYPE html>
         <option value="snai.it">Snai</option><option value="eurobet.it">Eurobet</option><option value="goldbet.it">Goldbet</option></select></div>
       <div><label for="f-camp">Campionato</label><select id="f-camp"><option value="">Tutti</option></select></div>
       <div><label for="f-dist">Linea vicina agli attesi</label><select id="f-dist">
-        <option value="1">entro ±1 corner</option><option value="1.5" selected>entro ±1,5 corner</option>
-        <option value="2">entro ±2 corner</option><option value="99">tutte</option></select></div>
-      <label class="chk"><input type="checkbox" id="f-anom"> Mostra anche errori enormi (oltre +0,60, quasi sempre dati sbagliati)</label>
+        <option value="1">entro ±1 corner</option><option value="1.5">entro ±1,5 corner</option>
+        <option value="2">entro ±2 corner</option><option value="99" selected>tutte</option></select></div>
+      <label class="chk"><input type="checkbox" id="f-anom"> Mostra anche errori enormi (valore oltre +40%, quasi sempre dati sbagliati)</label>
     </div>
     <p class="hint" id="riep-segn" style="margin:10px 0 0"></p>
     <div class="prossime" id="lista-segn"></div>
@@ -221,7 +228,8 @@ TEMPLATE = r'''<!DOCTYPE html>
 
 <script>
 const DATI = /*DATI*/null;
-let DIFF = 0.15;
+let DIFF = 0.15, EV = 0.08;
+const giocaDa = r => Math.max(r + DIFF, r * (1 + EV));
 
 function lgamma(x) {
   const g = 7, c = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313,
@@ -269,9 +277,9 @@ function quoteBook(L, lato, minima) {
   const q = DATI.prossime[attuale].corner?.[CHIAVE_M[mercato]]?.[L.toFixed(1)]?.[lato] || {};
   return `<div class="book">${Object.keys(BOOK).map(b => {
     const v = q[b];
-    if (!v) return `<span class="no">${BOOK[b]} –</span>`;
-    return `<span class="${v >= minima ? "ok" : ""}">${BOOK[b]} ${f2(v)}${v >= minima ? " ✓" : ""}</span>`;
-  }).join(" · ")}</div>`;
+    if (!v) return `<span class="no"><b>${BOOK[b]}</b>–</span>`;
+    return `<span class="${v >= minima ? "ok" : ""}"><b>${BOOK[b]}</b>${f2(v)}</span>`;
+  }).join("")}</div>`;
 }
 function righe(mu, r) {
   const base = Math.round(mu) + 0.5;
@@ -281,10 +289,10 @@ function righe(mu, r) {
     const po = pOver(L, mu, r), pu = 1 - po, n = L.toFixed(1).replace(".", ",");
     const wo = Math.max(Math.min(Math.round(po * 100), 92), 8);
     return `<div class="linea ${L === princ ? "princ" : ""}">
-      <div class="lato"><div class="q">${f2(1 / po)}</div><div class="m">gioca da <b>${f2(1 / po + DIFF)}</b></div>${quoteBook(L, "over", 1 / po + DIFF)}</div>
+      <div class="lato"><div class="q">${f2(1 / po)}</div><div class="m">gioca da <b>${f2(giocaDa(1 / po))}</b></div>${quoteBook(L, "over", giocaDa(1 / po))}</div>
       <div class="centro"><div class="n"><span class="ou">Over / Under </span>${n}</div>${L === princ ? `<div class="tag">linea principale</div>` : ""}
         <div class="barra"><span class="o" style="width:${wo}%">${Math.round(po * 100)}%</span><span class="u">${Math.round(pu * 100)}%</span></div></div>
-      <div class="lato dx"><div class="q">${f2(1 / pu)}</div><div class="m">gioca da <b>${f2(1 / pu + DIFF)}</b></div>${quoteBook(L, "under", 1 / pu + DIFF)}</div>
+      <div class="lato dx"><div class="q">${f2(1 / pu)}</div><div class="m">gioca da <b>${f2(giocaDa(1 / pu))}</b></div>${quoteBook(L, "under", giocaDa(1 / pu))}</div>
     </div>`;
   }).join("");
 }
@@ -344,10 +352,10 @@ function disegnaLista() {
 }
 const NOME_M = {corner: "Corner totali", corner_casa: "Corner casa", corner_ospite: "Corner ospite"};
 const M_DA_CHIAVE = {corner: "tot", corner_casa: "casa", corner_ospite: "osp"};
-const FILTRI = ["f-diff", "f-qmin", "f-qmax", "f-merc", "f-lato", "f-book", "f-camp", "f-dist", "f-anom"];
+const FILTRI = ["f-diff", "f-ev", "f-qmin", "f-qmax", "f-merc", "f-lato", "f-book", "f-camp", "f-dist", "f-anom"];
 function leggiFiltri() {
   const n = id => { const v = parseFloat(String($(id).value).replace(",", ".")); return isFinite(v) ? v : null; };
-  return {diff: parseFloat($("f-diff").value), qmin: n("f-qmin"), qmax: n("f-qmax"), merc: $("f-merc").value,
+  return {diff: parseFloat($("f-diff").value), ev: parseFloat($("f-ev").value) / 100, qmin: n("f-qmin"), qmax: n("f-qmax"), merc: $("f-merc").value,
           lato: $("f-lato").value, book: $("f-book").value, camp: $("f-camp").value,
           dist: parseFloat($("f-dist").value), anom: $("f-anom").checked};
 }
@@ -357,11 +365,11 @@ function segnFiltrate() {
     (f.qmin === null || x.quota >= f.qmin) && (f.qmax === null || x.quota <= f.qmax) &&
     (!f.merc || x.mercato === f.merc) && (!f.lato || x.lato === f.lato) &&
     (!f.book || x.bookmaker === f.book) && (!f.camp || x.campionato === f.camp) &&
-    x.dist <= f.dist + 1e-9 && (f.anom || x.diff <= 0.6));
+    x.quota / x.reale - 1 >= f.ev - 1e-9 && x.dist <= f.dist + 1e-9 && (f.anom || x.quota / x.reale - 1 <= 0.4));
   return el.slice().sort((a, b) => a.inizio.localeCompare(b.inizio) || b.diff - a.diff);
 }
 function disegnaSegnalazioni() {
-  DIFF = parseFloat($("f-diff").value);
+  DIFF = parseFloat($("f-diff").value); EV = parseFloat($("f-ev").value) / 100;
   const el = segnFiltrate();
   $("n-segn").textContent = `· ${el.length}`;
   $("riep-segn").textContent = el.length ? "" : "Nessuna linea con questi filtri.";
@@ -377,7 +385,7 @@ function disegnaSegnalazioni() {
       <span class="s">${quando.split(" ").pop()} · ${esc(x.partita)} · ${esc(x.campionato)}</span><br>
       <span class="s">quota reale ${f2(x.reale)} · corner attesi ${f2(x.attesi)}</span></span>
       <span class="d">${BOOK[x.bookmaker] || esc(x.bookmaker)} ${f2(x.quota)}<br>
-      <span class="s">+${f2(x.diff)}</span>${x.sospetta ? `<br><span class="warn">controlla la linea</span>` : ""}</span>
+      <span class="s">+${f2(x.diff)} · valore +${Math.round((x.quota / x.reale - 1) * 100)}%</span>${x.sospetta ? `<br><span class="warn">controlla la linea</span>` : ""}</span>
     </button>`;
   }).join("");
   segnCorrenti = el;
@@ -500,7 +508,7 @@ def trova_segnalazioni(prossime, campionati, stato, bc, bt):
                                         "mercato": merc, "linea": linea, "lato": lato, "bookmaker": book,
                                         "quota": q, "reale": round(reale, 3), "diff": round(q - reale, 3),
                                         "attesi": round(mu, 2), "dist": round(abs(float(linea) - mu), 2),
-                                        "sospetta": q - reale > 0.6})
+                                        "sospetta": q / reale - 1 > 0.4})
     out.sort(key=lambda x: (x["inizio"], -x["diff"]))
     print(f"Segnalazioni: {len(out)}")
     return out
