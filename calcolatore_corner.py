@@ -51,18 +51,43 @@ TEMPLATE = r'''<!DOCTYPE html>
                   background: var(--bg); color: var(--ink); font: inherit; }
   input::placeholder { color: var(--muted); }
   .hint { font-size: 13px; color: var(--muted); margin: 10px 0 0; }
-  .stat { text-align: center; padding: 14px 8px; border-radius: 10px; background: var(--accent-soft); }
+  .stat { text-align: center; padding: 14px 8px; border-radius: 10px; background: var(--accent-soft);
+          border: 2px solid transparent; color: var(--ink); font: inherit; cursor: pointer; width: 100%; }
+  .stat.sel { border-color: var(--accent); }
   .stat .v { font-size: 30px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
   .stat .l { font-size: 13px; color: var(--muted); }
+  .stat .t { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .mercato-h { display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 8px; font-size: 12px; font-weight: 600;
+               color: var(--muted); padding: 0 4px 6px; border-bottom: 1px solid var(--line); }
+  .mercato-h .c { text-align: center; } .mercato-h .d { text-align: right; }
+  .linea { display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 8px; align-items: center;
+           padding: 10px 4px; border-bottom: 1px solid var(--line); }
+  .linea.princ { background: var(--accent-soft); border-radius: 8px; }
+  .lato .q { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .lato .m { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .lato .m b { color: var(--ink); }
+  .lato.dx { text-align: right; }
+  .centro { text-align: center; }
+  .centro .n { font-size: 17px; font-weight: 700; }
+  .centro .tag { font-size: 11px; color: var(--accent); font-weight: 600; }
+  .barra { display: flex; height: 22px; border-radius: 6px; overflow: hidden; margin-top: 4px; font-size: 12px;
+           font-weight: 600; font-variant-numeric: tabular-nums; }
+  .barra .o { background: var(--accent); color: var(--card); display: flex; align-items: center; padding-left: 6px; }
+  .barra .u { background: var(--line); color: var(--ink); display: flex; align-items: center; justify-content: flex-end;
+              padding-right: 6px; flex: 1; }
+  @media (max-width: 680px) {
+    .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .stat { padding: 10px 4px; } .stat .v { font-size: 22px; } .stat .l { font-size: 12px; }
+    .centro .n { font-size: 15px; } .lato .q { font-size: 18px; } .lato .m { font-size: 12px; }
+    .linea, .mercato-h { grid-template-columns: 1fr 1.2fr 1fr; gap: 6px; }
+    .ou { display: none; }
+  }
   h2 { font-size: 16px; margin: 0 0 10px; }
   table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
   th, td { padding: 7px 8px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
   th:first-child, td:first-child { text-align: left; }
   th { font-size: 12px; color: var(--muted); font-weight: 600; }
   th.grp { text-align: center; border-bottom: none; padding-bottom: 0; }
-  td.min { font-weight: 700; }
-  td.dim { color: var(--muted); font-weight: 400; }
-  tr.focus td { background: var(--accent-soft); }
   .note { font-size: 13px; color: var(--muted); }
   .warn { color: var(--warn); }
   .tables { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
@@ -117,26 +142,30 @@ TEMPLATE = r'''<!DOCTYPE html>
   </section>
 
   <section class="card">
-    <div class="grid g3">
-      <div class="stat"><div class="v" id="mc">–</div><div class="l" id="mcl">Corner casa</div></div>
-      <div class="stat"><div class="v" id="mt">–</div><div class="l" id="mtl">Corner ospite</div></div>
-      <div class="stat"><div class="v" id="mtot">–</div><div class="l" id="mtotl">Corner totali</div></div>
+    <div class="grid g3 stats">
+      <button class="stat" data-m="casa"><div class="v" id="mc">–</div><div class="l" id="mcl">Corner casa</div><div class="t">corner attesi</div></button>
+      <button class="stat" data-m="osp"><div class="v" id="mt">–</div><div class="l" id="mtl">Corner ospite</div><div class="t">corner attesi</div></button>
+      <button class="stat sel" data-m="tot"><div class="v" id="mtot">–</div><div class="l" id="mtotl">Corner totali</div><div class="t">corner attesi</div></button>
     </div>
     <p class="hint" id="info"></p>
-    <nav class="salti"><a href="#t-tot">Corner totali</a><a href="#t-casa" id="l-casa">Corner squadra casa</a><a href="#t-osp" id="l-osp">Corner squadra ospite</a></nav>
   </section>
 
-  <div class="tables" id="tabelle"></div>
+  <section class="card" id="sez-mercato">
+    <h2 id="titolo-mercato"></h2>
+    <p class="hint" style="margin:0 0 12px">Tocca un riquadro sopra per cambiare mercato. Per ogni linea: <b>quota reale</b> secondo il modello e <b>"gioca da"</b> = quota minima per avere valore (reale + 0,15). La barra mostra la probabilità di Over e di Under.</p>
+    <div class="mercato-h"><span>OVER</span><span class="c">LINEA · PROBABILITÀ</span><span class="d">UNDER</span></div>
+    <div id="righe"></div>
+  </section>
 
   <section class="card note">
-    <p style="margin:0 0 6px"><strong>Come si usa:</strong> confronta la quota del bookmaker con la <strong>quota minima</strong> (quota reale + 0,15). Sul telefono la colonna "Prob." è nascosta. Le righe evidenziate sono quelle con quota minima tra 1,70 e 2,40.</p>
+    <p style="margin:0 0 6px"><strong>Come si usa:</strong> se la quota di un bookmaker è uguale o superiore a "gioca da", secondo il modello c'è valore.</p>
     <p class="warn" style="margin:0">Nel backtest le quote reali di questo modello sono risultate precise <em>quanto</em> quelle dei bookmaker, non di più. Usalo in prova, senza soldi, e annota le quote trovate.</p>
   </section>
 </main>
 
 <script>
 const DATI = /*DATI*/null;
-const DIFF = 0.15, QMIN = 1.70, QMAX = 2.40;
+const DIFF = 0.15;
 
 function lgamma(x) {
   const g = 7, c = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313,
@@ -176,19 +205,30 @@ function riempiSquadre() {
   if ($("casa").value === $("osp").value && nomi.length > 1) $("osp").value = nomi[1];
 }
 
-function tabella(id, titolo, mu, r, linee) {
-  let righe = "";
-  for (const L of linee) {
-    const po = pOver(L, mu, r), pu = 1 - po;
-    const ro = 1 / po, ru = 1 / pu, mo = ro + DIFF, mu_ = ru + DIFF;
-    const okO = mo >= QMIN && mo <= QMAX, okU = mu_ >= QMIN && mu_ <= QMAX;
-    righe += `<tr class="${okO || okU ? "focus" : ""}"><td>${L.toFixed(1).replace(".", ",")}</td>
-      <td class="p">${Math.round(po * 100)}%</td><td>${f2(ro)}</td><td class="min ${okO ? "" : "dim"}">${f2(mo)}</td>
-      <td class="p">${Math.round(pu * 100)}%</td><td>${f2(ru)}</td><td class="min ${okU ? "" : "dim"}">${f2(mu_)}</td></tr>`;
-  }
-  return `<section class="card" id="${id}"><h2>${titolo}</h2><div class="scroll"><table>
-    <tr><th>Linea</th><th class="p">Prob. Over</th><th>Over<br>reale</th><th>Over<br>minima</th><th class="p">Prob. Under</th><th>Under<br>reale</th><th>Under<br>minima</th></tr>
-    ${righe}</table></div></section>`;
+let mercato = "tot", ultimo = null;
+function righe(mu, r) {
+  const base = Math.round(mu) + 0.5;
+  const linee = [-3, -2, -1, 0, 1, 2, 3].map(d => base + d).filter(x => x > 0);
+  const princ = linee.reduce((a, L) => Math.abs(pOver(L, mu, r) - 0.5) < Math.abs(pOver(a, mu, r) - 0.5) ? L : a, linee[0]);
+  return linee.map(L => {
+    const po = pOver(L, mu, r), pu = 1 - po, n = L.toFixed(1).replace(".", ",");
+    const wo = Math.max(Math.min(Math.round(po * 100), 92), 8);
+    return `<div class="linea ${L === princ ? "princ" : ""}">
+      <div class="lato"><div class="q">${f2(1 / po)}</div><div class="m">gioca da <b>${f2(1 / po + DIFF)}</b></div></div>
+      <div class="centro"><div class="n"><span class="ou">Over / Under </span>${n}</div>${L === princ ? `<div class="tag">linea principale</div>` : ""}
+        <div class="barra"><span class="o" style="width:${wo}%">${Math.round(po * 100)}%</span><span class="u">${Math.round(pu * 100)}%</span></div></div>
+      <div class="lato dx"><div class="q">${f2(1 / pu)}</div><div class="m">gioca da <b>${f2(1 / pu + DIFF)}</b></div></div>
+    </div>`;
+  }).join("");
+}
+function mostraMercato() {
+  if (!ultimo) return;
+  const u = ultimo, c = u.c;
+  const conf = {tot: ["Corner totali", u.tot, c.r_tot], casa: [`Corner ${$("casa").value} (squadra di casa)`, u.muC, c.r_casa],
+                osp: [`Corner ${$("osp").value} (squadra ospite)`, u.muT, c.r_osp]}[mercato];
+  $("titolo-mercato").innerHTML = `${esc(conf[0])} <small>· attesi ${f2(conf[1])}</small>`;
+  $("righe").innerHTML = righe(conf[1], conf[2]);
+  document.querySelectorAll(".stat").forEach(b => b.classList.toggle("sel", b.dataset.m === mercato));
 }
 
 function calcola() {
@@ -214,13 +254,8 @@ function calcola() {
   $("info").innerHTML = `Media del campionato: ${f2(c.media_tot)} corner a partita. ` +
     (conQuote ? `Favorito: casa ${Math.round(p1 * 100)}% · ospite ${Math.round(p2 * 100)}%. ` : `<span class="warn">Senza quote 1X2: favorito stimato con valori medi.</span> `) +
     (conGol ? `Gol attesi: ${f2(golAttesi(pg))}.` : "");
-  const centro = m => { const b = Math.round(m) + 0.5; return [-3, -2, -1, 0, 1, 2, 3].map(d => b + d).filter(x => x > 0); };
-  $("tabelle").innerHTML =
-    tabella("t-tot", `Corner totali <small>· attesi ${f2(tot)}</small>`, tot, c.r_tot, centro(tot)) +
-    tabella("t-casa", `Corner squadra casa: ${esc($("casa").value)} <small>· attesi ${f2(muC)}</small>`, muC, c.r_casa, centro(muC)) +
-    tabella("t-osp", `Corner squadra ospite: ${esc($("osp").value)} <small>· attesi ${f2(muT)}</small>`, muT, c.r_osp, centro(muT));
-  $("l-casa").textContent = `Corner ${$("casa").value}`;
-  $("l-osp").textContent = `Corner ${$("osp").value}`;
+  ultimo = {c, tot, muC, muT};
+  mostraMercato();
 }
 
 const GIORNI = ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"];
@@ -268,6 +303,7 @@ function avvio() {
     $("lista").addEventListener("click", e => { const b = e.target.closest(".partita"); if (b) scegli(+b.dataset.i); });
     disegnaLista();
   }
+  document.querySelectorAll(".stat").forEach(b => b.addEventListener("click", () => { mercato = b.dataset.m; mostraMercato(); }));
   calcola();
 }
 avvio();
