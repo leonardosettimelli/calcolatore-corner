@@ -105,6 +105,18 @@ TEMPLATE = r'''<!DOCTYPE html>
   .partita .nome { flex: 1; font-weight: 600; }
   .partita .camp { color: var(--muted); font-size: 13px; }
   .riga-cerca { display: flex; gap: 10px; flex-wrap: wrap; }
+  .segn { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; width: 100%; text-align: left;
+          padding: 10px 8px; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--ink);
+          font: inherit; cursor: pointer; min-height: 44px; }
+  .segn:hover { background: var(--accent-soft); }
+  .segn .g { font-weight: 700; } .segn .s { font-size: 13px; color: var(--muted); }
+  .segn .d { font-weight: 700; color: var(--accent); text-align: right; font-variant-numeric: tabular-nums; }
+  .segn .warn { font-size: 12px; }
+  .filtri { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 8px; }
+  @media (max-width: 680px) { .filtri { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .badge { font-size: 12px; font-weight: 700; color: var(--card); background: var(--accent); border-radius: 999px; padding: 2px 8px; }
+  .book { font-size: 12px; margin-top: 3px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .book .ok { color: var(--accent); font-weight: 700; }
   .riga-cerca > * { flex: 1 1 180px; }
   @media (max-width: 600px) { .p { display: none; } th, td { padding: 7px 5px; } }
   .scroll { overflow-x: auto; }
@@ -114,6 +126,29 @@ TEMPLATE = r'''<!DOCTYPE html>
 <main>
   <h1>Calcolatore corner</h1>
   <p class="sub" id="sub"></p>
+
+  <section class="card" id="sez-segn" hidden>
+    <h2>Segnalazioni <small id="n-segn"></small></h2>
+    <p class="hint" style="margin:0 0 8px">Linee in cui un bookmaker paga più della quota reale del modello, secondo i filtri. Tocca una riga per aprire la partita.</p>
+    <div class="grid filtri">
+      <div><label for="f-diff">Vantaggio minimo</label><select id="f-diff">
+        <option value="0.05">+0,05</option><option value="0.10">+0,10</option><option value="0.15" selected>+0,15</option>
+        <option value="0.20">+0,20</option><option value="0.25">+0,25</option><option value="0.30">+0,30</option>
+        <option value="0.40">+0,40</option><option value="0.50">+0,50</option></select></div>
+      <div><label for="f-qmin">Quota min</label><input id="f-qmin" inputmode="decimal" placeholder="es. 1.70"></div>
+      <div><label for="f-qmax">Quota max</label><input id="f-qmax" inputmode="decimal" placeholder="es. 2.40"></div>
+      <div><label for="f-merc">Mercato</label><select id="f-merc"><option value="">Tutti</option>
+        <option value="corner">Corner totali</option><option value="corner_casa">Corner casa</option><option value="corner_ospite">Corner ospite</option></select></div>
+      <div><label for="f-lato">Over / Under</label><select id="f-lato"><option value="">Entrambi</option>
+        <option value="over">Solo Over</option><option value="under">Solo Under</option></select></div>
+      <div><label for="f-book">Bookmaker</label><select id="f-book"><option value="">Tutti</option>
+        <option value="snai.it">Snai</option><option value="eurobet.it">Eurobet</option><option value="goldbet.it">Goldbet</option></select></div>
+      <div><label for="f-camp">Campionato</label><select id="f-camp"><option value="">Tutti</option></select></div>
+      <div><label for="f-ord">Ordina per</label><select id="f-ord"><option value="diff">Vantaggio</option><option value="ora">Orario</option></select></div>
+    </div>
+    <p class="hint" id="riep-segn" style="margin:10px 0 0"></p>
+    <div class="prossime" id="lista-segn"></div>
+  </section>
 
   <section class="card" id="sez-prossime" hidden>
     <h2>Prossime partite <small id="n-prossime"></small></h2>
@@ -152,7 +187,7 @@ TEMPLATE = r'''<!DOCTYPE html>
 
   <section class="card" id="sez-mercato">
     <h2 id="titolo-mercato"></h2>
-    <p class="hint" style="margin:0 0 12px">Tocca un riquadro sopra per cambiare mercato. Per ogni linea: <b>quota reale</b> secondo il modello e <b>"gioca da"</b> = quota minima per avere valore (reale + 0,15). La barra mostra la probabilità di Over e di Under.</p>
+    <p class="hint" style="margin:0 0 12px">Tocca un riquadro sopra per cambiare mercato. Per ogni linea: <b>quota reale</b> secondo il modello e <b>"gioca da"</b> = quota minima per avere valore (reale + il vantaggio minimo scelto nei filtri, di base 0,15). Sotto, le quote di Snai, Eurobet e Goldbet: ✓ = sopra "gioca da". La barra mostra la probabilità di Over e di Under.</p>
     <div class="mercato-h"><span>OVER</span><span class="c">LINEA · PROBABILITÀ</span><span class="d">UNDER</span></div>
     <div id="righe"></div>
   </section>
@@ -165,7 +200,7 @@ TEMPLATE = r'''<!DOCTYPE html>
 
 <script>
 const DATI = /*DATI*/null;
-const DIFF = 0.15;
+let DIFF = 0.15;
 
 function lgamma(x) {
   const g = 7, c = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313,
@@ -205,7 +240,16 @@ function riempiSquadre() {
   if ($("casa").value === $("osp").value && nomi.length > 1) $("osp").value = nomi[1];
 }
 
-let mercato = "tot", ultimo = null;
+let mercato = "tot", ultimo = null, attuale = null;
+const BOOK = {"snai.it": "Snai", "eurobet.it": "Eurobet", "goldbet.it": "Goldbet"};
+const CHIAVE_M = {tot: "corner", casa: "corner_casa", osp: "corner_ospite"};
+function quoteBook(L, lato, minima) {
+  if (attuale === null) return "";
+  const q = DATI.prossime[attuale].corner?.[CHIAVE_M[mercato]]?.[L.toFixed(1)]?.[lato];
+  if (!q) return "";
+  return `<div class="book">${Object.entries(q).sort((a, b) => b[1] - a[1]).map(([b, v]) =>
+    `<span class="${v >= minima ? "ok" : ""}">${BOOK[b] || esc(b)} ${f2(v)}${v >= minima ? " ✓" : ""}</span>`).join(" · ")}</div>`;
+}
 function righe(mu, r) {
   const base = Math.round(mu) + 0.5;
   const linee = [-3, -2, -1, 0, 1, 2, 3].map(d => base + d).filter(x => x > 0);
@@ -214,10 +258,10 @@ function righe(mu, r) {
     const po = pOver(L, mu, r), pu = 1 - po, n = L.toFixed(1).replace(".", ",");
     const wo = Math.max(Math.min(Math.round(po * 100), 92), 8);
     return `<div class="linea ${L === princ ? "princ" : ""}">
-      <div class="lato"><div class="q">${f2(1 / po)}</div><div class="m">gioca da <b>${f2(1 / po + DIFF)}</b></div></div>
+      <div class="lato"><div class="q">${f2(1 / po)}</div><div class="m">gioca da <b>${f2(1 / po + DIFF)}</b></div>${quoteBook(L, "over", 1 / po + DIFF)}</div>
       <div class="centro"><div class="n"><span class="ou">Over / Under </span>${n}</div>${L === princ ? `<div class="tag">linea principale</div>` : ""}
         <div class="barra"><span class="o" style="width:${wo}%">${Math.round(po * 100)}%</span><span class="u">${Math.round(pu * 100)}%</span></div></div>
-      <div class="lato dx"><div class="q">${f2(1 / pu)}</div><div class="m">gioca da <b>${f2(1 / pu + DIFF)}</b></div></div>
+      <div class="lato dx"><div class="q">${f2(1 / pu)}</div><div class="m">gioca da <b>${f2(1 / pu + DIFF)}</b></div>${quoteBook(L, "under", 1 / pu + DIFF)}</div>
     </div>`;
   }).join("");
 }
@@ -269,18 +313,78 @@ function disegnaLista() {
     const g = `${GIORNI[d.getDay()]} ${d.getDate()}/${d.getMonth() + 1}`;
     if (g !== ultimo) { html += `<div class="giorno">${g}</div>`; ultimo = g; }
     const ora = d.toLocaleTimeString("it-IT", {hour: "2-digit", minute: "2-digit"});
-    html += `<button class="partita" data-i="${DATI.prossime.indexOf(p)}"><span class="ora">${ora}</span>
-      <span class="nome">${esc(p.nome)}</span><span class="camp">${esc(p.campionato)}</span></button>`;
+    const idx = DATI.prossime.indexOf(p), ns = segnCorrenti.filter(x => x.i === idx).length;
+    html += `<button class="partita" data-i="${idx}"><span class="ora">${ora}</span>
+      <span class="nome">${esc(p.nome)}</span>${ns ? `<span class="badge">${ns}</span>` : ""}<span class="camp">${esc(p.campionato)}</span></button>`;
   });
   $("lista").innerHTML = html || `<p class="hint">Nessuna partita trovata.</p>`;
 }
-function scegli(i) {
+const NOME_M = {corner: "Corner totali", corner_casa: "Corner casa", corner_ospite: "Corner ospite"};
+const M_DA_CHIAVE = {corner: "tot", corner_casa: "casa", corner_ospite: "osp"};
+const FILTRI = ["f-diff", "f-qmin", "f-qmax", "f-merc", "f-lato", "f-book", "f-camp", "f-ord"];
+function leggiFiltri() {
+  const n = id => { const v = parseFloat(String($(id).value).replace(",", ".")); return isFinite(v) ? v : null; };
+  return {diff: parseFloat($("f-diff").value), qmin: n("f-qmin"), qmax: n("f-qmax"), merc: $("f-merc").value,
+          lato: $("f-lato").value, book: $("f-book").value, camp: $("f-camp").value, ord: $("f-ord").value};
+}
+function segnFiltrate() {
+  const f = leggiFiltri();
+  const el = (DATI.segnalazioni || []).filter(x => x.diff >= f.diff - 1e-9 &&
+    (f.qmin === null || x.quota >= f.qmin) && (f.qmax === null || x.quota <= f.qmax) &&
+    (!f.merc || x.mercato === f.merc) && (!f.lato || x.lato === f.lato) &&
+    (!f.book || x.bookmaker === f.book) && (!f.camp || x.campionato === f.camp));
+  return f.ord === "ora" ? el.slice().sort((a, b) => a.inizio.localeCompare(b.inizio) || b.diff - a.diff) : el;
+}
+function disegnaSegnalazioni() {
+  DIFF = parseFloat($("f-diff").value);
+  const el = segnFiltrate();
+  $("n-segn").textContent = `· ${el.length}`;
+  $("riep-segn").textContent = el.length ? "" : "Nessuna linea con questi filtri.";
+  $("lista-segn").innerHTML = el.map((x, k) => {
+    const d = new Date(x.inizio), p = DATI.prossime[x.i];
+    const quando = `${GIORNI[d.getDay()].slice(0, 3)} ${d.getDate()}/${d.getMonth() + 1} ${d.toLocaleTimeString("it-IT", {hour: "2-digit", minute: "2-digit"})}`;
+    const squadra = x.mercato === "corner_casa" ? ` (${p.casa})` : x.mercato === "corner_ospite" ? ` (${p.trasferta})` : "";
+    return `<button class="segn" data-k="${k}">
+      <span><span class="g">${x.lato === "over" ? "Over" : "Under"} ${x.linea.replace(".", ",")} · ${NOME_M[x.mercato]}${esc(squadra)}</span><br>
+      <span class="s">${esc(x.partita)} · ${esc(x.campionato)} · ${quando}</span></span>
+      <span class="d">${BOOK[x.bookmaker] || esc(x.bookmaker)} ${f2(x.quota)}<br>
+      <span class="s">reale ${f2(x.reale)} · +${f2(x.diff)}</span>${x.sospetta ? `<br><span class="warn">controlla la linea</span>` : ""}</span>
+    </button>`;
+  }).join("");
+  segnCorrenti = el;
+  if (DATI.prossime && DATI.prossime.length) disegnaLista();
+  mostraMercato();
+}
+let segnCorrenti = [];
+function avviaSegnalazioni() {
+  if (!(DATI.segnalazioni || []).length) return;
+  $("sez-segn").hidden = false;
+  const camps = [...new Set(DATI.segnalazioni.map(x => x.campionato))].sort();
+  $("f-camp").innerHTML += camps.map(c => `<option>${esc(c)}</option>`).join("");
+  try {
+    const salvati = JSON.parse(localStorage.getItem("filtri-corner") || "{}");
+    for (const id of FILTRI) if (salvati[id] !== undefined) $(id).value = salvati[id];
+  } catch (e) {}
+  for (const id of FILTRI) $(id).addEventListener(id.startsWith("f-q") ? "input" : "change", () => {
+    try { localStorage.setItem("filtri-corner", JSON.stringify(Object.fromEntries(FILTRI.map(i => [i, $(i).value])))); } catch (e) {}
+    disegnaSegnalazioni();
+  });
+  $("lista-segn").addEventListener("click", e => {
+    const b = e.target.closest(".segn"); if (!b) return;
+    const x = segnCorrenti[+b.dataset.k]; scegli(x.i, M_DA_CHIAVE[x.mercato]);
+  });
+  disegnaSegnalazioni();
+}
+
+function scegli(i, m) {
   const p = DATI.prossime[i];
+  if (m) mercato = m;
   $("camp").value = p.campionato; riempiSquadre();
   $("casa").value = p.casa; $("osp").value = p.trasferta;
   for (const k of ["q1", "qx", "q2", "qo", "qu"]) $(k).value = p[k] ? String(p[k]) : "";
   document.querySelectorAll(".partita").forEach(b => b.classList.toggle("sel", b.dataset.i === String(i)));
   calcola();
+  attuale = i; mostraMercato();
   $("mc").closest(".card").scrollIntoView({behavior: "smooth", block: "start"});
 }
 
@@ -289,7 +393,8 @@ function avvio() {
   $("sub").textContent = `Modello corner dettagliato · ${Object.keys(DATI.campionati).length} campionati · aggiornato il ${DATI.aggiornato}`;
   $("camp").innerHTML = Object.keys(DATI.campionati).sort().map(n => `<option>${n}</option>`).join("");
   riempiSquadre();
-  $("camp").addEventListener("change", () => { riempiSquadre(); calcola(); });
+  $("camp").addEventListener("change", () => { attuale = null; riempiSquadre(); calcola(); });
+  for (const id of ["casa", "osp"]) $(id).addEventListener("change", () => { attuale = null; calcola(); });
   for (const id of ["casa", "osp", "q1", "qx", "q2", "qo", "qu"]) {
     $(id).addEventListener("input", calcola); $(id).addEventListener("change", calcola);
   }
@@ -302,6 +407,7 @@ function avvio() {
     $("filtro").addEventListener("change", disegnaLista);
     $("lista").addEventListener("click", e => { const b = e.target.closest(".partita"); if (b) scegli(+b.dataset.i); });
     disegnaLista();
+    avviaSegnalazioni();
   }
   document.querySelectorAll(".stat").forEach(b => b.addEventListener("click", () => { mercato = b.dataset.m; mostraMercato(); }));
   calcola();
@@ -316,6 +422,58 @@ avvio();
 def r_recente(prev, stat, camp, default=20.0):
     g = prev[(prev.statistica == stat) & (prev.campionato == camp)].dropna(subset=["r"])
     return float(g.r.iloc[-1]) if len(g) else default
+
+
+DIFF = 0.15
+NOMI_MERCATO = {"corner": "Corner totali", "corner_casa": "Corner squadra casa", "corner_ospite": "Corner squadra ospite"}
+
+
+def nb_over(linea, mu, r):
+    p = r / (r + mu)
+    cdf = sum(math.exp(math.lgamma(k + r) - math.lgamma(r) - math.lgamma(k + 1)
+                       + r * math.log(p) + k * math.log(1 - p)) for k in range(int(math.floor(linea)) + 1))
+    return min(max(1 - cdf, 0.0001), 0.9999)
+
+
+def trova_segnalazioni(prossime, campionati, stato, bc, bt):
+    """Linee in cui un bookmaker paga più della quota reale del modello (il sito filtra il vantaggio minimo)."""
+    import numpy as np
+    out = []
+    for i, p in enumerate(prossime):
+        if not p.get("corner"):
+            continue
+        c = campionati[p["campionato"]]
+        p1, p2, pg = 0.45, 0.28, 0.55
+        if p.get("q1") and p.get("qx") and p.get("q2"):
+            s_ = 1 / p["q1"] + 1 / p["qx"] + 1 / p["q2"]
+            p1, p2 = (1 / p["q1"]) / s_, (1 / p["q2"]) / s_
+        if p.get("qo") and p.get("qu"):
+            pg = (1 / p["qo"]) / (1 / p["qo"] + 1 / p["qu"])
+        f = mc.riga_futura(stato, p["campionato"], p["casa"], p["trasferta"], p1, p2, math.log(mc.gol_attesi(pg)))
+        if f is None:
+            continue
+        mu_c = float(np.exp(mc.matrice(f, "c") @ bc)[0])
+        mu_t = float(np.exp(mc.matrice(f, "t") @ bt)[0])
+        attesi = {"corner": (mu_c + mu_t, c["r_tot"]), "corner_casa": (mu_c, c["r_casa"]),
+                  "corner_ospite": (mu_t, c["r_osp"])}
+        for merc, linee in p["corner"].items():
+            mu, r = attesi[merc]
+            for linea, lati in linee.items():
+                po = nb_over(float(linea), mu, r)
+                for lato, quote in lati.items():
+                    prob = po if lato == "over" else 1 - po
+                    if not 0.08 <= prob <= 0.92:
+                        continue
+                    reale = 1 / prob
+                    for book, q in quote.items():
+                        if q >= reale:
+                            out.append({"i": i, "partita": p["nome"], "inizio": p["inizio"], "campionato": p["campionato"],
+                                        "mercato": merc, "linea": linea, "lato": lato, "bookmaker": book,
+                                        "quota": q, "reale": round(reale, 3), "diff": round(q - reale, 3),
+                                        "sospetta": q - reale > 0.6})
+    out.sort(key=lambda x: -x["diff"])
+    print(f"Segnalazioni: {len(out)}")
+    return out
 
 
 def main():
@@ -353,7 +511,9 @@ def main():
                         if p["campionato"] in campionati
                         and p["casa"] in campionati[p["campionato"]]["squadre"]
                         and p["trasferta"] in campionati[p["campionato"]]["squadre"]]
+    segnalazioni = trova_segnalazioni(prossime, campionati, stato, bc, bt)
     dati = {"bc": list(map(float, bc)), "bt": list(map(float, bt)), "campionati": campionati,
+            "segnalazioni": segnalazioni,
             "aggiornato": datetime.now(ZoneInfo("Europe/Rome")).strftime("%d/%m/%Y %H:%M"),
             "prossime": prossime}
 

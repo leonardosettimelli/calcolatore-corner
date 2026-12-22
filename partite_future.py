@@ -6,7 +6,7 @@ Uso:  python3 partite_future.py
       La chiave si legge dalla variabile ODDSPAPI_KEY (su GitHub: un Secret);
       se manca, la chiede a schermo.
 Output: dati/partite_future.json
-Richieste OddsPapi: circa 6 per esecuzione (4 quote + 1 mercati + 1 nomi squadre;
+Richieste OddsPapi: circa 18 per esecuzione (4 quote 1X2 + 12 quote corner + 1 mercati + 1 nomi squadre;
 fino a 16 in più solo se l'elenco unico delle partite non basta).
 """
 import getpass
@@ -26,7 +26,11 @@ TORNEI = {23: "Serie A", 17: "Premier League", 8: "La Liga", 35: "Bundesliga", 3
           18: "Championship", 24: "League One", 53: "Serie B", 44: "2. Bundesliga", 182: "Ligue 2",
           37: "Eredivisie", 238: "Primeira Liga", 38: "Jupiler League", 36: "Scottish Premiership",
           52: "Super Lig", 54: "La Liga 2"}
-BOOKMAKER = ["pinnacle+30", "pinnacle", "snai.it"]     # il primo che risponde con quote
+BOOKMAKER = ["pinnacle+30", "pinnacle", "snai.it"]     # il primo che risponde con quote (1X2, O/U 2,5)
+BOOK_CORNER = ["snai.it", "eurobet.it", "goldbet.it"]  # quote corner da confrontare con il modello
+TIPI_CORNER = {"totals-corners": "corner", "teamtotals-corners-team1": "corner_casa",
+               "teamtotals-corners-team2": "corner_ospite"}
+_MERCATI = None
 GIORNI = 7
 FILE_OUT = "dati/partite_future.json"
 
@@ -118,10 +122,61 @@ def prezzo(giocatori):
     return g.get("price")
 
 
+def elenco_mercati(chiave):
+    global _MERCATI
+    if _MERCATI is None:
+        _MERCATI = chiama("/markets", chiave, language="en") or []
+    return _MERCATI
+
+
+def mercati_corner(chiave):
+    """marketId -> (mercato, linea, {outcomeId: 'over'/'under'}) per i corner a tempo pieno."""
+    out = {}
+    for m in elenco_mercati(chiave):
+        if m.get("sportId") != 10 or m.get("playerProp") or m.get("period") not in ("fulltime", "result"):
+            continue
+        tipo, linea = m.get("marketType"), m.get("handicap")
+        if tipo in TIPI_CORNER and linea is not None and float(linea) % 1 == 0.5:
+            esiti = {}
+            for o in m.get("outcomes", []):
+                n = str(o.get("outcomeName", "")).lower()
+                esiti[str(o["outcomeId"])] = "over" if "over" in n else "under" if "under" in n else None
+            out[str(m["marketId"])] = (TIPI_CORNER[tipo], float(linea), m.get("period"), esiti)
+    return out
+
+
+def quote_corner(chiave, partite):
+    """Aggiunge a ogni partita le quote corner dei bookmaker italiani:
+    partite[fid]['corner'][mercato]['9.5']['over'][bookmaker] = quota"""
+    info = mercati_corner(chiave)
+    ids = list(TORNEI)
+    for book in BOOK_CORNER:
+        n = 0
+        for i in range(0, len(ids), 5):
+            gruppo = ",".join(str(t) for t in ids[i:i + 5])
+            for fx in trova_partite(chiama("/odds-by-tournaments", chiave, bookmaker=book, tournamentIds=gruppo) or []):
+                p = partite.get(fx["fixtureId"])
+                if p is None:
+                    continue
+                for bk, cont in quote_di(fx).items():
+                    for mid, mk in (cont.get("markets") or {}).items():
+                        if str(mid) not in info:
+                            continue
+                        merc, linea, periodo, esiti = info[str(mid)]
+                        for oid, es in (mk.get("outcomes") or {}).items():
+                            lato = esiti.get(str(oid))
+                            pr = prezzo(es.get("players"))
+                            if lato and pr and pr > 1:
+                                (p.setdefault("corner", {}).setdefault(merc, {})
+                                  .setdefault(f"{linea:.1f}", {}).setdefault(lato, {}))[bk] = pr
+                                n += 1
+        print(f"Quote corner {book}: {n}")
+
+
 def mercati(chiave):
     """marketId -> (tipo, {outcomeId: nome}) per 1X2 e Over/Under 2,5 a tempo pieno."""
     out = {}
-    for m in chiama("/markets", chiave, language="en") or []:
+    for m in elenco_mercati(chiave):
         if m.get("sportId") != 10 or m.get("period") not in ("fulltime", "result") or m.get("playerProp"):
             continue
         tipo = m.get("marketType")
@@ -219,6 +274,8 @@ def main():
         if partite:
             break          # basta il primo bookmaker che ha quote
 
+    quote_corner(chiave, partite)
+
     if any(not p["casa_op"] for p in partite.values()):
         nomi = nomi_partite(chiave, ora, [f for f, p in partite.items() if not p["casa_op"]])
         for fid, p in partite.items():
@@ -243,7 +300,8 @@ def main():
             continue
         risultato.append({"campionato": camp, "casa": casa, "trasferta": tras,
                           "nome": f"{p['casa_op']} - {p['trasferta_op']}", "inizio": p["inizio"],
-                          **{k: p.get(k) for k in ("q1", "qx", "q2", "qo", "qu")}, "fonte": p["bookmaker"]})
+                          **{k: p.get(k) for k in ("q1", "qx", "q2", "qo", "qu")}, "fonte": p["bookmaker"],
+                          "corner": p.get("corner", {})})
     risultato.sort(key=lambda x: x["inizio"])
     os.makedirs("dati", exist_ok=True)
     with open(FILE_OUT, "w") as f:
