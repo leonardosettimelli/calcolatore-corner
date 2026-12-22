@@ -6,7 +6,8 @@ Uso:  python3 partite_future.py
       La chiave si legge dalla variabile ODDSPAPI_KEY (su GitHub: un Secret);
       se manca, la chiede a schermo.
 Output: dati/partite_future.json
-Richieste OddsPapi: circa 5 per esecuzione (4 per le quote + 1 per l'elenco mercati).
+Richieste OddsPapi: circa 6 per esecuzione (4 quote + 1 mercati + 1 nomi squadre;
+fino a 16 in più solo se l'elenco unico delle partite non basta).
 """
 import getpass
 import json
@@ -131,6 +132,37 @@ def mercati(chiave):
     return out
 
 
+def nomi_partite(chiave, ora, servono):
+    """fixtureId -> (casa, ospite), dall'elenco partite dei prossimi giorni.
+    Prima prova con UNA richiesta per tutto il calcio; se non basta, una per campionato."""
+    nomi = {}
+    da, a = ora.date().isoformat(), (ora + timedelta(days=GIORNI)).date().isoformat()
+
+    def aggiungi(lista):
+        for fx in trova_fixture(lista):
+            if fx.get("participant1Name") and fx.get("participant2Name"):
+                nomi[fx["fixtureId"]] = (fx["participant1Name"], fx["participant2Name"])
+
+    aggiungi(chiama("/fixtures", chiave, sportId=10, **{"from": da, "to": a}) or [])
+    mancano = [f for f in servono if f not in nomi]
+    print(f"Nomi squadre (richiesta unica): {len(servono) - len(mancano)} su {len(servono)} partite")
+    if len(mancano) > 0.2 * len(servono):
+        for t in TORNEI:
+            aggiungi(chiama("/fixtures", chiave, tournamentId=t, **{"from": da, "to": a}) or [])
+        print(f"Nomi squadre (per campionato): {len(nomi)} partite")
+    return nomi
+
+
+def trova_fixture(dati):
+    if isinstance(dati, dict):
+        if "fixtureId" in dati:
+            return [dati]
+        return [p for v in dati.values() for p in trova_fixture(v)]
+    if isinstance(dati, list):
+        return [p for v in dati for p in trova_fixture(v)]
+    return []
+
+
 def main():
     chiave = os.environ.get("ODDSPAPI_KEY") or getpass.getpass("API key OddsPapi: ").strip()
     info = mercati(chiave)
@@ -186,6 +218,12 @@ def main():
                                 "bookmaker": book, **q}
         if partite:
             break          # basta il primo bookmaker che ha quote
+
+    if any(not p["casa_op"] for p in partite.values()):
+        nomi = nomi_partite(chiave, ora, [f for f, p in partite.items() if not p["casa_op"]])
+        for fid, p in partite.items():
+            if not p["casa_op"] and fid in nomi:
+                p["casa_op"], p["trasferta_op"] = nomi[fid]
 
     risultato, saltate = [], []
     for p in partite.values():
