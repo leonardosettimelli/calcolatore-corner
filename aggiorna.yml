@@ -1,0 +1,53 @@
+name: Aggiorna calcolatore corner
+
+on:
+  schedule:
+    - cron: "17 6 * * *"     # ogni mattina (circa 7:17 ora italiana)
+    - cron: "17 15 * * *"    # ogni pomeriggio (circa 16:17 ora italiana)
+  workflow_dispatch:          # pulsante "Run workflow" per aggiornare a mano
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  aggiorna:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pubblica.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Installa librerie
+        run: pip install -r requirements.txt
+
+      - name: Dati statistici (football-data)
+        run: python scarica_dati.py
+
+      - name: Modello corner
+        run: python modello_corner.py
+
+      - name: Prossime partite e quote (OddsPapi)
+        env:
+          ODDSPAPI_KEY: ${{ secrets.ODDSPAPI_KEY }}
+        run: python partite_future.py
+
+      - name: Crea la pagina
+        run: python calcolatore_corner.py docs/index.html
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+      - id: pubblica
+        uses: actions/deploy-pages@v4

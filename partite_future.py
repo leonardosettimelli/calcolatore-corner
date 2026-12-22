@@ -1,0 +1,200 @@
+"""
+Prossime partite dei 16 campionati con quote 1X2 e Over/Under 2,5 (da OddsPapi).
+Le quote servono al calcolatore corner per stimare favorito e gol attesi.
+
+Uso:  python3 partite_future.py
+      La chiave si legge dalla variabile ODDSPAPI_KEY (su GitHub: un Secret);
+      se manca, la chiede a schermo.
+Output: dati/partite_future.json
+Richieste OddsPapi: circa 5 per esecuzione (4 per le quote + 1 per l'elenco mercati).
+"""
+import getpass
+import json
+import os
+import sys
+import time
+import unicodedata
+from datetime import datetime, timedelta, timezone
+from difflib import SequenceMatcher
+
+import pandas as pd
+import requests
+
+BASE = "https://api.oddspapi.io/v4"
+TORNEI = {23: "Serie A", 17: "Premier League", 8: "La Liga", 35: "Bundesliga", 34: "Ligue 1",
+          18: "Championship", 24: "League One", 53: "Serie B", 44: "2. Bundesliga", 182: "Ligue 2",
+          37: "Eredivisie", 238: "Primeira Liga", 38: "Jupiler League", 36: "Scottish Premiership",
+          52: "Super Lig", 54: "La Liga 2"}
+BOOKMAKER = ["pinnacle+30", "pinnacle", "snai.it"]     # il primo che risponde con quote
+GIORNI = 7
+FILE_OUT = "dati/partite_future.json"
+
+PAROLE_INUTILI = {"fc", "ac", "as", "ssc", "sc", "cf", "afc", "calcio", "club", "us", "acf", "turin",
+                  "rcd", "sd", "ud", "cd", "ogc", "sv", "vfl", "vfb", "tsg", "fsv", "bc", "rc", "stade",
+                  "olympique", "de", "the", "and", "hotspur", "albion", "sk", "fk", "jk", "kv", "krc",
+                  "rsc", "sad", "kulubu"}
+SOSTITUZIONI = {"man ": "manchester ", "nott'm": "nottingham", "ath ": "athletic ", "ein ": "eintracht ",
+                "m'gladbach": "monchengladbach", "paris sg": "paris saint germain", "sp ": "sporting ",
+                "wolves": "wolverhampton", "spurs": "tottenham", "inter": "internazionale inter",
+                "betis": "real betis", "sociedad": "real sociedad", "leverkusen": "bayer leverkusen",
+                "dortmund": "borussia dortmund", "st. gilloise": "union saint gilloise",
+                "st ": "saint ", "for sittard": "fortuna sittard", "sp lisbon": "sporting lisbon",
+                "sp braga": "braga", "sp gijon": "sporting gijon", "peterboro": "peterborough"}
+
+
+def normalizza(nome):
+    s = unicodedata.normalize("NFKD", str(nome)).encode("ascii", "ignore").decode().lower()
+    s = s.replace("-", " ").replace(".", " ") + " "
+    for a, b in SOSTITUZIONI.items():
+        s = s.replace(a, b)
+    return " ".join(w for w in s.split() if w not in PAROLE_INUTILI and not w.isdigit())
+
+
+def somiglianza(a, b):
+    a, b = normalizza(a), normalizza(b)
+    if not a or not b:
+        return 0.0
+    if a == b:
+        return 1.0
+    pa, pb = set(a.split()), set(b.split())
+    if pa <= pb or pb <= pa:          # tutte le parole di un nome sono nell'altro
+        return 0.95
+    return SequenceMatcher(None, a, b).ratio()
+
+
+def chiama(path, chiave, **params):
+    time.sleep(1.0)
+    params["apiKey"] = chiave
+    for _ in range(6):
+        try:
+            r = requests.get(f"{BASE}{path}", params=params, timeout=90)
+        except requests.RequestException as e:
+            print(f"  ! connessione ({type(e).__name__}), riprovo")
+            time.sleep(10)
+            continue
+        if r.status_code == 429:
+            try:
+                time.sleep(r.json()["error"]["retryMs"] / 1000 + 1)
+            except (ValueError, KeyError, TypeError):
+                time.sleep(5)
+            continue
+        if r.status_code == 401:
+            sys.exit("Chiave OddsPapi rifiutata (401).")
+        if r.status_code != 200:
+            print(f"  ! {path}: HTTP {r.status_code} {r.text[:200]}")
+            return None
+        return r.json()
+    return None
+
+
+def trova_partite(dati):
+    if isinstance(dati, dict):
+        if "fixtureId" in dati and "bookmakerOdds" in dati:
+            return [dati]
+        return [p for v in dati.values() for p in trova_partite(v)]
+    if isinstance(dati, list):
+        return [p for v in dati for p in trova_partite(v)]
+    return []
+
+
+def prezzo(giocatori):
+    g = giocatori.get("0", next(iter(giocatori.values()), None)) if isinstance(giocatori, dict) else \
+        (giocatori[-1] if isinstance(giocatori, list) and giocatori else None)
+    if isinstance(g, list):
+        g = g[-1] if g else None
+    if not isinstance(g, dict) or not g.get("active", True):
+        return None
+    return g.get("price")
+
+
+def mercati(chiave):
+    """marketId -> (tipo, {outcomeId: nome}) per 1X2 e Over/Under 2,5 a tempo pieno."""
+    out = {}
+    for m in chiama("/markets", chiave, language="en") or []:
+        if m.get("sportId") != 10 or m.get("period") not in ("fulltime", "result") or m.get("playerProp"):
+            continue
+        tipo = m.get("marketType")
+        if tipo == "1x2" or (tipo == "totals" and m.get("handicap") == 2.5):
+            out[str(m["marketId"])] = ("1x2" if tipo == "1x2" else "ou25",
+                                       {str(o["outcomeId"]): str(o.get("outcomeName", "")).lower()
+                                        for o in m.get("outcomes", [])})
+    return out
+
+
+def main():
+    chiave = os.environ.get("ODDSPAPI_KEY") or getpass.getpass("API key OddsPapi: ").strip()
+    info = mercati(chiave)
+    if not info:
+        sys.exit("Elenco mercati non ricevuto.")
+    storico = pd.read_csv("dati/partite.csv")
+    storico["stagione"] = storico.stagione.astype(str).str.zfill(4)
+    ora = datetime.now(timezone.utc)
+    ids = list(TORNEI)
+    partite = {}
+    for book in BOOKMAKER:
+        for i in range(0, len(ids), 5):
+            gruppo = ",".join(str(t) for t in ids[i:i + 5])
+            dati = chiama("/odds-by-tournaments", chiave, bookmaker=book, tournamentIds=gruppo)
+            for fx in trova_partite(dati or []):
+                fid = fx["fixtureId"]
+                inizio = pd.Timestamp(fx.get("startTime"))
+                inizio = inizio.tz_localize("UTC") if inizio.tzinfo is None else inizio.tz_convert("UTC")
+                if not (ora < inizio < ora + timedelta(days=GIORNI)) or fid in partite:
+                    continue
+                q = {}
+                for _, cont in (fx.get("bookmakerOdds") or {}).items():
+                    for mid, mk in (cont.get("markets") or {}).items():
+                        if str(mid) not in info:
+                            continue
+                        tipo, esiti = info[str(mid)]
+                        for oid, es in (mk.get("outcomes") or {}).items():
+                            pr = prezzo(es.get("players"))
+                            nome = esiti.get(str(oid), "")
+                            if not pr or pr <= 1:
+                                continue
+                            if tipo == "1x2":
+                                k = {"1": "q1", "home": "q1", "x": "qx", "draw": "qx", "2": "q2", "away": "q2"}.get(nome)
+                            else:
+                                k = "qo" if "over" in nome else "qu" if "under" in nome else None
+                            if k:
+                                q[k] = pr
+                if not {"q1", "qx", "q2"} <= set(q):
+                    continue
+                partite[fid] = {"torneo": fx.get("tournamentId"), "casa_op": fx.get("participant1Name"),
+                                "trasferta_op": fx.get("participant2Name"), "inizio": inizio.isoformat(),
+                                "bookmaker": book, **q}
+        if partite:
+            break          # basta il primo bookmaker che ha quote
+
+    risultato, saltate = [], []
+    for p in partite.values():
+        camp = TORNEI.get(p["torneo"])
+        if camp is None:
+            continue
+        att = storico[storico.campionato == camp]
+        att = att[att.stagione == att.stagione.max()]
+        elenco = sorted(set(att.casa) | set(att.trasferta))
+
+        def abbina(nome):
+            punti = sorted(((somiglianza(nome, s), s) for s in elenco), reverse=True)
+            return punti[0][1] if punti and punti[0][0] >= 0.55 else None
+        casa, tras = abbina(p["casa_op"]), abbina(p["trasferta_op"])
+        if not casa or not tras or casa == tras:
+            saltate.append(f"{camp}: {p['casa_op']} - {p['trasferta_op']}")
+            continue
+        risultato.append({"campionato": camp, "casa": casa, "trasferta": tras,
+                          "nome": f"{p['casa_op']} - {p['trasferta_op']}", "inizio": p["inizio"],
+                          **{k: p.get(k) for k in ("q1", "qx", "q2", "qo", "qu")}, "fonte": p["bookmaker"]})
+    risultato.sort(key=lambda x: x["inizio"])
+    os.makedirs("dati", exist_ok=True)
+    with open(FILE_OUT, "w") as f:
+        json.dump({"aggiornato": ora.isoformat(), "partite": risultato}, f, ensure_ascii=False, indent=1)
+    print(f"Prossime partite: {len(risultato)} salvate in {FILE_OUT}")
+    if saltate:
+        print(f"Non abbinate ai dati statistici ({len(saltate)}):")
+        for s in saltate:
+            print("  ", s)
+
+
+if __name__ == "__main__":
+    main()
