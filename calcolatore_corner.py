@@ -11,7 +11,7 @@ import json
 import math
 import os
 import sys
-from datetime import datetime
+from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
 import pandas as pd
@@ -42,6 +42,14 @@ TEMPLATE = r'''<!DOCTYPE html>
   .lato-segn { position: sticky; top: 12px; max-height: calc(100vh - 24px); display: flex; flex-direction: column; margin: 0; }
   .lato-segn .prossime { overflow-y: auto; flex: 1; max-height: none; }
   .filtri { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .h2h { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .h2h th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 600; padding: 6px 4px; border-bottom: 1px solid var(--line); }
+  .h2h td { padding: 8px 4px; border-bottom: 1px solid var(--line); text-align: left; }
+  .h2h .n { text-align: right; } .h2h .su { color: var(--accent); font-weight: 700; } .h2h .giu { color: #b4532a; font-weight: 700; }
+  .h2h-ris { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+  .h2h-ris div { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px; text-align: center; }
+  .h2h-ris b { display: block; font-size: 20px; } .h2h-ris span { font-size: 12px; color: var(--muted); }
+  @media (max-width: 600px) { .h2h .nasc { display: none; } }
   .tabs { display: flex; gap: 6px; margin-bottom: 10px; }
   .tab { flex: 1; padding: 9px 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg);
          color: var(--ink); font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; min-height: 44px; }
@@ -194,6 +202,11 @@ TEMPLATE = r'''<!DOCTYPE html>
     <div id="righe"></div>
   </section>
 
+  <section class="card" id="sez-h2h" hidden>
+    <h2>Scontri diretti <small>ultimi 2 anni</small></h2>
+    <div id="h2h"></div>
+  </section>
+
   <section class="card note">
     <p style="margin:0 0 6px"><strong>Come si usa:</strong> se la quota di un bookmaker è uguale o superiore a "gioca da", secondo il modello c'è valore.</p>
     <p class="warn" style="margin:0">Nel backtest le quote reali di questo modello sono risultate precise <em>quanto</em> quelle dei bookmaker, non di più. Usalo in prova, senza soldi, e annota le quote trovate.</p>
@@ -305,7 +318,50 @@ function righe(mu, r) {
     </div>`;
   }).join("");
 }
+function mostraH2H() {
+  const sez = $("sez-h2h");
+  if (attuale === null) { sez.hidden = true; return; }
+  const p = DATI.prossime[attuale], h = p.h2h || [];
+  sez.hidden = false;
+  if (!h.length) { $("h2h").innerHTML = `<div class="h2h-ris"><div><b>No data</b><span>attesi da scontri diretti</span></div></div>
+    <p class="hint">Nessuno scontro diretto negli ultimi 2 anni.</p>`; return; }
+  const media = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+  const tot = h.map(x => x.cc + x.ct), att = h.filter(x => x.attesi !== null);
+  const diff = att.length ? media(att.map(x => x.cc + x.ct - x.attesi)) : null;
+  const diCasa = h.map(x => x.casa === p.casa ? x.cc : x.ct), diOsp = h.map(x => x.casa === p.trasferta ? x.cc : x.ct);
+  const linea = ultimo ? Math.floor(ultimo.muC + ultimo.muT) + 0.5 : null;
+  // attesi con scontri diretti = attesi di oggi + scostamento medio negli scontri diretti,
+  // pesato per il numero di partite (6 partite = metà dello scostamento, per non esagerare col caso)
+  const conAtt = h.filter(x => x.att_c !== null && x.att_t !== null);
+  const peso = conAtt.length / (conAtt.length + 6);
+  const scost = sel => conAtt.length ? media(conAtt.map(sel)) : 0;
+  const sC = scost(x => x.casa === p.casa ? x.cc - x.att_c : x.ct - x.att_t);
+  const sT = scost(x => x.casa === p.trasferta ? x.cc - x.att_c : x.ct - x.att_t);
+  const hC = ultimo ? Math.max(0, ultimo.muC + peso * sC) : null, hT = ultimo ? Math.max(0, ultimo.muT + peso * sT) : null;
+  const box = (v, m, nome) => `<div><b>${v === null ? "No data" : f2(v)}</b><span>${esc(nome)}<br>modello ${m === null ? "–" : f2(m)}</span></div>`;
+  const attesiH2H = conAtt.length && ultimo ? `<h3 style="margin:0 0 8px;font-size:15px">Attesi con scontri diretti</h3>
+    <div class="h2h-ris">${box(hC, ultimo.muC, p.casa)}${box(hT, ultimo.muT, p.trasferta)}${box(hC + hT, ultimo.muC + ultimo.muT, "Totale")}</div>
+    <p class="hint" style="margin:-4px 0 12px">Attesi del modello corretti con quanto, negli scontri diretti, le squadre sono andate sopra o sotto gli attesi di allora. Con ${conAtt.length} partite la correzione pesa il ${Math.round(peso * 100)}%.</p>`
+    : `<div class="h2h-ris"><div><b>No data</b><span>attesi da scontri diretti</span></div></div>`;
+  const sopra = linea ? tot.filter(t => t > linea).length : null;
+  $("h2h").innerHTML = attesiH2H + `<div class="h2h-ris">
+      <div><b>${f2(media(tot))}</b><span>corner totali in media (${h.length} partite)</span></div>
+      <div><b class="${diff > 0 ? "su" : "giu"}">${diff === null ? "–" : (diff > 0 ? "+" : "") + f2(diff)}</b><span>rispetto agli attesi di allora</span></div>
+      <div><b>${linea ? `${sopra}/${h.length}` : "–"}</b><span>${linea ? `sopra ${String(linea).replace(".", ",")} (linea di oggi)` : ""}</span></div>
+    </div>
+    <p class="hint" style="margin:0 0 8px">Media corner di <b>${esc(p.casa)}</b>: ${f2(media(diCasa))} · di <b>${esc(p.trasferta)}</b>: ${f2(media(diOsp))}. Oggi il modello si aspetta ${ultimo ? f2(ultimo.muC) + " e " + f2(ultimo.muT) : "–"}.</p>
+    <table class="h2h"><tr><th>Data</th><th>Partita</th><th class="n">Corner</th><th class="n">Totale</th><th class="n nasc">Attesi allora</th></tr>
+    ${h.map(x => {
+      const t = x.cc + x.ct, d = x.attesi === null ? null : t - x.attesi;
+      return `<tr><td>${x.data.split("-").reverse().join("/")}</td><td>${esc(x.casa)} - ${esc(x.trasferta)}</td>
+        <td class="n">${x.cc} - ${x.ct}</td><td class="n ${d === null ? "" : d > 0 ? "su" : "giu"}">${t}</td>
+        <td class="n nasc">${x.attesi === null ? "–" : f2(x.attesi)}</td></tr>`;
+    }).join("")}</table>
+    <p class="hint" style="margin:8px 0 0">Solo da leggere: il modello non usa questi dati. Con 2–6 partite il caso pesa molto: usali come conferma, non come motivo per giocare.</p>`;
+}
+
 function mostraMercato() {
+  mostraH2H();
   if (!ultimo) return;
   const u = ultimo, c = u.c;
   const conf = {tot: ["Corner totali", u.tot, c.r_tot], casa: [`Corner ${$("casa").value} (squadra di casa)`, u.muC, c.r_casa],
@@ -504,6 +560,27 @@ def r_recente(prev, stat, camp, default=20.0):
     return float(g.r.iloc[-1]) if len(g) else default
 
 
+GIORNI_H2H = 730      # scontri diretti degli ultimi 2 anni
+
+
+def aggiungi_scontri_diretti(prossime, partite, prev):
+    """Per ogni prossima partita: gli scontri diretti delle ultime stagioni, con i corner
+    reali e i corner che il modello si aspettava allora (solo da leggere: il modello non li usa)."""
+    limite = (datetime.now() - timedelta(days=GIORNI_H2H)).strftime("%Y-%m-%d")
+    recenti = partite[partite.data.astype(str) >= limite]
+    attesi = prev[prev.statistica == "corner"][["data", "casa", "trasferta", "mu", "mu_c", "mu_t"]]
+    recenti = recenti.merge(attesi, on=["data", "casa", "trasferta"], how="left")
+    for p in prossime:
+        a, b = p["casa"], p["trasferta"]
+        h = recenti[((recenti.casa == a) & (recenti.trasferta == b)) | ((recenti.casa == b) & (recenti.trasferta == a))]
+        h = h.dropna(subset=["corner_c", "corner_t"]).sort_values("data", ascending=False).head(6)
+        p["h2h"] = [{"data": str(r.data)[:10], "casa": r.casa, "trasferta": r.trasferta,
+                     "cc": int(r.corner_c), "ct": int(r.corner_t),
+                     "attesi": None if pd.isna(r.mu) else round(float(r.mu), 2),
+                     "att_c": None if pd.isna(r.mu_c) else round(float(r.mu_c), 2),
+                     "att_t": None if pd.isna(r.mu_t) else round(float(r.mu_t), 2)} for r in h.itertuples()]
+
+
 DIFF = 0.15
 NOMI_MERCATO = {"corner": "Corner totali", "corner_casa": "Corner squadra casa", "corner_ospite": "Corner squadra ospite"}
 
@@ -596,6 +673,10 @@ def main():
                         if p["campionato"] in campionati
                         and p["casa"] in campionati[p["campionato"]]["squadre"]
                         and p["trasferta"] in campionati[p["campionato"]]["squadre"]]
+    try:
+        aggiungi_scontri_diretti(prossime, partite, prev)
+    except Exception as e:
+        print(f"ATTENZIONE scontri diretti non calcolati: {type(e).__name__}: {e}")
     try:
         segnalazioni = trova_segnalazioni(prossime, campionati, stato, bc, bt)
     except Exception as e:  # senza segnalazioni il sito si aggiorna lo stesso
