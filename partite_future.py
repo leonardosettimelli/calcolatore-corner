@@ -29,7 +29,9 @@ TORNEI = {23: "Serie A", 17: "Premier League", 8: "La Liga", 35: "Bundesliga", 3
 BOOKMAKER = ["pinnacle+30", "pinnacle", "snai.it"]     # il primo che risponde con quote (1X2, O/U 2,5)
 BOOK_CORNER = ["snai.it", "eurobet.it", "goldbet.it", "pinnacle+30"]  # pinnacle+30 = riferimento  # quote corner da confrontare con il modello
 TIPI_CORNER = {"totals-corners": "corner", "teamtotals-corners-team1": "corner_casa",
-               "teamtotals-corners-team2": "corner_ospite"}
+               "teamtotals-corners-team2": "corner_ospite",
+               "1x2-corners": "corner_1x2",          # chi batte più corner: 1 / X / 2
+               "spreads-corners": "corner_hcp"}      # handicap corner (linea = handicap della squadra di casa)
 _MERCATI = None
 GIORNI = 7
 FILE_OUT = "dati/partite_future.json"
@@ -138,19 +140,37 @@ def elenco_mercati(chiave):
     return _MERCATI
 
 
+def lato_corner(tipo, nome):
+    n = str(nome).strip().lower()
+    if tipo == "1x2-corners":
+        return {"1": "1", "home": "1", "x": "X", "draw": "X", "2": "2", "away": "2"}.get(n)
+    if tipo == "spreads-corners":
+        if n in ("1", "home") or n.startswith("1 ") or "home" in n:
+            return "casa"
+        if n in ("2", "away") or n.startswith("2 ") or "away" in n:
+            return "ospite"
+        return None
+    return "over" if "over" in n else "under" if "under" in n else None
+
+
 def mercati_corner(chiave):
-    """marketId -> (mercato, linea, {outcomeId: 'over'/'under'}) per i corner a tempo pieno."""
-    out = {}
+    """marketId -> (mercato, linea, periodo, {outcomeId: lato}) per i corner a tempo pieno."""
+    out, esempi = {}, set()
     for m in elenco_mercati(chiave):
         if m.get("sportId") != 10 or m.get("playerProp") or m.get("period") not in ("fulltime", "result"):
             continue
         tipo, linea = m.get("marketType"), m.get("handicap")
-        if tipo in TIPI_CORNER and linea is not None and float(linea) % 1 == 0.5:
-            esiti = {}
-            for o in m.get("outcomes", []):
-                n = str(o.get("outcomeName", "")).lower()
-                esiti[str(o["outcomeId"])] = "over" if "over" in n else "under" if "under" in n else None
-            out[str(m["marketId"])] = (TIPI_CORNER[tipo], float(linea), m.get("period"), esiti)
+        if tipo not in TIPI_CORNER:
+            continue
+        linea = 0.0 if tipo == "1x2-corners" else (None if linea is None else float(linea))
+        if linea is None or (tipo != "1x2-corners" and abs(linea) % 1 != 0.5):
+            continue
+        esiti = {str(o["outcomeId"]): lato_corner(tipo, o.get("outcomeName", "")) for o in m.get("outcomes", [])}
+        out[str(m["marketId"])] = (TIPI_CORNER[tipo], linea, m.get("period"), esiti)
+        if tipo in ("1x2-corners", "spreads-corners") and tipo not in esempi:
+            esempi.add(tipo)
+            print(f"Esempio {tipo}: {m.get('marketName')} | handicap {m.get('handicap')} | esiti "
+                  f"{[o.get('outcomeName') for o in m.get('outcomes', [])]}")
     return out
 
 

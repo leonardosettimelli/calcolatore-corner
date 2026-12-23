@@ -42,8 +42,35 @@ TEMPLATE = r'''<!DOCTYPE html>
   .lato-segn { position: sticky; top: 12px; max-height: calc(100vh - 24px); display: flex; flex-direction: column; margin: 0; }
   .lato-segn .prossime { overflow-y: auto; flex: 1; max-height: none; }
   .filtri { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
-  .pinr { font-size: 12px; color: var(--ink); margin-top: 6px; }
-  .pinr.no { color: var(--muted); }
+  .mtabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+  .mtab { display: flex; flex-direction: column; gap: 2px; align-items: center; padding: 10px 6px; border-radius: 10px;
+          border: 2px solid transparent; background: var(--accent-soft); color: var(--ink); font: inherit; cursor: pointer; min-height: 44px; }
+  .mtab b { font-size: 15px; color: var(--accent); } .mtab span { font-size: 12px; color: var(--muted); }
+  .mtab.sel { border-color: var(--accent); }
+  .pinr { font-size: 14px; color: var(--ink); margin-top: 8px; padding: 6px 8px; border-radius: 8px;
+          background: var(--bg); border: 1px solid var(--line); line-height: 1.35; }
+  .pinr .tit { display: block; font-size: 12px; font-weight: 700; letter-spacing: .03em; color: var(--muted); text-transform: uppercase; }
+  .pinr b { font-size: 16px; } .pinr.no { color: var(--muted); font-size: 12px; }
+  details.bk { margin-top: 6px; font-size: 13px; }
+  details.bk summary { cursor: pointer; color: var(--muted); list-style: none; padding: 4px 0; min-height: 28px; }
+  details.bk summary::-webkit-details-marker { display: none; }
+  details.bk summary::before { content: "▸ "; } details.bk[open] summary::before { content: "▾ "; }
+  details.bk summary .ok { color: var(--accent); font-weight: 700; }
+  .lato.dx details.bk summary { text-align: right; }
+  .linea.liv-forte { background: #cfe8d6; box-shadow: inset 4px 0 0 #1f6b45; border-radius: 8px; }
+  .linea.liv-buona { background: #e6f2e9; box-shadow: inset 4px 0 0 #5aa77a; border-radius: 8px; }
+  .linea.liv-limite { background: #fbf1d6; box-shadow: inset 4px 0 0 #d9a520; border-radius: 8px; }
+  .linea.liv-vicina { box-shadow: inset 4px 0 0 #c9c4b8; border-radius: 8px; }
+  .lato.sel-forte .q, .lato.sel-buona .q { color: #1f6b45; }
+  .badge-l { display: inline-block; margin-top: 4px; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 2px 10px; }
+  .badge-l.forte { background: #1f6b45; color: #fff; } .badge-l.buona { background: #5aa77a; color: #fff; }
+  .badge-l.limite { background: #d9a520; color: #fff; } .badge-l.vicina { background: var(--line); color: var(--ink); }
+  .linea.tre { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .legenda { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 14px; margin: 0 0 12px; font-size: 12px; color: var(--muted); }
+  .legenda .badge-l { margin: 0 4px 0 0; }
+  @media (max-width: 600px) { .legenda { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 600px) { .pinr { font-size: 12px; padding: 4px 6px; } .pinr b { font-size: 14px; } .pinr .tit { font-size: 11px; }
+    details.bk { font-size: 12px; } }
   .h2h { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
   .h2h th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 600; padding: 6px 4px; border-bottom: 1px solid var(--line); }
   .h2h td { padding: 8px 4px; border-bottom: 1px solid var(--line); text-align: left; }
@@ -194,13 +221,17 @@ TEMPLATE = r'''<!DOCTYPE html>
       <button class="stat" data-m="osp"><div class="v" id="mt">–</div><div class="l" id="mtl">Corner ospite</div><div class="t">corner attesi</div></button>
       <button class="stat sel" data-m="tot"><div class="v" id="mtot">–</div><div class="l" id="mtotl">Corner totali</div><div class="t">corner attesi</div></button>
     </div>
+    <div class="mtabs">
+      <button class="mtab" data-m="1x2"><b>1X2 corner</b><span id="m1x2">chi batte più corner</span></button>
+      <button class="mtab" data-m="hcp"><b>Handicap corner</b><span id="mhcp">differenza corner</span></button>
+    </div>
     <p class="hint" id="info"></p>
   </section>
 
   <section class="card" id="sez-mercato">
     <h2 id="titolo-mercato"></h2>
-    <p class="hint" style="margin:0 0 12px">Tocca un riquadro sopra per cambiare mercato. Per ogni linea: <b>quota reale</b> secondo il modello e <b>"gioca da"</b> = quota minima per avere valore (reale + vantaggio minimo e valore minimo % scelti nei filtri). Sotto: la quota reale secondo <b>Pinnacle</b> (senza margine) e le quote di Snai, Eurobet, Goldbet e Betaland, in verde quelle sopra il "gioca da" di Pinnacle (o del modello se Pinnacle non quota la linea). La barra mostra la probabilità di Over e di Under.</p>
-    <div class="mercato-h"><span>OVER</span><span class="c">LINEA · PROBABILITÀ</span><span class="d">UNDER</span></div>
+    <p class="hint" style="margin:0 0 12px">Per ogni esito: in grande la <b>quota reale del modello</b>; nel riquadro <b>Pinnacle</b> la quota reale senza margine e il <b>"gioca da"</b> (reale + i filtri scelti). Apri <b>Bookmaker</b> per Snai, Eurobet, Goldbet e Betaland: in verde quelle sopra "gioca da".</p>
+    <div class="mercato-h" id="testa-m"><span>OVER</span><span class="c">LINEA · PROBABILITÀ</span><span class="d">UNDER</span></div>
     <div id="righe"></div>
   </section>
 
@@ -233,7 +264,8 @@ TEMPLATE = r'''<!DOCTYPE html>
       <div><label for="f-qmin">Quota min</label><input id="f-qmin" inputmode="decimal" placeholder="es. 1.70"></div>
       <div><label for="f-qmax">Quota max</label><input id="f-qmax" inputmode="decimal" placeholder="es. 2.40"></div>
       <div><label for="f-merc">Mercato</label><select id="f-merc"><option value="">Tutti</option>
-        <option value="corner">Corner totali</option><option value="corner_casa">Corner casa</option><option value="corner_ospite">Corner ospite</option></select></div>
+        <option value="corner">Corner totali</option><option value="corner_casa">Corner casa</option><option value="corner_ospite">Corner ospite</option>
+        <option value="corner_1x2">1X2 corner</option><option value="corner_hcp">Handicap corner</option></select></div>
       <div><label for="f-lato">Over / Under</label><select id="f-lato"><option value="">Entrambi</option>
         <option value="over">Solo Over</option><option value="under">Solo Under</option></select></div>
       <div><label for="f-book">Bookmaker</label><select id="f-book"><option value="">Tutti</option>
@@ -297,41 +329,98 @@ function riempiSquadre() {
 let mercato = "tot", ultimo = null, attuale = null;
 const BOOK = {"snai.it": "Snai", "eurobet.it": "Eurobet", "goldbet.it": "Goldbet", "betaland.it": "Betaland"};
 const PIN = "pinnacle+30";
-function pinReale(L, lato) {
-  if (attuale === null) return null;
-  const l = DATI.prossime[attuale].corner?.[CHIAVE_M[mercato]]?.[L.toFixed(1)];
-  const o = l?.over?.[PIN], u = l?.under?.[PIN];
-  if (!o || !u) return null;
-  const po = (1 / o) / (1 / o + 1 / u);
-  return 1 / (lato === "over" ? po : 1 - po);
+const CHIAVE_M = {tot: "corner", casa: "corner_casa", osp: "corner_ospite", "1x2": "corner_1x2", hcp: "corner_hcp"};
+const LIVELLI = ["", "vicina", "limite", "buona", "forte"];
+const NOME_LIV = {forte: "★ Forte", buona: "Buona", limite: "Al limite", vicina: "Da controllare"};
+function lineaDati(key) {
+  return attuale === null ? null : DATI.prossime[attuale].corner?.[CHIAVE_M[mercato]]?.[key] || null;
 }
-const CHIAVE_M = {tot: "corner", casa: "corner_casa", osp: "corner_ospite"};
-function quoteBook(L, lato, minima) {
-  if (attuale === null) return "";
-  const q = DATI.prossime[attuale].corner?.[CHIAVE_M[mercato]]?.[L.toFixed(1)]?.[lato] || {};
-  const pr = pinReale(L, lato), soglia = pr ? giocaDa(pr) : minima;
-  const pin = pr ? `<div class="pinr">Pinnacle ${f2(q[PIN])} → reale <b>${f2(pr)}</b> · gioca da <b>${f2(soglia)}</b></div>`
-                 : `<div class="pinr no">Pinnacle: nessuna quota su questa linea</div>`;
-  return pin + `<div class="book">${Object.keys(BOOK).map(b => {
-    const v = q[b];
-    if (!v) return `<span class="no"><b>${BOOK[b]}</b>–</span>`;
-    return `<span class="${v >= soglia ? "ok" : ""}"><b>${BOOK[b]}</b>${f2(v)}</span>`;
-  }).join("")}</div>`;
+function pinReale(key, lato) {
+  const l = lineaDati(key);
+  if (!l) return null;
+  const q = Object.fromEntries(Object.entries(l).map(([k, v]) => [k, v?.[PIN]]).filter(([, v]) => v > 1));
+  const servono = ["1", "X", "2"].some(k => k in l) ? 3 : 2;
+  if (Object.keys(q).length < servono || !q[lato]) return null;
+  const tot = Object.values(q).reduce((a, v) => a + 1 / v, 0);
+  return 1 / ((1 / q[lato]) / tot);
+}
+// un lato di una linea: quota reale del modello, Pinnacle, bookmaker in tendina e livello di interesse
+function lato(key, latoK, pMod, alLimite, dx) {
+  const qm = 1 / pMod, pr = pinReale(key, latoK), rif = pr || qm, soglia = giocaDa(rif);
+  const q = (lineaDati(key) || {})[latoK] || {};
+  const bk = Object.keys(BOOK).filter(b => q[b] > 1);
+  const best = bk.length ? bk.reduce((a, b) => q[b] > q[a] ? b : a) : null;
+  let liv = "";
+  if (best) {
+    const v = q[best];
+    if (v >= soglia) liv = alLimite ? "limite" : (pr && v * pMod - 1 > 0) || !pr ? "buona" : "limite";
+    if (liv === "buona" && pr && v * pMod - 1 > 0 && !alLimite) liv = "forte";
+    if (!liv && v >= rif * 0.97) liv = "vicina";
+  }
+  const pin = attuale === null ? "" : pr
+    ? `<div class="pinr"><span class="tit">Pinnacle</span>quota ${f2(q[PIN])} → reale <b>${f2(pr)}</b><br>gioca da <b>${f2(soglia)}</b></div>`
+    : `<div class="pinr no">Pinnacle: nessuna quota</div>`;
+  const chips = Object.keys(BOOK).map(b => q[b] ? `<span class="${q[b] >= soglia ? "ok" : ""}"><b>${BOOK[b]}</b>${f2(q[b])}</span>`
+                                                : `<span class="no"><b>${BOOK[b]}</b>–</span>`).join("");
+  const sommario = best ? `Bookmaker · migliore <span class="${q[best] >= soglia ? "ok" : ""}">${BOOK[best]} ${f2(q[best])}${q[best] >= soglia ? " ✓" : ""}</span>`
+                        : "Bookmaker · nessuna quota";
+  const books = attuale === null ? "" : `<details class="bk"><summary>${sommario}</summary><div class="book">${chips}</div></details>`;
+  return {liv, html: `<div class="lato ${dx ? "dx" : ""} ${liv ? "sel-" + liv : ""}"><div class="q">${f2(qm)}</div>
+    <div class="m">modello · gioca da <b>${f2(giocaDa(qm))}</b></div>${pin}${books}</div>`};
+}
+const piu = (a, b) => LIVELLI.indexOf(a) >= LIVELLI.indexOf(b) ? a : b;
+function badge(liv) { return liv ? `<div class="badge-l ${liv}">${NOME_LIV[liv]}</div>` : ""; }
+function nbPmf(mu, r, kmax = 45) {
+  const p = r / (r + mu), out = [];
+  for (let k = 0; k < kmax; k++) out.push(Math.exp(lgamma(k + r) - lgamma(r) - lgamma(k + 1) + r * Math.log(p) + k * Math.log(1 - p)));
+  return out;
 }
 function righe(mu, r) {
   const base = Math.round(mu) + 0.5;
   const linee = [-3, -2, -1, 0, 1, 2, 3].map(d => base + d).filter(x => x > 0);
   const princ = linee.reduce((a, L) => Math.abs(pOver(L, mu, r) - 0.5) < Math.abs(pOver(a, mu, r) - 0.5) ? L : a, linee[0]);
   return linee.map(L => {
-    const po = pOver(L, mu, r), pu = 1 - po, n = L.toFixed(1).replace(".", ",");
-    const wo = Math.max(Math.min(Math.round(po * 100), 92), 8);
-    return `<div class="linea ${L === princ ? "princ" : ""}">
-      <div class="lato"><div class="q">${f2(1 / po)}</div><div class="m">gioca da <b>${f2(giocaDa(1 / po))}</b></div>${quoteBook(L, "over", giocaDa(1 / po))}</div>
+    const po = pOver(L, mu, r), pu = 1 - po, n = L.toFixed(1).replace(".", ","), key = L.toFixed(1);
+    const wo = Math.max(Math.min(Math.round(po * 100), 92), 8), limite = Math.abs(mu - L) < 0.6;
+    const o = lato(key, "over", po, limite, false), u = lato(key, "under", pu, limite, true), liv = piu(o.liv, u.liv);
+    return `<div class="linea ${L === princ ? "princ" : ""} ${liv ? "liv-" + liv : ""}">
+      ${o.html}
       <div class="centro"><div class="n"><span class="ou">Over / Under </span>${n}</div>${L === princ ? `<div class="tag">linea principale</div>` : ""}
-        <div class="barra"><span class="o" style="width:${wo}%">${Math.round(po * 100)}%</span><span class="u">${Math.round(pu * 100)}%</span></div></div>
-      <div class="lato dx"><div class="q">${f2(1 / pu)}</div><div class="m">gioca da <b>${f2(giocaDa(1 / pu))}</b></div>${quoteBook(L, "under", giocaDa(1 / pu))}</div>
+        <div class="barra"><span class="o" style="width:${wo}%">${Math.round(po * 100)}%</span><span class="u">${Math.round(pu * 100)}%</span></div>${badge(liv)}</div>
+      ${u.html}
     </div>`;
   }).join("");
+}
+function righeHcp(u) {
+  const pc = nbPmf(u.muC, u.c.r_casa), pt = nbPmf(u.muT, u.c.r_osp), d = u.muC - u.muT;
+  const pCasa = h => { let s = 0; for (let a = 0; a < pc.length; a++) for (let b = 0; b < pt.length; b++) if (a + h > b) s += pc[a] * pt[b]; return Math.min(Math.max(s, 1e-4), 1 - 1e-4); };
+  const base = -Math.round(d) + 0.5;
+  const disp = Object.keys((attuale !== null && DATI.prossime[attuale].corner?.corner_hcp) || {}).map(Number);
+  const linee = [...new Set([-2, -1, 0, 1, 2].map(x => base + x).concat(disp.filter(h => Math.abs(h - base) <= 3)))].sort((a, b) => a - b);
+  const casa = $("casa").value, osp = $("osp").value, sg = h => (h > 0 ? "+" : "") + String(h).replace(".", ",");
+  return linee.map(h => {
+    const p = pCasa(h), key = h.toFixed(1), limite = Math.abs(d + h) < 0.6;
+    const a = lato(key, "casa", p, limite, false), b = lato(key, "ospite", 1 - p, limite, true), liv = piu(a.liv, b.liv);
+    const w = Math.max(Math.min(Math.round(p * 100), 92), 8);
+    return `<div class="linea ${liv ? "liv-" + liv : ""}">${a.html}
+      <div class="centro"><div class="n">Handicap ${sg(h)}</div><div class="tag">${esc(casa)} ${sg(h)} · ${esc(osp)} ${sg(-h)}</div>
+        <div class="barra"><span class="o" style="width:${w}%">${Math.round(p * 100)}%</span><span class="u">${Math.round((1 - p) * 100)}%</span></div>${badge(liv)}</div>
+      ${b.html}</div>`;
+  }).join("");
+}
+function righe1x2(u) {
+  const pc = nbPmf(u.muC, u.c.r_casa), pt = nbPmf(u.muT, u.c.r_osp);
+  let p1 = 0, px = 0;
+  for (let a = 0; a < pc.length; a++) for (let b = 0; b < pt.length; b++) { if (a > b) p1 += pc[a] * pt[b]; else if (a === b) px += pc[a] * pt[b]; }
+  const p2 = Math.max(1 - p1 - px, 1e-4);
+  const x = [["1", p1, `1 · ${$("casa").value}`], ["X", px, "X · stesso numero"], ["2", p2, `2 · ${$("osp").value}`]].map(([k, pr, nome]) => {
+    const l = lato("0.0", k, pr, false, false);
+    return {liv: l.liv, html: `<div><div class="n" style="font-weight:700;text-align:center">${esc(nome)}</div>
+      <div style="text-align:center;font-size:12px;color:var(--muted)">probabilità ${Math.round(pr * 100)}%</div>${badge(l.liv)}${l.html}</div>`};
+  });
+  const liv = x.reduce((a, b) => piu(a, b.liv), "");
+  return `<p class="hint" style="margin:0 0 10px">Quale squadra batte più corner (X = stesso numero). Attesi ${f2(u.muC)} contro ${f2(u.muT)}.</p>
+    <div class="linea tre ${liv ? "liv-" + liv : ""}">${x.map(v => v.html).join("")}</div>`;
 }
 function mostraH2H() {
   const sez = $("sez-h2h");
@@ -379,11 +468,24 @@ function mostraMercato() {
   mostraH2H();
   if (!ultimo) return;
   const u = ultimo, c = u.c;
-  const conf = {tot: ["Corner totali", u.tot, c.r_tot], casa: [`Corner ${$("casa").value} (squadra di casa)`, u.muC, c.r_casa],
-                osp: [`Corner ${$("osp").value} (squadra ospite)`, u.muT, c.r_osp]}[mercato];
-  $("titolo-mercato").innerHTML = `${esc(conf[0])} <small>· attesi ${f2(conf[1])}</small>`;
-  $("righe").innerHTML = righe(conf[1], conf[2]);
-  document.querySelectorAll(".stat").forEach(b => b.classList.toggle("sel", b.dataset.m === mercato));
+  const leg = `<div class="legenda">
+    <span><span class="badge-l forte">★ Forte</span> valore su Pinnacle e sul modello, lontano dagli attesi</span>
+    <span><span class="badge-l buona">Buona</span> sopra "gioca da"</span>
+    <span><span class="badge-l limite">Al limite</span> sopra "gioca da", ma vicina agli attesi o modello contrario</span>
+    <span><span class="badge-l vicina">Da controllare</span> quasi sopra: guarda Betaland</span></div>`;
+  if (mercato === "1x2" || mercato === "hcp") {
+    $("titolo-mercato").innerHTML = mercato === "1x2" ? `1X2 corner <small>· ${esc($("casa").value)} ${f2(u.muC)} - ${f2(u.muT)} ${esc($("osp").value)}</small>`
+      : `Handicap corner <small>· differenza attesa ${(u.muC - u.muT > 0 ? "+" : "") + f2(u.muC - u.muT)} per ${esc($("casa").value)}</small>`;
+    $("righe").innerHTML = leg + (mercato === "1x2" ? righe1x2(u) : righeHcp(u));
+    $("testa-m").innerHTML = mercato === "1x2" ? "" : `<span>${esc($("casa").value)} CON HANDICAP</span><span class="c">LINEA · PROBABILITÀ</span><span class="d">${esc($("osp").value)}</span>`;
+  } else {
+    const conf = {tot: ["Corner totali", u.tot, c.r_tot], casa: [`Corner ${$("casa").value} (squadra di casa)`, u.muC, c.r_casa],
+                  osp: [`Corner ${$("osp").value} (squadra ospite)`, u.muT, c.r_osp]}[mercato];
+    $("titolo-mercato").innerHTML = `${esc(conf[0])} <small>· attesi ${f2(conf[1])}</small>`;
+    $("righe").innerHTML = leg + righe(conf[1], conf[2]);
+    $("testa-m").innerHTML = `<span>OVER</span><span class="c">LINEA · PROBABILITÀ</span><span class="d">UNDER</span>`;
+  }
+  document.querySelectorAll("[data-m]").forEach(b => b.classList.toggle("sel", b.dataset.m === mercato));
 }
 
 function calcola() {
@@ -430,8 +532,15 @@ function disegnaLista() {
   });
   $("lista").innerHTML = html || `<p class="hint">Nessuna partita trovata.</p>`;
 }
-const NOME_M = {corner: "Corner totali", corner_casa: "Corner casa", corner_ospite: "Corner ospite"};
-const M_DA_CHIAVE = {corner: "tot", corner_casa: "casa", corner_ospite: "osp"};
+const NOME_M = {corner: "Corner totali", corner_casa: "Corner casa", corner_ospite: "Corner ospite",
+                corner_1x2: "1X2 corner", corner_hcp: "Handicap corner"};
+const M_DA_CHIAVE = {corner: "tot", corner_casa: "casa", corner_ospite: "osp", corner_1x2: "1x2", corner_hcp: "hcp"};
+function etichetta(x, p) {
+  const sg = h => (h > 0 ? "+" : "") + String(h).replace(".", ",");
+  if (x.mercato === "corner_1x2") return `${x.lato} · ${x.lato === "1" ? p.casa + " più corner" : x.lato === "2" ? p.trasferta + " più corner" : "stesso numero di corner"}`;
+  if (x.mercato === "corner_hcp") { const h = parseFloat(x.linea); return x.lato === "casa" ? `${p.casa} ${sg(h)} corner` : `${p.trasferta} ${sg(-h)} corner`; }
+  return `${x.lato === "over" ? "Over" : "Under"} ${x.linea.replace(".", ",")}`;
+}
 const FILTRI = ["f-diff", "f-ev", "f-qmin", "f-qmax", "f-merc", "f-lato", "f-book", "f-camp", "f-dist", "f-anom"];
 function leggiFiltri() {
   const n = id => { const v = parseFloat(String($(id).value).replace(",", ".")); return isFinite(v) ? v : null; };
@@ -490,9 +599,9 @@ function disegnaSegnalazioni() {
     const quando = `${GIORNI[d.getDay()].slice(0, 3)} ${d.getDate()}/${d.getMonth() + 1} ${d.toLocaleTimeString("it-IT", {hour: "2-digit", minute: "2-digit"})}`;
     const squadra = x.mercato === "corner_casa" ? ` (${p.casa})` : x.mercato === "corner_ospite" ? ` (${p.trasferta})` : "";
     return testa + `<button class="segn" data-k="${k}">
-      <span><span class="g">${x.lato === "over" ? "Over" : "Under"} ${x.linea.replace(".", ",")} · ${NOME_M[x.mercato]}${esc(squadra)}</span><br>
+      <span><span class="g">${esc(etichetta(x, p))} · ${NOME_M[x.mercato]}${esc(squadra)}</span><br>
       <span class="s">${quando.split(" ").pop()} · ${esc(x.partita)} · ${esc(x.campionato)}</span><br>
-      <span class="s">${x.metodo === "pinnacle" ? "reale Pinnacle" : "quota reale"} ${f2(x.reale)}${x.attesi === null ? "" : ` · corner attesi ${f2(x.attesi)}`}</span></span>
+      <span class="s">${x.metodo === "pinnacle" ? "reale Pinnacle" : "quota reale"} ${f2(x.reale)}${x.attesi === null ? "" : x.mercato === "corner_hcp" ? ` · differenza attesa ${(x.attesi > 0 ? "+" : "") + f2(x.attesi)}` : ` · corner attesi ${f2(x.attesi)}`}</span></span>
       ${vista !== "betaland" ? `<span class="d">${BOOK[x.bookmaker] || esc(x.bookmaker)} ${f2(x.quota)}<br>
       <span class="s">+${f2(x.diff)} · valore +${Math.round((x.quota / x.reale - 1) * 100)}%</span>${x.sospetta ? `<br><span class="warn">controlla la linea</span>` : ""}</span>`
       : `<span class="d">Betaland da ${f2(x.soglia)}<br><span class="s">miglior: ${BOOK[x.bookmaker] || esc(x.bookmaker)} ${f2(x.quota)}</span></span>`}
@@ -565,7 +674,7 @@ function avvio() {
     disegnaLista();
     avviaSegnalazioni();
   }
-  document.querySelectorAll(".stat").forEach(b => b.addEventListener("click", () => { mercato = b.dataset.m; mostraMercato(); }));
+  document.querySelectorAll("[data-m]").forEach(b => b.addEventListener("click", () => { mercato = b.dataset.m; mostraMercato(); }));
   calcola();
 }
 avvio();
@@ -616,12 +725,36 @@ PIN = "pinnacle+30"
 
 
 def prob_pinnacle(lati):
-    """Probabilità senza margine dalle quote Pinnacle Over/Under della stessa linea."""
-    o, u = (lati.get("over") or {}).get(PIN), (lati.get("under") or {}).get(PIN)
-    if not o or not u or o <= 1 or u <= 1:
+    """Probabilità senza margine dalle quote Pinnacle di tutti gli esiti della stessa linea."""
+    q = {lato: (v or {}).get(PIN) for lato, v in lati.items()}
+    q = {k: v for k, v in q.items() if v and v > 1}
+    attesi = 3 if set(lati) & {"1", "X", "2"} else 2
+    if len(q) < attesi:
         return None
-    po = (1 / o) / (1 / o + 1 / u)
-    return {"over": po, "under": 1 - po}
+    tot = sum(1 / v for v in q.values())
+    return {k: (1 / v) / tot for k, v in q.items()}
+
+
+def nb_pmf(mu, r, kmax=45):
+    p = r / (r + mu)
+    return [math.exp(math.lgamma(k + r) - math.lgamma(r) - math.lgamma(k + 1)
+                     + r * math.log(p) + k * math.log(1 - p)) for k in range(kmax)]
+
+
+def prob_modello(merc, linea, mc_, rc, mt_, rt):
+    """Probabilità del modello per ogni esito della linea."""
+    if merc in ("corner", "corner_casa", "corner_ospite"):
+        mu, r = {"corner": (mc_ + mt_, None), "corner_casa": (mc_, rc), "corner_ospite": (mt_, rt)}[merc]
+        return None if r is None else {"over": nb_over(linea, mu, r), "under": 1 - nb_over(linea, mu, r)}
+    pc, pt = nb_pmf(mc_, rc), nb_pmf(mt_, rt)
+    if merc == "corner_1x2":
+        p1 = sum(pc[a] * pt[b] for a in range(len(pc)) for b in range(len(pt)) if a > b)
+        px = sum(pc[a] * pt[a] for a in range(min(len(pc), len(pt))))
+        return {"1": p1, "X": px, "2": max(1 - p1 - px, 1e-4)}
+    if merc == "corner_hcp":
+        pcasa = sum(pc[a] * pt[b] for a in range(len(pc)) for b in range(len(pt)) if a + linea > b)
+        return {"casa": pcasa, "ospite": 1 - pcasa}
+    return None
 
 
 def trova_segnalazioni(prossime, campionati, stato, bc, bt):
@@ -632,7 +765,7 @@ def trova_segnalazioni(prossime, campionati, stato, bc, bt):
     for i, p in enumerate(prossime):
         if not p.get("corner"):
             continue
-        attesi = {}
+        mod = None
         c = campionati.get(p["campionato"])
         if c is not None:
             p1, p2, pg = 0.45, 0.28, 0.55
@@ -643,17 +776,26 @@ def trova_segnalazioni(prossime, campionati, stato, bc, bt):
                 pg = (1 / p["qo"]) / (1 / p["qo"] + 1 / p["qu"])
             f = mc.riga_futura(stato, p["campionato"], p["casa"], p["trasferta"], p1, p2, math.log(mc.gol_attesi(pg)))
             if f is not None:
-                mu_c = float(np.exp(mc.matrice(f, "c") @ bc)[0])
-                mu_t = float(np.exp(mc.matrice(f, "t") @ bt)[0])
-                attesi = {"corner": (mu_c + mu_t, c["r_tot"]), "corner_casa": (mu_c, c["r_casa"]),
-                          "corner_ospite": (mu_t, c["r_osp"])}
+                mod = (float(np.exp(mc.matrice(f, "c") @ bc)[0]), c["r_casa"],
+                       float(np.exp(mc.matrice(f, "t") @ bt)[0]), c["r_osp"], c["r_tot"])
         for merc, linee in p["corner"].items():
-            mu_r = attesi.get(merc)
             for linea, lati in linee.items():
-                riferimenti = []
-                if mu_r:
-                    po = nb_over(float(linea), *mu_r)
-                    riferimenti.append(("modello", {"over": po, "under": 1 - po}))
+                L = float(linea)
+                riferimenti, attesi, dist = [], None, 0
+                if mod:
+                    mc_, rc, mt_, rt, rtot = mod
+                    if merc == "corner":
+                        po = nb_over(L, mc_ + mt_, rtot)
+                        probs = {"over": po, "under": 1 - po}
+                    else:
+                        probs = prob_modello(merc, L, mc_, rc, mt_, rt)
+                    if probs:
+                        riferimenti.append(("modello", probs))
+                    attesi = {"corner": mc_ + mt_, "corner_casa": mc_, "corner_ospite": mt_}.get(merc)
+                    if attesi is not None:
+                        dist = abs(L - attesi)
+                    elif merc == "corner_hcp":
+                        attesi, dist = mc_ - mt_, abs(mc_ - mt_ + L)
                 pin = prob_pinnacle(lati)
                 if pin:
                     riferimenti.append(("pinnacle", pin))
@@ -670,9 +812,8 @@ def trova_segnalazioni(prossime, campionati, stato, bc, bt):
                                         "metodo": metodo, "mercato": merc, "linea": linea, "lato": lato,
                                         "bookmaker": book, "quota": q, "reale": round(reale, 3),
                                         "diff": round(q - reale, 3),
-                                        "attesi": round(mu_r[0], 2) if mu_r else None,
-                                        "dist": round(abs(float(linea) - mu_r[0]), 2) if mu_r else 0,
-                                        "sospetta": q / reale - 1 > 0.4})
+                                        "attesi": None if attesi is None else round(attesi, 2),
+                                        "dist": round(dist, 2), "sospetta": q / reale - 1 > 0.4})
     out.sort(key=lambda x: (x["inizio"], -x["diff"]))
     print(f"Segnalazioni: {sum(x['metodo'] == 'pinnacle' for x in out)} Pinnacle, "
           f"{sum(x['metodo'] == 'modello' for x in out)} modello")
