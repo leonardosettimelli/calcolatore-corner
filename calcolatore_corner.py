@@ -69,12 +69,16 @@ TEMPLATE = r'''<!DOCTYPE html>
   .lato.sel-limite { background: #fbf1d6; border-color: #c98a00 !important; }
   .lato.sel-vicina { background: var(--bg); border-color: #c9c4b8 !important; border-style: dashed !important; }
   .vtag { font-size: 13px; font-weight: 700; border-radius: 6px; padding: 4px 8px; margin-bottom: 6px; color: #fff; text-align: left; line-height: 1.35; }
+  .vtag .perche { display: block; font-weight: 400; font-size: 11px; opacity: .9; margin-top: 2px; }
   .vtag.errore { background: #b3261e; } .vtag.forte { background: #1f6b45; } .vtag.buona { background: #4f9a6c; }
   .vtag.limite { background: #c98a00; } .vtag.vicina { background: var(--line); color: var(--ink); font-weight: 600; }
   .occ { display: inline-block; margin: 6px auto 0; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 2px 8px; color: #fff; }
   .occ.errore { background: #b3261e; } .occ.forte { background: #1f6b45; } .occ.buona { background: #4f9a6c; }
   .occ.limite { background: #c98a00; }
   .mtab .occ { color: #fff; font-size: 12px; }
+  .partita .occ { margin: 0 6px; white-space: nowrap; }
+  .partita.con-errore { box-shadow: inset 4px 0 0 #b3261e; } .partita.con-forte { box-shadow: inset 4px 0 0 #1f6b45; }
+  .partita.con-buona { box-shadow: inset 4px 0 0 #4f9a6c; } .partita.con-limite { box-shadow: inset 4px 0 0 #c98a00; }
   @media (max-width: 600px) {
     .linea { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; grid-template-areas: "c c" "a b"; gap: 8px !important; }
     .linea > .lato:not(.dx) { grid-area: a; } .linea > .centro { grid-area: c; } .linea > .lato.dx { grid-area: b; }
@@ -218,6 +222,7 @@ TEMPLATE = r'''<!DOCTYPE html>
       <div><label for="cerca">Cerca squadra</label><input id="cerca" placeholder="es. Inter"></div>
       <div><label for="filtro">Campionato</label><select id="filtro"><option value="">Tutti</option></select></div>
     </div>
+    <label class="chk" style="margin:8px 0"><input type="checkbox" id="solo-occ"> Solo partite con occasioni (errori di linea, Forti, Buone)</label>
     <div class="prossime" id="lista"></div>
     <p class="hint">Clicca una partita: squadre e quote 1X2 / Over-Under 2,5 vengono inserite da sole.</p>
   </section>
@@ -270,12 +275,15 @@ TEMPLATE = r'''<!DOCTYPE html>
   </div>
   <aside class="card lato-segn" id="sez-segn" hidden>
     <h2 style="margin:0 0 4px">Occasioni <small id="n-segn"></small></h2>
+    <p class="hint" style="margin:0 0 6px"><b>Punteggio 0–100</b>: valore (fino a 35) + margine dagli attesi (fino a 30, pieno da 1,01 corner) + conferme di Pinnacle, bookmaker e modello (fino a 25) + scontri diretti (±10).
+      <b>Scartate</b> le linee con gli attesi dalla parte sbagliata. <b>★ Forte</b>: punteggio ≥ 70, margine ≥ 1,01 e Pinnacle d'accordo. <b>Buona</b>: punteggio ≥ 50 e margine ≥ 0,5.</p>
     <p class="hint" style="margin:0 0 8px">Un solo metodo: <b>quota reale</b> = Pinnacle (60%) + media dei bookmaker italiani (25%) + modello (15%), senza margine.
       Una linea compare quando un bookmaker paga più della quota reale secondo i filtri. <b>Errore di linea</b> = un bookmaker paga molto più di tutti gli altri.</p>
     <p class="hint" id="info-betaland" style="margin:0 0 8px"></p>
     <div class="grid filtri">
       <div><label for="f-ord">Ordina per</label><select id="f-ord">
-        <option value="prob" selected>Più probabile</option><option value="valore">Più valore</option><option value="ora">Orario</option></select></div>
+        <option value="punti" selected>Migliori (punteggio)</option><option value="prob">Più probabile</option>
+        <option value="valore">Più valore</option><option value="ora">Orario</option></select></div>
       <div><label for="f-diff">Vantaggio minimo</label><select id="f-diff">
         <option value="0.05">+0,05</option><option value="0.10">+0,10</option><option value="0.15" selected>+0,15</option>
         <option value="0.20">+0,20</option><option value="0.25">+0,25</option><option value="0.30">+0,30</option>
@@ -296,6 +304,7 @@ TEMPLATE = r'''<!DOCTYPE html>
       <div><label for="f-dist">Linea vicina agli attesi</label><select id="f-dist">
         <option value="1">entro ±1 corner</option><option value="1.5">entro ±1,5 corner</option>
         <option value="2">entro ±2 corner</option><option value="99" selected>tutte</option></select></div>
+      <label class="chk"><input type="checkbox" id="f-lim"> Mostra anche le linee "Al limite"</label>
       <label class="chk"><input type="checkbox" id="f-vic"> Mostra anche le linee quasi sopra (da controllare su Betaland)</label>
       <label class="chk"><input type="checkbox" id="f-anom"> Mostra anche errori enormi (valore oltre +40%, quasi sempre dati sbagliati)</label>
     </div>
@@ -394,15 +403,14 @@ function lato(key, latoK, pMod, alLimite, dx) {
   const q = (lineaDati(key) || {})[latoK] || {};
   const bk = Object.keys(BOOK).filter(b => q[b] > 1);
   const best = bk.length ? bk.reduce((a, b) => q[b] > q[a] ? b : a) : null;
-  let liv = "";
-  if (best) {
-    const v = q[best], altri = bk.filter(b => b !== best).map(b => q[b]);
-    const modOk = v * pMod[latoK] - 1 > 0;
-    if (v >= soglia) {
-      if (v / qr - 1 > 0.4 || (altri.length && v / Math.max(...altri) - 1 >= 0.12)) liv = "errore";
-      else if (!modOk || alLimite) liv = "limite";
-      else liv = R.fonti.pinnacle ? "forte" : "buona";
-    } else if (v >= qr) liv = "vicina";
+  let liv = "", occ = null;
+  if (attuale !== null) {
+    const f = leggiFiltri(), merc = CHIAVE_M[mercato];
+    for (const x of DATI.segnalazioni || []) {
+      if (x.i !== attuale || x.mercato !== merc || x.linea !== key || x.lato !== latoK) continue;
+      const l = livello(x, f);
+      if (ORDINE_LIV[l] > ORDINE_LIV[liv] || (l === liv && occ && x.quota > occ.quota)) { liv = l; occ = x; }
+    }
   }
   const det = [["Pinnacle", R.fonti.pinnacle], ["Italiani", R.fonti.italiani], ["Modello", R.fonti.modello]]
     .map(([n, f]) => f ? `${n} ${f2(1 / f[latoK])}` : `${n} –`).join(" · ");
@@ -413,7 +421,8 @@ function lato(key, latoK, pMod, alLimite, dx) {
   const books = attuale === null ? "" : `<details class="bk"><summary>${sommario}</summary><div class="book">${chips}</div></details>`;
   const valore = best ? Math.round((q[best] / qr - 1) * 100) : null;
   const testa = liv && liv !== "vicina"
-    ? `<div class="vtag ${liv}">${NOME_LIV[liv]} · gioca ${nomeLato}<br>${BOOK[best]} ${f2(q[best])} · valore +${valore}%</div>`
+    ? `<div class="vtag ${liv}">${NOME_LIV[liv]} · gioca ${nomeLato} · ${occ.punteggio}/100<br>${BOOK[occ.bookmaker] || occ.bookmaker} ${f2(occ.quota)} · valore +${Math.round((occ.quota / occ.reale - 1) * 100)}%
+       <span class="perche">${esc(perche(occ))}</span></div>`
     : liv === "vicina" ? `<div class="vtag vicina">Quasi: serve ${f2(soglia)} · guarda Betaland</div>` : "";
   return {liv, lato: latoK, html: `<div class="lato ${dx ? "dx" : ""} ${liv ? "sel-" + liv : ""}">${testa}
     <div class="pinr"><span class="tit">${nomeLato} · quota reale · prob. ${Math.round(p * 100)}%</span><b>${f2(qr)}</b> · gioca da <b>${f2(soglia)}</b>
@@ -530,7 +539,7 @@ function segnaMercati() {
   if (attuale !== null) for (const x of DATI.segnalazioni || []) {
     if (x.i !== attuale) continue;
     const liv = livello(x, f);
-    if (!liv || liv === "vicina") continue;
+    if (!liv || liv === "vicina" || (liv === "limite" && !f.lim)) continue;
     const m = M_DA_CHIAVE[x.mercato];
     per[m] = per[m] || {liv: "", linee: new Set()};
     per[m].linee.add(`${x.linea}|${x.lato}`); per[m].liv = piu(per[m].liv, liv);
@@ -548,12 +557,12 @@ function mostraMercato() {
   if (!ultimo) return;
   const u = ultimo, c = u.c;
   const leg = `<div class="legenda">
-    <span><span class="badge-l errore">Errore di linea</span> un bookmaker paga almeno il 12% più di tutti gli altri</span>
-    <span><span class="badge-l forte">★ Forte</span> valore, c'è Pinnacle, modello d'accordo, linea lontana dagli attesi</span>
-    <span><span class="badge-l buona">Buona</span> valore (quota sopra "gioca da")</span>
-    <span><span class="badge-l limite">Al limite</span> valore, ma linea a meno di 0,75 corner dagli attesi o modello contrario</span>
+    <span><span class="badge-l errore">Errore di linea</span> un bookmaker paga almeno il 12% più di tutti gli altri (con attesi a favore)</span>
+    <span><span class="badge-l forte">★ Forte</span> punteggio ≥ 70, margine ≥ 1,01 corner, Pinnacle e modello d'accordo</span>
+    <span><span class="badge-l buona">Buona</span> punteggio ≥ 50 e margine ≥ 0,5 corner</span>
+    <span><span class="badge-l limite">Al limite</span> c'è valore ma margine piccolo o poche conferme</span>
     <span><span class="badge-l vicina">Da controllare</span> sopra la quota reale ma sotto "gioca da": guarda Betaland</span>
-    <span>Il <b>riquadro colorato</b> è il lato da giocare; la freccia al centro lo indica.</span></div>`;
+    <span>Senza colore: niente da giocare, o attesi dalla parte sbagliata. Il <b>riquadro colorato</b> è il lato da giocare.</span></div>`;
   if (mercato === "1x2" || mercato === "hcp") {
     $("titolo-mercato").innerHTML = mercato === "1x2" ? `1X2 corner <small>· ${esc($("casa").value)} ${f2(u.muC)} - ${f2(u.muT)} ${esc($("osp").value)}</small>`
       : `Handicap corner <small>· differenza attesa ${(u.muC - u.muT > 0 ? "+" : "") + f2(u.muC - u.muT)} per ${esc($("casa").value)}</small>`;
@@ -599,7 +608,13 @@ function calcola() {
 const GIORNI = ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"];
 function disegnaLista() {
   const testo = $("cerca").value.trim().toLowerCase(), camp = $("filtro").value;
-  const el = DATI.prossime.filter(p => (!camp || p.campionato === camp) &&
+  const migliore = {};
+  for (const x of segnCorrenti) {
+    const m = migliore[x.i] || (migliore[x.i] = {liv: "", n: 0});
+    m.n++; if (ORDINE_LIV[x.liv] > ORDINE_LIV[m.liv]) m.liv = x.liv;
+  }
+  const solo = $("solo-occ") && $("solo-occ").checked;
+  const el = DATI.prossime.filter(p => (!solo || migliore[DATI.prossime.indexOf(p)]) && (!camp || p.campionato === camp) &&
     (!testo || p.nome.toLowerCase().includes(testo) || p.casa.toLowerCase().includes(testo) || p.trasferta.toLowerCase().includes(testo)));
   let html = "", ultimo = "";
   el.forEach(p => {
@@ -607,9 +622,10 @@ function disegnaLista() {
     const g = `${GIORNI[d.getDay()]} ${d.getDate()}/${d.getMonth() + 1}`;
     if (g !== ultimo) { html += `<div class="giorno">${g}</div>`; ultimo = g; }
     const ora = d.toLocaleTimeString("it-IT", {hour: "2-digit", minute: "2-digit"});
-    const idx = DATI.prossime.indexOf(p), ns = segnCorrenti.filter(x => x.i === idx).length;
-    html += `<button class="partita" data-i="${idx}"><span class="ora">${ora}</span>
-      <span class="nome">${esc(p.nome)}</span>${ns ? `<span class="badge">${ns}</span>` : ""}<span class="camp">${esc(p.campionato)}</span></button>`;
+    const idx = DATI.prossime.indexOf(p), m = migliore[idx];
+    const tag = m ? `<span class="occ ${m.liv}">${m.liv === "errore" ? "Errore di linea" : NOME_LIV[m.liv]}${m.n > 1 ? ` · ${m.n}` : ""}</span>` : "";
+    html += `<button class="partita ${m ? "con-" + m.liv : ""}" data-i="${idx}"><span class="ora">${ora}</span>
+      <span class="nome">${esc(p.nome)}</span>${tag}<span class="camp">${esc(p.campionato)}</span></button>`;
   });
   $("lista").innerHTML = html || `<p class="hint">Nessuna partita trovata.</p>`;
 }
@@ -622,22 +638,32 @@ function etichetta(x, p) {
   if (x.mercato === "corner_hcp") { const h = parseFloat(x.linea); return x.lato === "casa" ? `${p.casa} ${sg(h)} corner` : `${p.trasferta} ${sg(-h)} corner`; }
   return `${x.lato === "over" ? "Over" : "Under"} ${x.linea.replace(".", ",")}`;
 }
-const FILTRI = ["f-ord", "f-diff", "f-ev", "f-qmin", "f-qmax", "f-merc", "f-lato", "f-book", "f-camp", "f-dist", "f-vic", "f-anom"];
-const CHECK = ["f-vic", "f-anom"];
+const FILTRI = ["f-ord", "f-diff", "f-ev", "f-qmin", "f-qmax", "f-merc", "f-lato", "f-book", "f-camp", "f-dist", "f-lim", "f-vic", "f-anom"];
+const CHECK = ["f-lim", "f-vic", "f-anom"];
 function leggiFiltri() {
   const n = id => { const v = parseFloat(String($(id).value).replace(",", ".")); return isFinite(v) ? v : null; };
   return {ord: $("f-ord").value, diff: parseFloat($("f-diff").value), ev: parseFloat($("f-ev").value) / 100,
           qmin: n("f-qmin"), qmax: n("f-qmax"), merc: $("f-merc").value, lato: $("f-lato").value, book: $("f-book").value,
-          camp: $("f-camp").value, dist: parseFloat($("f-dist").value), vic: $("f-vic").checked, anom: $("f-anom").checked};
+          camp: $("f-camp").value, dist: parseFloat($("f-dist").value), vic: $("f-vic").checked, lim: $("f-lim").checked, anom: $("f-anom").checked};
 }
 const passa = (x, f) => x.diff >= f.diff - 1e-9 && x.quota / x.reale - 1 >= f.ev - 1e-9;
 const conLinea = m => m !== "corner_1x2";
 function livello(x, f) {
+  // regole uniche, usate in lista, nella partita e nel calendario
+  const m = x.margine, ev = x.quota / x.reale - 1;
+  if (m !== null && m !== undefined && m <= 0) return "";            // attesi dalla parte sbagliata: scartata
   if (!passa(x, f)) return x.quota >= x.reale ? "vicina" : "";
-  if (x.fuori_linea || x.quota / x.reale - 1 > 0.4) return "errore";
-  const limite = conLinea(x.mercato) && x.dist < LIMITE;
-  if (x.mod_ok === false || limite) return "limite";
-  return x.fonti && x.fonti.includes("P") && x.mod_ok ? "forte" : "buona";
+  if (x.fuori_linea || ev > 0.4) return "errore";
+  const conferma = x.pin_ok === true || (x.pin_ok == null && x.it_ok && x.mod_ok);
+  if (x.punteggio >= 70 && (m == null || m >= 1.01) && conferma && x.mod_ok !== false) return "forte";
+  if (x.punteggio >= 50 && (m == null || m >= 0.5)) return "buona";
+  return "limite";
+}
+function perche(x) {
+  const v = (b, n) => b === null || b === undefined ? "" : `${n} ${b ? "✓" : "✗"}`;
+  const sg = n => (n > 0 ? "+" : "") + f2(n);
+  return [x.margine == null ? "" : `margine ${sg(x.margine)} corner`, v(x.pin_ok, "Pinnacle"), v(x.it_ok, "book"),
+          v(x.mod_ok, "modello"), x.h2h_n ? `scontri ${x.h2h_si}/${x.h2h_n}` : "", `punteggio ${x.punteggio}`].filter(Boolean).join(" · ");
 }
 const ORDINE_LIV = {errore: 5, forte: 4, buona: 3, limite: 2, vicina: 1, "": 0};
 function occasioni() {
@@ -649,7 +675,7 @@ function occasioni() {
     if (f.book && x.bookmaker !== f.book) continue;
     if (!f.anom && x.quota / x.reale - 1 > 0.4) continue;
     const liv = livello(x, f);
-    if (!liv || (liv === "vicina" && !f.vic)) continue;
+    if (!liv || (liv === "vicina" && !f.vic) || (liv === "limite" && !f.lim)) continue;
     if (liv !== "vicina" && ((f.qmin !== null && x.quota < f.qmin) || (f.qmax !== null && x.quota > f.qmax))) continue;
     const k = `${x.i}|${x.mercato}|${x.linea}|${x.lato}`, g = gruppi.get(k);
     const voce = {...x, liv, altri: []};
@@ -659,7 +685,8 @@ function occasioni() {
   }
   const el = [...gruppi.values()];
   const ev = x => x.quota / x.reale - 1;
-  if (f.ord === "prob") el.sort((a, b) => (b.liv !== "vicina") - (a.liv !== "vicina") || b.prob - a.prob || ev(b) - ev(a));
+  if (f.ord === "punti") el.sort((a, b) => ORDINE_LIV[b.liv] - ORDINE_LIV[a.liv] || b.punteggio - a.punteggio);
+  else if (f.ord === "prob") el.sort((a, b) => (b.liv !== "vicina") - (a.liv !== "vicina") || b.prob - a.prob || ev(b) - ev(a));
   else if (f.ord === "valore") el.sort((a, b) => (b.liv !== "vicina") - (a.liv !== "vicina") || ev(b) - ev(a));
   else el.sort((a, b) => a.inizio.localeCompare(b.inizio) || ORDINE_LIV[b.liv] - ORDINE_LIV[a.liv]);
   return el;
@@ -688,7 +715,8 @@ function disegnaSegnalazioni() {
       <span><span class="badge-l ${x.liv}">${NOME_LIV_L[x.liv]}</span><br>
       <span class="g">${esc(etichetta(x, p))} · ${NOME_M[x.mercato]}${esc(squadra)}</span><br>
       <span class="s">${quando} · ${esc(x.partita)} · ${esc(x.campionato)}</span><br>
-      <span class="s"><b>probabilità ${Math.round(x.prob * 100)}%</b> · reale ${f2(x.reale)}${att}</span></span>
+      <span class="s"><b>probabilità ${Math.round(x.prob * 100)}%</b> · reale ${f2(x.reale)}${att}</span><br>
+      <span class="s">${esc(perche(x))}</span></span>
       ${destra}
     </button>`;
   }).join("");
@@ -750,6 +778,7 @@ function avvio() {
     $("filtro").innerHTML += camps.map(c => `<option>${esc(c)}</option>`).join("");
     $("cerca").addEventListener("input", disegnaLista);
     $("filtro").addEventListener("change", disegnaLista);
+    $("solo-occ").addEventListener("change", disegnaLista);
     $("lista").addEventListener("click", e => { const b = e.target.closest(".partita"); if (b) scegli(+b.dataset.i); });
     disegnaLista();
     avviaSegnalazioni();
@@ -903,6 +932,51 @@ def quota_reale(lati, p_mod):
     return {e: v / tot for e, v in probs.items()}, "+".join(k[0].upper() for k in ("pinnacle", "italiani", "modello") if k in fonti)
 
 
+def margine(merc, lato, L, mod):
+    """Corner di margine a favore della giocata rispetto agli attesi (negativo = attesi contro)."""
+    if not mod:
+        return None
+    mc_, _, mt_, _, _ = mod
+    mu = {"corner": mc_ + mt_, "corner_casa": mc_, "corner_ospite": mt_}.get(merc)
+    if mu is not None:
+        return mu - L if lato == "over" else L - mu
+    if merc == "corner_hcp":
+        d = mc_ - mt_ + L
+        return d if lato == "casa" else -d
+    if merc == "corner_1x2":
+        d = mc_ - mt_
+        return {"1": d, "2": -d, "X": 0.5 - abs(d)}.get(lato)
+    return None
+
+
+def esito_passato(merc, lato, L, h, casa):
+    """La giocata sarebbe stata vinta in quello scontro diretto? (corner della squadra di oggi)"""
+    c_oggi = h["cc"] if h["casa"] == casa else h["ct"]
+    t_oggi = h["ct"] if h["casa"] == casa else h["cc"]
+    v = {"corner": c_oggi + t_oggi, "corner_casa": c_oggi, "corner_ospite": t_oggi}.get(merc)
+    if v is not None:
+        return v > L if lato == "over" else v < L
+    if merc == "corner_hcp":
+        return (c_oggi + L > t_oggi) if lato == "casa" else (c_oggi + L < t_oggi)
+    if merc == "corner_1x2":
+        return {"1": c_oggi > t_oggi, "2": c_oggi < t_oggi, "X": c_oggi == t_oggi}.get(lato)
+    return None
+
+
+def punteggio(ev, marg, pin_ok, it_ok, mod_ok, h2h_si, h2h_n):
+    """0-100: valore (max 35) + margine dagli attesi (max 30) + conferme (max 25) + scontri diretti (±10)."""
+    pt = 35 * min(max(ev, 0), 0.25) / 0.25
+    if marg is not None:
+        pt += 0 if marg <= 0 else 30 if marg >= 1.01 else 20 * marg
+    else:
+        pt += 10
+    pt += (12 if pin_ok else 0) + (5 if it_ok else 0) + (8 if mod_ok else 0)
+    if h2h_n:
+        peso = 10 if h2h_n >= 3 else 6 if h2h_n == 2 else 3
+        pt += peso * (2 * h2h_si / h2h_n - 1)
+    return round(max(0, min(100, pt)))
+
+
 def trova_segnalazioni(prossime, campionati, stato, bc, bt):
     """Un solo metodo: per ogni linea la quota reale unica; si segnala quando un bookmaker
     italiano paga di più (valore) o paga molto più degli altri bookmaker (errore di linea)."""
@@ -943,21 +1017,33 @@ def trova_segnalazioni(prossime, campionati, stato, bc, bt):
                 probs, fonti = quota_reale(lati, p_mod)
                 if not probs:
                     continue
+                pin = prob_pinnacle(lati)
                 for lato, quote in lati.items():
                     prob = probs.get(lato)
                     if prob is None or not 0.08 <= prob <= 0.92:
                         continue
                     reale = 1 / prob
+                    marg = margine(merc, lato, L, mod)
+                    storia = [esito_passato(merc, lato, L, h, p["casa"]) for h in p.get("h2h") or []]
+                    storia = [x for x in storia if x is not None]
                     for book, q in quote.items():
                         if book == PIN or q < reale * 0.97:
                             continue
-                        altri = [v for b, v in quote.items() if b != book and v and v > 1]
+                        altri = [v for b, v in quote.items() if b != book and b != PIN and v and v > 1]
                         fuori = bool(altri) and q / max(altri) - 1 >= SOGLIA_ERRORE
+                        cons = prob_consenso(lati, escludi=book)
+                        pin_ok = bool(pin and lato in pin and q * pin[lato] > 1)
+                        it_ok = bool(cons and lato in cons and q * cons[lato] > 1)
+                        mod_ok = bool(p_mod and lato in p_mod and q * p_mod[lato] > 1)
                         out.append({"i": i, "partita": p["nome"], "inizio": p["inizio"], "campionato": p["campionato"],
                                     "mercato": merc, "linea": linea, "lato": lato, "bookmaker": book,
                                     "quota": q, "reale": round(reale, 3), "prob": round(prob, 3),
                                     "diff": round(q - reale, 3), "fonti": fonti,
-                                    "mod_ok": None if not p_mod or lato not in p_mod else q * p_mod[lato] - 1 > 0,
+                                    "mod_ok": None if not p_mod or lato not in p_mod else mod_ok,
+                                    "pin_ok": None if not pin else pin_ok, "it_ok": None if not cons else it_ok,
+                                    "margine": None if marg is None else round(marg, 2),
+                                    "h2h_si": sum(storia), "h2h_n": len(storia),
+                                    "punteggio": punteggio(q / reale - 1, marg, pin_ok, it_ok, mod_ok, sum(storia), len(storia)),
                                     "fuori_linea": fuori, "migliore_altri": max(altri) if altri else None,
                                     "attesi": None if attesi is None else round(attesi, 2),
                                     "dist": round(dist, 2), "sospetta": q / reale - 1 > 0.4})
