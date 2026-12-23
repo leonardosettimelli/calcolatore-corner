@@ -57,19 +57,37 @@ TEMPLATE = r'''<!DOCTYPE html>
   details.bk summary::before { content: "▸ "; } details.bk[open] summary::before { content: "▾ "; }
   details.bk summary .ok { color: var(--accent); font-weight: 700; }
   .lato.dx details.bk summary { text-align: right; }
-  .linea.liv-forte { background: #cfe8d6; box-shadow: inset 4px 0 0 #1f6b45; border-radius: 8px; }
-  .linea.liv-buona { background: #e6f2e9; box-shadow: inset 4px 0 0 #5aa77a; border-radius: 8px; }
-  .linea.liv-limite { background: #fbf1d6; box-shadow: inset 4px 0 0 #d9a520; border-radius: 8px; }
-  .linea.liv-vicina { box-shadow: inset 4px 0 0 #c9c4b8; border-radius: 8px; }
-  .lato.sel-forte .q, .lato.sel-buona .q { color: #1f6b45; }
+  .linea.liv-errore { box-shadow: inset 5px 0 0 #b3261e; border-radius: 8px; }
+  .linea.liv-forte { box-shadow: inset 5px 0 0 #1f6b45; border-radius: 8px; }
+  .linea.liv-buona { box-shadow: inset 5px 0 0 #4f9a6c; border-radius: 8px; }
+  .linea.liv-limite { box-shadow: inset 5px 0 0 #c98a00; border-radius: 8px; }
+  .linea.liv-vicina { box-shadow: inset 5px 0 0 #c9c4b8; border-radius: 8px; }
+  .linea .lato { border-radius: 10px; padding: 6px; border: 2px solid transparent; }
+  .lato.sel-errore { background: #fbe3e1; border-color: #b3261e !important; }
+  .lato.sel-forte { background: #d6ecdd; border-color: #1f6b45 !important; }
+  .lato.sel-buona { background: #e8f3eb; border-color: #4f9a6c !important; }
+  .lato.sel-limite { background: #fbf1d6; border-color: #c98a00 !important; }
+  .lato.sel-vicina { background: var(--bg); border-color: #c9c4b8 !important; border-style: dashed !important; }
+  .vtag { font-size: 13px; font-weight: 700; border-radius: 6px; padding: 4px 8px; margin-bottom: 6px; color: #fff; text-align: left; line-height: 1.35; }
+  .vtag.errore { background: #b3261e; } .vtag.forte { background: #1f6b45; } .vtag.buona { background: #4f9a6c; }
+  .vtag.limite { background: #c98a00; } .vtag.vicina { background: var(--line); color: var(--ink); font-weight: 600; }
+  .occ { display: inline-block; margin: 6px auto 0; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 2px 8px; color: #fff; }
+  .occ.errore { background: #b3261e; } .occ.forte { background: #1f6b45; } .occ.buona { background: #4f9a6c; }
+  .occ.limite { background: #c98a00; }
+  .mtab .occ { color: #fff; font-size: 12px; }
+  @media (max-width: 600px) {
+    .linea { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; grid-template-areas: "c c" "a b"; gap: 8px !important; }
+    .linea > .lato:not(.dx) { grid-area: a; } .linea > .centro { grid-area: c; } .linea > .lato.dx { grid-area: b; }
+    .linea.tre { grid-template-columns: minmax(0, 1fr) !important; grid-template-areas: none; }
+    .vtag { font-size: 12px; } .pinr .tit { font-size: 10px; }
+  }
   .badge-l { display: inline-block; margin-top: 4px; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 2px 10px; }
   .badge-l.forte { background: #1f6b45; color: #fff; } .badge-l.errore { background: #b3261e; color: #fff; }
-  .linea.liv-errore { background: #fbe3e1; box-shadow: inset 4px 0 0 #b3261e; border-radius: 8px; }
   .segn.liv-errore { background: #fdf0ef; } .segn.liv-forte { background: #eef7f1; } .segn.liv-vicina { opacity: .8; }
   .segn .badge-l { margin: 0 0 4px; }
   .pinr .fonti { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
-  .pinr b { font-size: 18px; } .badge-l.buona { background: #5aa77a; color: #fff; }
-  .badge-l.limite { background: #d9a520; color: #fff; } .badge-l.vicina { background: var(--line); color: var(--ink); }
+  .pinr b { font-size: 18px; } .badge-l.buona { background: #4f9a6c; color: #fff; }
+  .badge-l.limite { background: #c98a00; color: #fff; } .badge-l.vicina { background: var(--line); color: var(--ink); }
   .linea.tre { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .legenda { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 14px; margin: 0 0 12px; font-size: 12px; color: var(--muted); }
   .legenda .badge-l { margin: 0 4px 0 0; }
@@ -222,13 +240,13 @@ TEMPLATE = r'''<!DOCTYPE html>
 
   <section class="card">
     <div class="grid g3 stats">
-      <button class="stat" data-m="casa"><div class="v" id="mc">–</div><div class="l" id="mcl">Corner casa</div><div class="t">corner attesi</div></button>
-      <button class="stat" data-m="osp"><div class="v" id="mt">–</div><div class="l" id="mtl">Corner ospite</div><div class="t">corner attesi</div></button>
-      <button class="stat sel" data-m="tot"><div class="v" id="mtot">–</div><div class="l" id="mtotl">Corner totali</div><div class="t">corner attesi</div></button>
+      <button class="stat" data-m="casa"><div class="v" id="mc">–</div><span class="occ" id="occ-casa" hidden></span><div class="l" id="mcl">Corner casa</div><div class="t">corner attesi</div></button>
+      <button class="stat" data-m="osp"><div class="v" id="mt">–</div><span class="occ" id="occ-osp" hidden></span><div class="l" id="mtl">Corner ospite</div><div class="t">corner attesi</div></button>
+      <button class="stat sel" data-m="tot"><div class="v" id="mtot">–</div><span class="occ" id="occ-tot" hidden></span><div class="l" id="mtotl">Corner totali</div><div class="t">corner attesi</div></button>
     </div>
     <div class="mtabs">
-      <button class="mtab" data-m="1x2"><b>1X2 corner</b><span id="m1x2">chi batte più corner</span></button>
-      <button class="mtab" data-m="hcp"><b>Handicap corner</b><span id="mhcp">differenza corner</span></button>
+      <button class="mtab" data-m="1x2"><b>1X2 corner</b><span id="m1x2">chi batte più corner</span><span class="occ" id="occ-1x2" hidden></span></button>
+      <button class="mtab" data-m="hcp"><b>Handicap corner</b><span id="mhcp">differenza corner</span><span class="occ" id="occ-hcp" hidden></span></button>
     </div>
     <p class="hint" id="info"></p>
   </section>
@@ -336,6 +354,7 @@ const BOOK = {"snai.it": "Snai", "eurobet.it": "Eurobet", "goldbet.it": "Goldbet
 const PIN = "pinnacle+30";
 const CHIAVE_M = {tot: "corner", casa: "corner_casa", osp: "corner_ospite", "1x2": "corner_1x2", hcp: "corner_hcp"};
 const LIVELLI = ["", "vicina", "limite", "buona", "forte", "errore"];
+const LIMITE = 0.75;   // linea a meno di 0,75 corner dagli attesi = al limite
 const NOME_LIV = {errore: "Errore di linea", forte: "★ Forte", buona: "Buona", limite: "Al limite", vicina: "Da controllare"};
 function lineaDati(key) {
   return attuale === null ? null : DATI.prossime[attuale].corner?.[CHIAVE_M[mercato]]?.[key] || null;
@@ -370,6 +389,8 @@ function reale(key, pMod) {
 // un lato di una linea: quota reale unica, dettaglio fonti, bookmaker in tendina e livello
 function lato(key, latoK, pMod, alLimite, dx) {
   const R = reale(key, pMod), p = R.probs[latoK], qr = 1 / p, soglia = giocaDa(qr);
+  const nomeLato = {over: "OVER", under: "UNDER", casa: "CASA", ospite: "OSPITE", "1": "1", X: "X", "2": "2"}[latoK];
+
   const q = (lineaDati(key) || {})[latoK] || {};
   const bk = Object.keys(BOOK).filter(b => q[b] > 1);
   const best = bk.length ? bk.reduce((a, b) => q[b] > q[a] ? b : a) : null;
@@ -378,10 +399,10 @@ function lato(key, latoK, pMod, alLimite, dx) {
     const v = q[best], altri = bk.filter(b => b !== best).map(b => q[b]);
     const modOk = v * pMod[latoK] - 1 > 0;
     if (v >= soglia) {
-      if (altri.length && v / Math.max(...altri) - 1 >= 0.12) liv = "errore";
+      if (v / qr - 1 > 0.4 || (altri.length && v / Math.max(...altri) - 1 >= 0.12)) liv = "errore";
       else if (!modOk || alLimite) liv = "limite";
       else liv = R.fonti.pinnacle ? "forte" : "buona";
-    } else if (v >= qr * 0.97) liv = "vicina";
+    } else if (v >= qr) liv = "vicina";
   }
   const det = [["Pinnacle", R.fonti.pinnacle], ["Italiani", R.fonti.italiani], ["Modello", R.fonti.modello]]
     .map(([n, f]) => f ? `${n} ${f2(1 / f[latoK])}` : `${n} –`).join(" · ");
@@ -390,12 +411,22 @@ function lato(key, latoK, pMod, alLimite, dx) {
   const sommario = best ? `Bookmaker · migliore <span class="${q[best] >= soglia ? "ok" : ""}">${BOOK[best]} ${f2(q[best])}${q[best] >= soglia ? " ✓" : ""}</span>`
                         : "Bookmaker · nessuna quota";
   const books = attuale === null ? "" : `<details class="bk"><summary>${sommario}</summary><div class="book">${chips}</div></details>`;
-  return {liv, html: `<div class="lato ${dx ? "dx" : ""} ${liv ? "sel-" + liv : ""}">
-    <div class="pinr"><span class="tit">Quota reale · prob. ${Math.round(p * 100)}%</span><b>${f2(qr)}</b> · gioca da <b>${f2(soglia)}</b>
+  const valore = best ? Math.round((q[best] / qr - 1) * 100) : null;
+  const testa = liv && liv !== "vicina"
+    ? `<div class="vtag ${liv}">${NOME_LIV[liv]} · gioca ${nomeLato}<br>${BOOK[best]} ${f2(q[best])} · valore +${valore}%</div>`
+    : liv === "vicina" ? `<div class="vtag vicina">Quasi: serve ${f2(soglia)} · guarda Betaland</div>` : "";
+  return {liv, lato: latoK, html: `<div class="lato ${dx ? "dx" : ""} ${liv ? "sel-" + liv : ""}">${testa}
+    <div class="pinr"><span class="tit">${nomeLato} · quota reale · prob. ${Math.round(p * 100)}%</span><b>${f2(qr)}</b> · gioca da <b>${f2(soglia)}</b>
     <span class="fonti">${det}</span></div>${books}</div>`};
 }
 const piu = (a, b) => LIVELLI.indexOf(a) >= LIVELLI.indexOf(b) ? a : b;
 function badge(liv) { return liv ? `<div class="badge-l ${liv}">${NOME_LIV[liv]}</div>` : ""; }
+function freccia(a, b, nomeA, nomeB) {
+  // al centro: quale lato conviene (quello col livello più alto)
+  const la = LIVELLI.indexOf(a.liv), lb = LIVELLI.indexOf(b.liv);
+  if (Math.max(la, lb) < 2) return badge(piu(a.liv, b.liv));
+  return la >= lb ? `<div class="badge-l ${a.liv}">◀ ${nomeA}</div>` : `<div class="badge-l ${b.liv}">${nomeB} ▶</div>`;
+}
 function nbPmf(mu, r, kmax = 45) {
   const p = r / (r + mu), out = [];
   for (let k = 0; k < kmax; k++) out.push(Math.exp(lgamma(k + r) - lgamma(r) - lgamma(k + 1) + r * Math.log(p) + k * Math.log(1 - p)));
@@ -408,12 +439,12 @@ function righe(mu, r) {
   return linee.map(L => {
     const pm = {over: pOver(L, mu, r), under: 1 - pOver(L, mu, r)}, n = L.toFixed(1).replace(".", ","), key = L.toFixed(1);
     const po = reale(key, pm).probs.over, pu = 1 - po;
-    const wo = Math.max(Math.min(Math.round(po * 100), 92), 8), limite = Math.abs(mu - L) < 0.6;
+    const wo = Math.max(Math.min(Math.round(po * 100), 92), 8), limite = Math.abs(mu - L) < LIMITE;
     const o = lato(key, "over", pm, limite, false), u = lato(key, "under", pm, limite, true), liv = piu(o.liv, u.liv);
     return `<div class="linea ${L === princ ? "princ" : ""} ${liv ? "liv-" + liv : ""}">
       ${o.html}
       <div class="centro"><div class="n"><span class="ou">Over / Under </span>${n}</div>${L === princ ? `<div class="tag">linea principale</div>` : ""}
-        <div class="barra"><span class="o" style="width:${wo}%">${Math.round(po * 100)}%</span><span class="u">${Math.round(pu * 100)}%</span></div>${badge(liv)}</div>
+        <div class="barra"><span class="o" style="width:${wo}%">${Math.round(po * 100)}%</span><span class="u">${Math.round(pu * 100)}%</span></div>${freccia(o, u, "OVER", "UNDER")}</div>
       ${u.html}
     </div>`;
   }).join("");
@@ -426,13 +457,13 @@ function righeHcp(u) {
   const linee = [...new Set([-2, -1, 0, 1, 2].map(x => base + x).concat(disp.filter(h => Math.abs(h - base) <= 3)))].sort((a, b) => a - b);
   const casa = $("casa").value, osp = $("osp").value, sg = h => (h > 0 ? "+" : "") + String(h).replace(".", ",");
   return linee.map(h => {
-    const key = h.toFixed(1), limite = Math.abs(d + h) < 0.6, pm = {casa: pCasa(h), ospite: 1 - pCasa(h)};
+    const key = h.toFixed(1), limite = Math.abs(d + h) < LIMITE, pm = {casa: pCasa(h), ospite: 1 - pCasa(h)};
     const p = reale(key, pm).probs.casa;
     const a = lato(key, "casa", pm, limite, false), b = lato(key, "ospite", pm, limite, true), liv = piu(a.liv, b.liv);
     const w = Math.max(Math.min(Math.round(p * 100), 92), 8);
     return `<div class="linea ${liv ? "liv-" + liv : ""}">${a.html}
       <div class="centro"><div class="n">Handicap ${sg(h)}</div><div class="tag">${esc(casa)} ${sg(h)} · ${esc(osp)} ${sg(-h)}</div>
-        <div class="barra"><span class="o" style="width:${w}%">${Math.round(p * 100)}%</span><span class="u">${Math.round((1 - p) * 100)}%</span></div>${badge(liv)}</div>
+        <div class="barra"><span class="o" style="width:${w}%">${Math.round(p * 100)}%</span><span class="u">${Math.round((1 - p) * 100)}%</span></div>${freccia(a, b, esc(casa), esc(osp))}</div>
       ${b.html}</div>`;
   }).join("");
 }
@@ -493,16 +524,36 @@ function mostraH2H() {
     <p class="hint" style="margin:8px 0 0">Solo da leggere: il modello non usa questi dati. Con 2–6 partite il caso pesa molto: usali come conferma, non come motivo per giocare.</p>`;
 }
 
+function segnaMercati() {
+  // sui pulsanti dei mercati: quante occasioni ha questa partita e la migliore
+  const f = leggiFiltri(), per = {};
+  if (attuale !== null) for (const x of DATI.segnalazioni || []) {
+    if (x.i !== attuale) continue;
+    const liv = livello(x, f);
+    if (!liv || liv === "vicina") continue;
+    const m = M_DA_CHIAVE[x.mercato];
+    per[m] = per[m] || {liv: "", linee: new Set()};
+    per[m].linee.add(`${x.linea}|${x.lato}`); per[m].liv = piu(per[m].liv, liv);
+  }
+  for (const m of ["casa", "osp", "tot", "1x2", "hcp"]) {
+    const el = $("occ-" + m), o = per[m];
+    el.hidden = !o;
+    if (o) { el.className = "occ " + o.liv; el.textContent = `${o.linee.size} ${o.linee.size === 1 ? "occasione" : "occasioni"} · ${NOME_LIV[o.liv]}`; }
+  }
+}
+
 function mostraMercato() {
   mostraH2H();
+  if (typeof leggiFiltri === "function" && $("f-ord")) segnaMercati();
   if (!ultimo) return;
   const u = ultimo, c = u.c;
   const leg = `<div class="legenda">
-    <span><span class="badge-l errore">Errore di linea</span> un bookmaker paga molto più di tutti gli altri</span>
-    <span><span class="badge-l forte">★ Forte</span> valore con Pinnacle presente, modello d'accordo, lontano dagli attesi</span>
-    <span><span class="badge-l buona">Buona</span> sopra "gioca da"</span>
-    <span><span class="badge-l limite">Al limite</span> sopra "gioca da", ma vicina agli attesi o modello contrario</span>
-    <span><span class="badge-l vicina">Da controllare</span> quasi sopra: guarda Betaland</span></div>`;
+    <span><span class="badge-l errore">Errore di linea</span> un bookmaker paga almeno il 12% più di tutti gli altri</span>
+    <span><span class="badge-l forte">★ Forte</span> valore, c'è Pinnacle, modello d'accordo, linea lontana dagli attesi</span>
+    <span><span class="badge-l buona">Buona</span> valore (quota sopra "gioca da")</span>
+    <span><span class="badge-l limite">Al limite</span> valore, ma linea a meno di 0,75 corner dagli attesi o modello contrario</span>
+    <span><span class="badge-l vicina">Da controllare</span> sopra la quota reale ma sotto "gioca da": guarda Betaland</span>
+    <span>Il <b>riquadro colorato</b> è il lato da giocare; la freccia al centro lo indica.</span></div>`;
   if (mercato === "1x2" || mercato === "hcp") {
     $("titolo-mercato").innerHTML = mercato === "1x2" ? `1X2 corner <small>· ${esc($("casa").value)} ${f2(u.muC)} - ${f2(u.muT)} ${esc($("osp").value)}</small>`
       : `Handicap corner <small>· differenza attesa ${(u.muC - u.muT > 0 ? "+" : "") + f2(u.muC - u.muT)} per ${esc($("casa").value)}</small>`;
@@ -582,9 +633,9 @@ function leggiFiltri() {
 const passa = (x, f) => x.diff >= f.diff - 1e-9 && x.quota / x.reale - 1 >= f.ev - 1e-9;
 const conLinea = m => m !== "corner_1x2";
 function livello(x, f) {
-  if (!passa(x, f)) return x.quota >= x.reale * 0.97 ? "vicina" : "";
-  if (x.fuori_linea) return "errore";
-  const limite = conLinea(x.mercato) && x.dist < 0.6;
+  if (!passa(x, f)) return x.quota >= x.reale ? "vicina" : "";
+  if (x.fuori_linea || x.quota / x.reale - 1 > 0.4) return "errore";
+  const limite = conLinea(x.mercato) && x.dist < LIMITE;
   if (x.mod_ok === false || limite) return "limite";
   return x.fonti && x.fonti.includes("P") && x.mod_ok ? "forte" : "buona";
 }
