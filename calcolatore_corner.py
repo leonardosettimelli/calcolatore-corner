@@ -328,15 +328,17 @@ TEMPLATE = r'''<!DOCTYPE html>
     </div>
     <p class="hint" id="info-betaland" style="margin:6px 0"></p>
     <details class="box"><summary>Come funziona</summary>
-      <p class="hint"><b>1. Quota reale</b> = quota <b>Pinnacle</b> senza margine. Se Pinnacle manca: media dei bookmaker italiani (60%) + modello (40%), ma quelle linee restano "Al limite" perché non verificate.</p>
-      <p class="hint"><b>Dal backtest</b> (4.517 partite, quote all'apertura): valore ≥ 12% → ROI +23%; linea oltre 0,7 corner dagli attesi → ROI +20%; attesi contro → ROI ~0. A 6 ore dalla partita il valore sparisce: <b>gioca appena escono le quote</b>.</p>
+      <p class="hint"><b>1. Quota reale</b> = quota <b>Pinnacle</b> senza margine. Pinnacle quota quasi tutte le partite (93–100% anche nelle leghe minori) ma solo 2–5 linee:
+        per le altre linee si usa <b>Pinnacle esteso</b> (dalla sua linea centrale si ricavano i corner attesi secondo Pinnacle). Solo se Pinnacle non quota la partita: bookmaker italiani + modello ("Al limite").</p>
+      <p class="hint"><b>Dal backtest</b> (quote all'apertura, senza vantaggio dal futuro): linea Pinnacle con valore ≥ 12% e attesi a favore → ROI +32%; linea oltre 0,7 corner dagli attesi → ROI +15% (Pinnacle) e +17% (Pinnacle esteso);
+        attesi contro → ROI ~0. A 6 ore dalla partita il valore sparisce: <b>gioca appena escono le quote</b>.</p>
       <p class="hint"><b>2. Vantaggio</b>: la quota del bookmaker supera la reale di almeno +0,10 (e del valore % scelto). Le linee con gli <b>attesi contro</b> sono scartate.</p>
       <p class="hint"><b>3. Livello</b>:<br>
         <b>Errore di linea</b>: il bookmaker mette la sua linea centrale ad almeno 1 corner dagli attesi (es. attesi 4,6 e lui quota 3,5 come linea "pari"), oppure paga almeno il 12% più di tutti gli altri.
         Ogni errore ha fino a 3 conferme (margine oltre 0,7, scontri diretti a favore, differenza di quota ≥ 0,20): <b>confermato</b> 3, <b>parziale</b> 1–2, <b>debole</b> 0 o scontri contro.<br>
-        <b>★ Forte</b>: c'è Pinnacle, valore ≥ 12% e linea oltre 0,7 corner dagli attesi (scontri diretti non contro).<br>
-        <b>Buona</b>: c'è Pinnacle e una delle due regole: valore ≥ 12% oppure linea oltre 0,7 dagli attesi.<br>
-        <b>Al limite</b>: il resto (anche tutte le linee senza Pinnacle).<br>
+        <b>★ Forte</b>: Pinnacle quota la linea, valore ≥ 12% e attesi a favore (scontri diretti non contro).<br>
+        <b>Buona</b>: linea oltre 0,7 corner dagli attesi, con Pinnacle o Pinnacle esteso.<br>
+        <b>Al limite</b>: il resto (anche le partite che Pinnacle non quota).<br>
         A meno di 8 ore dalla partita il livello scende di uno.</p>
       <p class="hint"><b>4. Stake</b>: cresce con il vantaggio (criterio di Kelly) ed è ridotto per livello: Forte 100%, Buona 75%, Al limite 50%; per gli errori ¼ + ¼ per ogni conferma (−¼ se gli scontri diretti sono contro). Il ridotto è anche il massimo (Buona al massimo ¾, errore parziale al massimo ½ o ¾…). Una giocata Forte con valore +10% a 1,90 vale uno <b>stake intero</b>.</p>
       <p class="hint">Il <b>punteggio</b> serve solo per ordinare la lista. Passa il mouse (o tocca) sui simboli <b>ⓘ</b> per il dettaglio.</p>
@@ -449,8 +451,14 @@ function probItaliani(l) {
 function reale(key, pMod) {
   const l = lineaDati(key) || {};
   const fonti = {pinnacle: Object.keys(l).length ? probPin(l) : null, italiani: Object.keys(l).length ? probItaliani(l) : null, modello: pMod};
-  // dal backtest: con Pinnacle si usa solo Pinnacle; senza, bookmaker italiani 60% + modello 40%
-  const usate = fonti.pinnacle ? ["pinnacle"] : Object.keys(fonti).filter(k => fonti[k]);
+  // dal backtest: con Pinnacle si usa solo Pinnacle; se Pinnacle non quota la linea ma quota la partita,
+  // "Pinnacle esteso" (corner attesi di Pinnacle); altrimenti bookmaker italiani 60% + modello 40%
+  const pm = attuale !== null ? DATI.prossime[attuale].pin_mu?.[CHIAVE_M[mercato]] : null;
+  if (!fonti.pinnacle && pm && "over" in pMod) {
+    const po = pOver(parseFloat(key), pm[0], pm[1]);
+    fonti.pinnacle = {over: po, under: 1 - po}; fonti.esteso = true;
+  }
+  const usate = fonti.pinnacle ? ["pinnacle"] : Object.keys(fonti).filter(k => fonti[k] && k !== "esteso");
   const peso = usate.reduce((a, k) => a + PESI[k], 0), probs = {};
   for (const e of Object.keys(pMod)) probs[e] = usate.reduce((a, k) => a + PESI[k] * (fonti[k][e] ?? pMod[e]), 0) / peso;
   const t = Object.values(probs).reduce((a, v) => a + v, 0);
@@ -474,7 +482,7 @@ function lato(key, latoK, pMod, alLimite, dx) {
       if (ORDINE_LIV[l] > ORDINE_LIV[liv] || (l === liv && occ && x.quota > occ.quota)) { liv = l; occ = x; }
     }
   }
-  const det = [["Pinnacle", R.fonti.pinnacle], ["Italiani", R.fonti.italiani], ["Modello", R.fonti.modello]]
+  const det = [[R.fonti.esteso ? "Pinnacle esteso" : "Pinnacle", R.fonti.pinnacle], ["Italiani", R.fonti.italiani], ["Modello", R.fonti.modello]]
     .map(([n, f]) => f ? `${n} ${f2(1 / f[latoK])}` : `${n} –`).join(" · ");
   const chips = Object.keys(BOOK).map(b => q[b] ? `<span class="${q[b] >= soglia ? "ok" : ""}"><b>${BOOK[b]}</b>${f2(q[b])}</span>`
                                                 : `<span class="no"><b>${BOOK[b]}</b>–</span>`).join("");
@@ -659,9 +667,9 @@ function mostraMercato() {
   const u = ultimo, c = u.c;
   const leg = `<div class="legenda">
     <span><span class="badge-l errore">Errore di linea</span> linea del bookmaker spostata di almeno 1 corner dagli attesi, o quota molto più alta degli altri</span>
-    <span><span class="badge-l forte">★ Forte</span> Pinnacle, valore ≥ 12% e linea oltre 0,7 dagli attesi</span>
-    <span><span class="badge-l buona">Buona</span> Pinnacle e valore ≥ 12% oppure linea oltre 0,7 dagli attesi</span>
-    <span><span class="badge-l limite">Al limite</span> il resto, o senza Pinnacle</span>
+    <span><span class="badge-l forte">★ Forte</span> Pinnacle quota la linea, valore ≥ 12% e attesi a favore</span>
+    <span><span class="badge-l buona">Buona</span> linea oltre 0,7 corner dagli attesi (Pinnacle o Pinnacle esteso)</span>
+    <span><span class="badge-l limite">Al limite</span> il resto, o partita che Pinnacle non quota</span>
     <span><span class="badge-l vicina">Da controllare</span> sopra la quota reale ma sotto il vantaggio minimo: guarda Betaland</span>
     <span>A meno di 8 ore dalla partita il livello scende di uno. Il <b>riquadro colorato</b> è il lato da giocare.</span></div>`;
   if (mercato === "1x2" || mercato === "hcp") {
@@ -757,16 +765,19 @@ function oreAlla(x) { return (new Date(x.inizio) - Date.now()) / 3.6e6; }
 function livello(x, f) {
   // Regole costruite sul backtest Pinnacle (quote all'apertura, senza vantaggio dal futuro):
   //  valore ≥ 12%: ROI +23%   ·   margine dagli attesi > 0,7: ROI +20%   ·   attesi contro: ROI ~0 (scartate)
-  const m = x.margine, ev = x.quota / x.reale - 1, pin = x.fonti === "P";
+  const m = x.margine, ev = x.quota / x.reale - 1, pin = x.fonti === "P", est = x.fonti === "PE";
   if (m != null && m <= 0) return "";                                   // attesi contro: scartata
   if (!passa(x, f)) return x.quota >= x.reale ? "vicina" : "";
   const frac = x.h2h_n ? x.h2h_si / x.h2h_n : null, contro = frac !== null && x.h2h_n >= 2 && frac <= 0.34;
   const lontana = m == null || m > LIMITE;
   let liv;
   if (x.linea_spostata || x.fuori_linea || ev > 0.4) liv = "errore";
-  else if (pin && ev >= 0.12 && lontana && !contro) liv = "forte";
-  else if (pin && ((ev >= 0.12) || (lontana && !contro))) liv = "buona";
-  else liv = "limite";                                                    // senza Pinnacle o margine piccolo: non testato
+  // Pinnacle quota la linea:   valore ≥ 12% (attesi a favore) → ROI +32%   ·   margine > 0,7 → ROI +15%
+  // Pinnacle esteso (linea non quotata da Pinnacle): margine > 0,7 → ROI +17%; il solo valore non basta
+  else if (pin && ev >= 0.12 && !contro) liv = "forte";
+  else if (pin && lontana && m != null && !contro) liv = "buona";
+  else if (est && lontana && m != null && !contro) liv = "buona";
+  else liv = "limite";                                                    // senza Pinnacle o regole non soddisfatte
   if (oreAlla(x) < ORE_TARDI && liv !== "errore") liv = liv === "forte" ? "buona" : "limite";
   return liv;
 }
@@ -800,9 +811,11 @@ function spiegaPunteggio(x) {
   const pt = puntata(x);
   const motivo = {errore: x.linea_spostata ? `ERRORE DI LINEA: il bookmaker mette la linea centrale a ${String(x.linea_book).replace(".", ",")}, gli attesi sono ${f2(x.attesi)}${x.linea_pin != null ? ` (Pinnacle ${String(x.linea_pin).replace(".", ",")})` : ""}`
                    : x.fuori_linea ? "ERRORE DI LINEA: paga almeno il 12% più di tutti gli altri bookmaker" : "ERRORE: quota oltre il 40% sopra la reale, verifica",
-    forte: "FORTE: valore ≥ 12% su Pinnacle e linea oltre 0,7 corner dagli attesi (nel backtest: ROI +20/+23%)",
-    buona: "BUONA: c'è Pinnacle e una delle due regole vincenti (valore ≥ 12% oppure linea oltre 0,7 dagli attesi)",
-    limite: x.fonti !== "P" ? "AL LIMITE: senza Pinnacle (non verificato dal backtest)" : x.margine != null && x.margine <= LIMITE ? "AL LIMITE: valore sotto 12% e linea entro 0,7 corner dagli attesi" : "AL LIMITE: scontri diretti contro o partita troppo vicina",
+    forte: "FORTE: Pinnacle quota la linea, valore ≥ 12% e attesi a favore (nel backtest: ROI +32%)",
+    buona: x.fonti === "PE" ? "BUONA: Pinnacle esteso (linea non quotata da Pinnacle) e linea oltre 0,7 corner dagli attesi (nel backtest: ROI +17%)"
+                            : "BUONA: Pinnacle quota la linea e la linea è oltre 0,7 corner dagli attesi (nel backtest: ROI +15%)",
+    limite: x.fonti !== "P" && x.fonti !== "PE" ? "AL LIMITE: Pinnacle non quota la partita (non verificato dal backtest)"
+          : x.fonti === "PE" && x.quota / x.reale - 1 >= 0.12 ? "AL LIMITE: Pinnacle esteso con valore alto ma linea vicina agli attesi (nel backtest non rende)" : x.margine != null && x.margine <= LIMITE ? "AL LIMITE: valore sotto 12% e linea entro 0,7 corner dagli attesi" : "AL LIMITE: scontri diretti contro o partita troppo vicina",
     vicina: "DA CONTROLLARE: sopra la quota reale ma sotto il vantaggio minimo"}[x.liv] || "";
   const tardi = oreAlla(x) < ORE_TARDI ? [`ATTENZIONE: mancano meno di ${ORE_TARDI} ore, livello abbassato (nel backtest le quote tardive non rendono)`, ``] : [];
   return [motivo, ``, ...tardi, `Quota ${f2(x.quota)} contro reale ${f2(x.reale)}: ${x.diff >= 0 ? "+" : ""}${f2(x.diff)} di quota`, ``, `PUNTEGGIO ${x.punteggio}/100 (serve per l'ordine)`,
@@ -839,8 +852,9 @@ const TIP_CONFERME = "Conferme: ✓ = quella fonte, da sola, darebbe valore a qu
 })();
 function perche(x) {
   const v = (b, n) => b === null || b === undefined ? "" : `${n} ${b ? "✓" : "✗"}`;
+  const fonte = {P: "quota reale: Pinnacle", PE: "quota reale: Pinnacle esteso"}[x.fonti] || "quota reale: senza Pinnacle";
   const sg = n => (n > 0 ? "+" : "") + f2(n);
-  return [x.margine == null ? "" : `margine ${sg(x.margine)} corner`, v(x.pin_ok, "Pinnacle"), v(x.it_ok, "book"),
+  return [fonte, x.margine == null ? "" : `margine ${sg(x.margine)} corner`, v(x.pin_ok, "Pinnacle"), v(x.it_ok, "book"),
           v(x.mod_ok, "modello"), x.h2h_n ? `scontri ${x.h2h_si}/${x.h2h_n}` : "", `punteggio ${x.punteggio}`].filter(Boolean).join(" · ");
 }
 const ORDINE_LIV = {errore: 5, forte: 4, buona: 3, limite: 2, vicina: 1, "": 0};
@@ -1120,12 +1134,34 @@ def prob_consenso(lati, escludi=None):
     return {e: sum(st[e] for st in stime) / len(stime) for e in esiti}
 
 
-def quota_reale(lati, p_mod):
+def mu_pinnacle(linee, r):
+    """Corner attesi secondo Pinnacle: dalla sua linea più centrale si ricava la media della binomiale negativa."""
+    migliore = None
+    for linea, lati in linee.items():
+        pin = prob_pinnacle(lati)
+        if pin and "over" in pin and (migliore is None or abs(pin["over"] - 0.5) < abs(migliore[1] - 0.5)):
+            migliore = (float(linea), pin["over"])
+    if not migliore or not r:
+        return None
+    L, p = migliore
+    lo, hi = 0.05, 40.0
+    for _ in range(45):
+        m = (lo + hi) / 2
+        if nb_over(L, m, r) < p:
+            lo = m
+        else:
+            hi = m
+    return (lo + hi) / 2
+
+
+def quota_reale(lati, p_mod, pin_est=None):
     """Quota reale unica. Backtest: il modello non migliora Pinnacle, quindi con Pinnacle si usa solo Pinnacle;
     senza Pinnacle, media bookmaker italiani (60%) + modello (40%)."""
     pin = prob_pinnacle(lati)
     if pin:
         return pin, "P"
+    if pin_est:                      # linea che Pinnacle non quota: Pinnacle esteso
+        return pin_est, "PE"
     fonti = {"italiani": prob_consenso(lati), "modello": p_mod}
     fonti = {k: v for k, v in fonti.items() if v}
     if not fonti:
@@ -1221,6 +1257,10 @@ def trova_segnalazioni(prossime, campionati, stato, bc, bt):
                        float(np.exp(mc.matrice(f, "t") @ bt)[0]), c["r_osp"], c["r_tot"])
         for merc, linee in p["corner"].items():
             centrali = linee_centrali(linee) if merc in ("corner", "corner_casa", "corner_ospite") else {}
+            r_m = {"corner": "r_tot", "corner_casa": "r_casa", "corner_ospite": "r_osp"}.get(merc)
+            mu_pe = mu_pinnacle(linee, c[r_m]) if (r_m and c is not None) else None
+            if mu_pe:
+                p.setdefault("pin_mu", {})[merc] = [round(mu_pe, 3), c[r_m]]
             mu_m = None
             if mod:
                 mu_m = {"corner": mod[0] + mod[2], "corner_casa": mod[0], "corner_ospite": mod[2]}.get(merc)
@@ -1239,7 +1279,11 @@ def trova_segnalazioni(prossime, campionati, stato, bc, bt):
                         dist = abs(L - attesi)
                     elif merc == "corner_hcp":
                         attesi, dist = mc_ - mt_, abs(mc_ - mt_ + L)
-                probs, fonti = quota_reale(lati, p_mod)
+                pe = None
+                if mu_pe:
+                    po_ = nb_over(L, mu_pe, c[r_m])
+                    pe = {"over": po_, "under": 1 - po_}
+                probs, fonti = quota_reale(lati, p_mod, pe)
                 if not probs:
                     continue
                 pin = prob_pinnacle(lati)
