@@ -29,10 +29,16 @@ TEMPLATE = r'''<!DOCTYPE html>
   :root {
     --bg: #f6f5f2; --card: #ffffff; --ink: #1d1d1b; --muted: #6b6a66; --line: #e4e2dc;
     --accent: #2f6f5e; --accent-soft: #e5f0ec; --warn: #9a5b13;
+    --err: #b3261e; --err-bg: #fbe3e1; --err-t: #9b1f18; --for: #1f6b45; --for-bg: #d6ecdd; --for-t: #17573a;
+    --buo: #3f8a5c; --buo-bg: #e8f3eb; --buo-t: #2c6b45; --lim: #a86f00; --lim-bg: #fbf1d6; --lim-t: #7d5300;
+    --vic: #b9b4a8; --stake: #2b5d8a;
   }
   @media (prefers-color-scheme: dark) {
     :root { --bg: #161615; --card: #1f1f1d; --ink: #ecebe6; --muted: #9c9a93; --line: #34332f;
-            --accent: #6fc2a8; --accent-soft: #23332d; --warn: #e0a85a; }
+            --accent: #6fc2a8; --accent-soft: #23332d; --warn: #e0a85a;
+            --err: #d9473d; --err-bg: #3b1f1c; --err-t: #ff9a90; --for: #2e8b57; --for-bg: #17321f; --for-t: #7fd9a2;
+            --buo: #3f8a5c; --buo-bg: #1d2e23; --buo-t: #9fd8b3; --lim: #b98200; --lim-bg: #352b14; --lim-t: #f0c560;
+            --vic: #5a5850; --stake: #3d7ab3; }
   }
   * { box-sizing: border-box; min-width: 0; }
   body { margin: 0; background: var(--bg); color: var(--ink);
@@ -57,29 +63,43 @@ TEMPLATE = r'''<!DOCTYPE html>
   details.bk summary::before { content: "▸ "; } details.bk[open] summary::before { content: "▾ "; }
   details.bk summary .ok { color: var(--accent); font-weight: 700; }
   .lato.dx details.bk summary { text-align: right; }
-  .linea.liv-errore { box-shadow: inset 5px 0 0 #b3261e; border-radius: 8px; }
-  .linea.liv-forte { box-shadow: inset 5px 0 0 #1f6b45; border-radius: 8px; }
-  .linea.liv-buona { box-shadow: inset 5px 0 0 #4f9a6c; border-radius: 8px; }
-  .linea.liv-limite { box-shadow: inset 5px 0 0 #c98a00; border-radius: 8px; }
-  .linea.liv-vicina { box-shadow: inset 5px 0 0 #c9c4b8; border-radius: 8px; }
+  .linea.liv-errore { box-shadow: inset 5px 0 0 var(--err); border-radius: 8px; }
+  .linea.liv-forte { box-shadow: inset 5px 0 0 var(--for); border-radius: 8px; }
+  .linea.liv-buona { box-shadow: inset 5px 0 0 var(--buo); border-radius: 8px; }
+  .linea.liv-limite { box-shadow: inset 5px 0 0 var(--lim); border-radius: 8px; }
+  .linea.liv-vicina { box-shadow: inset 5px 0 0 var(--vic); border-radius: 8px; }
   .linea .lato { border-radius: 10px; padding: 6px; border: 2px solid transparent; }
-  .lato.sel-errore { background: #fbe3e1; border-color: #b3261e !important; }
-  .lato.sel-forte { background: #d6ecdd; border-color: #1f6b45 !important; }
-  .lato.sel-buona { background: #e8f3eb; border-color: #4f9a6c !important; }
-  .lato.sel-limite { background: #fbf1d6; border-color: #c98a00 !important; }
-  .lato.sel-vicina { background: var(--bg); border-color: #c9c4b8 !important; border-style: dashed !important; }
+  .lato.sel-errore { background: var(--err-bg); border-color: var(--err) !important; }
+  .lato.sel-forte { background: var(--for-bg); border-color: var(--for) !important; }
+  .lato.sel-buona { background: var(--buo-bg); border-color: var(--buo) !important; }
+  .lato.sel-limite { background: var(--lim-bg); border-color: var(--lim) !important; }
+  .lato.sel-vicina { background: var(--bg); border-color: var(--vic) !important; border-style: dashed !important; }
   .vtag { font-size: 13px; font-weight: 700; border-radius: 6px; padding: 4px 8px; margin-bottom: 6px; color: #fff; text-align: left; line-height: 1.35; }
   .vtag.scart { background: var(--bg); color: var(--muted); border: 1px dashed var(--line); font-weight: 600; }
   .vtag .perche { display: block; font-weight: 400; font-size: 11px; opacity: .9; margin-top: 2px; }
-  .vtag.errore { background: #b3261e; } .vtag.forte { background: #1f6b45; } .vtag.buona { background: #4f9a6c; }
-  .vtag.limite { background: #c98a00; } .vtag.vicina { background: var(--line); color: var(--ink); font-weight: 600; }
+  .vtag.errore { background: var(--err); } .vtag.forte { background: var(--for); } .vtag.buona { background: var(--buo); }
+  .vtag.limite { background: var(--lim); } .vtag.vicina { background: var(--line); color: var(--ink); font-weight: 600; }
   .occ { display: inline-block; margin: 6px auto 0; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 2px 8px; color: #fff; }
-  .occ.errore { background: #b3261e; } .occ.forte { background: #1f6b45; } .occ.buona { background: #4f9a6c; }
-  .occ.limite { background: #c98a00; }
+  .occ.errore { background: var(--err); } .occ.forte { background: var(--for); } .occ.buona { background: var(--buo); }
+  .occ.limite { background: var(--lim); }
   .mtab .occ { color: #fff; font-size: 12px; }
+  #occ-partita { border: 2px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 16px; background: var(--bg); }
+  #occ-partita h3 { margin: 0 0 8px; font-size: 15px; }
+  .op { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; width: 100%; text-align: left;
+        padding: 8px 10px; margin: 4px 0; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--ink);
+        font: inherit; cursor: pointer; min-height: 44px; }
+  .op:hover { border-color: var(--accent); }
+  .op.errore { border-left: 5px solid var(--err); } .op.forte { border-left: 5px solid var(--for); }
+  .op.buona { border-left: 5px solid var(--buo); } .op.limite { border-left: 5px solid var(--lim); }
+  .op .g { font-weight: 700; } .op .s { font-size: 12px; color: var(--muted); } .op .q { font-weight: 700; text-align: right; white-space: nowrap; }
+  .op.sel { outline: 2px solid var(--accent); }
+  #righe.ha-valore .linea:not(.liv-errore):not(.liv-forte):not(.liv-buona):not(.liv-limite) { opacity: .45; }
+  #righe.ha-valore .linea:not(.liv-errore):not(.liv-forte):not(.liv-buona):not(.liv-limite):hover { opacity: 1; }
+  .linea.lampo { animation: lampo 1.6s ease-out; }
+  @keyframes lampo { 0% { outline: 3px solid var(--accent); outline-offset: 2px; } 100% { outline: 3px solid transparent; outline-offset: 2px; } }
   .partita .occ { margin: 0 6px; white-space: nowrap; }
-  .partita.con-errore { box-shadow: inset 4px 0 0 #b3261e; } .partita.con-forte { box-shadow: inset 4px 0 0 #1f6b45; }
-  .partita.con-buona { box-shadow: inset 4px 0 0 #4f9a6c; } .partita.con-limite { box-shadow: inset 4px 0 0 #c98a00; }
+  .partita.con-errore { box-shadow: inset 4px 0 0 var(--err); } .partita.con-forte { box-shadow: inset 4px 0 0 var(--for); }
+  .partita.con-buona { box-shadow: inset 4px 0 0 var(--buo); } .partita.con-limite { box-shadow: inset 4px 0 0 var(--lim); }
   @media (max-width: 600px) {
     .linea { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; grid-template-areas: "c c" "a b"; gap: 8px !important; }
     .linea > .lato:not(.dx) { grid-area: a; } .linea > .centro { grid-area: c; } .linea > .lato.dx { grid-area: b; }
@@ -87,12 +107,12 @@ TEMPLATE = r'''<!DOCTYPE html>
     .vtag { font-size: 12px; } .pinr .tit { font-size: 10px; }
   }
   .badge-l { display: inline-block; margin-top: 4px; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 2px 10px; }
-  .badge-l.forte { background: #1f6b45; color: #fff; } .badge-l.errore { background: #b3261e; color: #fff; }
-  .segn.liv-errore { background: #fdf0ef; } .segn.liv-forte { background: #eef7f1; } .segn.liv-vicina { opacity: .8; }
+  .badge-l.forte { background: var(--for); color: #fff; } .badge-l.errore { background: var(--err); color: #fff; }
+  .segn.liv-errore { background: var(--err-bg); } .segn.liv-forte { background: var(--for-bg); } .segn.liv-vicina { opacity: .8; }
   .segn .badge-l { margin: 0 0 4px; }
   .pinr .fonti { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
-  .pinr b { font-size: 18px; } .badge-l.buona { background: #4f9a6c; color: #fff; }
-  .badge-l.limite { background: #c98a00; color: #fff; } .badge-l.vicina { background: var(--line); color: var(--ink); }
+  .pinr b { font-size: 18px; } .badge-l.buona { background: var(--buo); color: #fff; }
+  .badge-l.limite { background: var(--lim); color: #fff; } .badge-l.vicina { background: var(--line); color: var(--ink); }
   .linea.tre { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .legenda { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 14px; margin: 0 0 12px; font-size: 12px; color: var(--muted); }
   .legenda .badge-l { margin: 0 4px 0 0; }
@@ -111,18 +131,18 @@ TEMPLATE = r'''<!DOCTYPE html>
   #tooltip { position: fixed; z-index: 100; max-width: 320px; white-space: pre-line; text-align: left; background: #1f2421; color: #f4f1ea;
     font-size: 12px; font-weight: 400; line-height: 1.45; padding: 10px 12px; border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.25);
     pointer-events: none; display: none; }
-  .stake { display: inline-block; margin-top: 3px; font-size: 12px; font-weight: 700; color: #fff; background: #2b5d8a; border-radius: 6px; padding: 1px 7px; }
+  .stake { display: inline-block; margin-top: 3px; font-size: 12px; font-weight: 700; color: #fff; background: var(--stake); border-radius: 6px; padding: 1px 7px; }
   details.box { border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; margin: 6px 0; }
   details.box > summary { cursor: pointer; font-weight: 700; font-size: 14px; min-height: 32px; display: flex; align-items: center; }
   details.box .filtri { margin-top: 8px; }
   .riass { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 6px 0; }
   .riass div { border-radius: 8px; padding: 6px 4px; text-align: center; color: #fff; font-size: 11px; font-weight: 600; }
   .riass b { display: block; font-size: 20px; line-height: 1.1; }
-  .riass .errore { background: #b3261e; } .riass .forte { background: #1f6b45; } .riass .buona { background: #4f9a6c; } .riass .limite { background: #c98a00; }
+  .riass .errore { background: var(--err); } .riass .forte { background: var(--for); } .riass .buona { background: var(--buo); } .riass .limite { background: var(--lim); }
   .gruppo { margin-top: 10px; } .gruppo > summary, .gruppo-t { cursor: pointer; font-weight: 700; font-size: 14px; padding: 8px 4px;
     border-bottom: 2px solid var(--line); list-style: none; display: flex; justify-content: space-between; }
-  .gruppo-t.errore { border-color: #b3261e; color: #b3261e; } .gruppo-t.forte { border-color: #1f6b45; color: #1f6b45; }
-  .gruppo-t.buona { border-color: #4f9a6c; color: #2f7a4c; } .gruppo-t.limite { border-color: #c98a00; color: #9a6a00; }
+  .gruppo-t.errore { border-color: var(--err); color: var(--err-t); } .gruppo-t.forte { border-color: var(--for); color: var(--for-t); }
+  .gruppo-t.buona { border-color: var(--buo); color: var(--buo-t); } .gruppo-t.limite { border-color: var(--lim); color: var(--lim-t); }
   .gruppo-t.vicina { color: var(--muted); }
   .segn .riga1 { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
   .segn .punti { font-size: 12px; font-weight: 700; border-radius: 999px; padding: 1px 8px; background: var(--bg); border: 1px solid var(--line); white-space: nowrap; }
@@ -277,6 +297,7 @@ TEMPLATE = r'''<!DOCTYPE html>
   </section>
 
   <section class="card" id="sez-mercato">
+    <div id="occ-partita" hidden></div>
     <h2 id="titolo-mercato"></h2>
     <p class="hint" style="margin:0 0 12px">Per ogni esito: la <b>quota reale unica</b> (Pinnacle 60% + bookmaker italiani 25% + modello 15%, senza margine), la probabilità che esca e il <b>"gioca da"</b> (reale + i filtri scelti). Sotto, le tre stime separate. Apri <b>Bookmaker</b> per Snai, Eurobet, Goldbet e Betaland: in verde quelle sopra "gioca da". La barra mostra le probabilità della quota reale.</p>
     <div class="mercato-h" id="testa-m"><span>OVER</span><span class="c">LINEA · PROBABILITÀ</span><span class="d">UNDER</span></div>
@@ -491,7 +512,7 @@ function righe(mu, r) {
     const po = reale(key, pm).probs.over, pu = 1 - po;
     const wo = Math.max(Math.min(Math.round(po * 100), 92), 8), limite = Math.abs(mu - L) < LIMITE;
     const o = lato(key, "over", pm, limite, false), u = lato(key, "under", pm, limite, true), liv = piu(o.liv, u.liv);
-    return `<div class="linea ${L === princ ? "princ" : ""} ${liv ? "liv-" + liv : ""}">
+    return `<div class="linea ${L === princ ? "princ" : ""} ${liv ? "liv-" + liv : ""}" data-key="${key}">
       ${o.html}
       <div class="centro"><div class="n"><span class="ou">Over / Under </span>${n}</div>${L === princ ? `<div class="tag">linea principale</div>` : ""}
         <div class="barra"><span class="o" style="width:${wo}%">${Math.round(po * 100)}%</span><span class="u">${Math.round(pu * 100)}%</span></div>${freccia(o, u, "OVER", "UNDER")}</div>
@@ -511,7 +532,7 @@ function righeHcp(u) {
     const p = reale(key, pm).probs.casa;
     const a = lato(key, "casa", pm, limite, false), b = lato(key, "ospite", pm, limite, true), liv = piu(a.liv, b.liv);
     const w = Math.max(Math.min(Math.round(p * 100), 92), 8);
-    return `<div class="linea ${liv ? "liv-" + liv : ""}">${a.html}
+    return `<div class="linea ${liv ? "liv-" + liv : ""}" data-key="${key}">${a.html}
       <div class="centro"><div class="n">Handicap ${sg(h)}</div><div class="tag">${esc(casa)} ${sg(h)} · ${esc(osp)} ${sg(-h)}</div>
         <div class="barra"><span class="o" style="width:${w}%">${Math.round(p * 100)}%</span><span class="u">${Math.round((1 - p) * 100)}%</span></div>${freccia(a, b, esc(casa), esc(osp))}</div>
       ${b.html}</div>`;
@@ -530,7 +551,7 @@ function righe1x2(u) {
   });
   const liv = x.reduce((a, b) => piu(a, b.liv), "");
   return `<p class="hint" style="margin:0 0 10px">Quale squadra batte più corner (X = stesso numero). Attesi ${f2(u.muC)} contro ${f2(u.muT)}.</p>
-    <div class="linea tre ${liv ? "liv-" + liv : ""}">${x.map(v => v.html).join("")}</div>`;
+    <div class="linea tre ${liv ? "liv-" + liv : ""}" data-key="0.0">${x.map(v => v.html).join("")}</div>`;
 }
 function mostraH2H() {
   const sez = $("sez-h2h");
@@ -592,8 +613,39 @@ function segnaMercati() {
   }
 }
 
+function mostraOccPartita() {
+  // in cima al mercato: tutte le occasioni della partita aperta, toccale per andare alla linea
+  const box = $("occ-partita");
+  if (attuale === null || typeof occasioniTutte !== "function" || !$("f-ord")) { box.hidden = true; return; }
+  const el = occasioniTutte().filter(x => x.i === attuale && x.liv !== "limite")
+    .sort((a, b) => ORDINE_LIV[b.liv] - ORDINE_LIV[a.liv] || b.punteggio - a.punteggio);
+  const lim = occasioniTutte().filter(x => x.i === attuale && x.liv === "limite").length;
+  box.hidden = false;
+  if (!el.length) {
+    box.innerHTML = `<h3>Occasioni in questa partita</h3><p class="hint" style="margin:0">Nessun errore, forte o buona in questa partita${lim ? ` (${lim} al limite)` : ""}.</p>`;
+    return;
+  }
+  const p = DATI.prossime[attuale], merc = CHIAVE_M[mercato];
+  box.innerHTML = `<h3>Occasioni in questa partita · ${el.length}${lim ? ` <small>(+${lim} al limite)</small>` : ""}</h3>` + el.map((x, k) => {
+    const squadra = x.mercato === "corner_casa" ? ` ${p.casa}` : x.mercato === "corner_ospite" ? ` ${p.trasferta}` : "";
+    return `<button class="op ${x.liv} ${x.mercato === merc ? "sel" : ""}" data-k="${k}">
+      <span class="badge-l ${x.liv}">${NOME_LIV[x.liv]}</span>
+      <span><span class="g">${esc(etichetta(x, p))} · ${NOME_M[x.mercato]}${esc(squadra)}</span><br>
+        <span class="s">reale ${f2(x.reale)} · valore +${Math.round((x.quota / x.reale - 1) * 100)}% · ${esc(perche(x).replace(/ · punteggio \d+/, ""))}</span></span>
+      <span class="q">${BOOK[x.bookmaker] || esc(x.bookmaker)} ${f2(x.quota)}<br><span class="stake">${puntata(x).nome}</span></span>
+    </button>`;
+  }).join("");
+  box.querySelectorAll(".op").forEach(b => b.addEventListener("click", () => {
+    const x = el[+b.dataset.k];
+    mercato = M_DA_CHIAVE[x.mercato]; mostraMercato();
+    const riga = document.querySelector(`#righe .linea[data-key="${x.linea}"]`);
+    if (riga) { riga.scrollIntoView({behavior: "smooth", block: "center"}); riga.classList.remove("lampo"); void riga.offsetWidth; riga.classList.add("lampo"); }
+  }));
+}
+
 function mostraMercato() {
   mostraH2H();
+  mostraOccPartita();
   if (typeof leggiFiltri === "function" && $("f-ord")) segnaMercati();
   if (!ultimo) return;
   const u = ultimo, c = u.c;
@@ -617,6 +669,8 @@ function mostraMercato() {
     $("testa-m").innerHTML = `<span>OVER</span><span class="c">LINEA · PROBABILITÀ</span><span class="d">UNDER</span>`;
   }
   document.querySelectorAll("[data-m]").forEach(b => b.classList.toggle("sel", b.dataset.m === mercato));
+  // se nel mercato ci sono linee da giocare, le altre si attenuano
+  $("righe").classList.toggle("ha-valore", !!$("righe").querySelector(".linea.liv-errore, .linea.liv-forte, .linea.liv-buona, .linea.liv-limite"));
 }
 
 function calcola() {
