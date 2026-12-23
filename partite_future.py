@@ -27,7 +27,7 @@ TORNEI = {23: "Serie A", 17: "Premier League", 8: "La Liga", 35: "Bundesliga", 3
           37: "Eredivisie", 238: "Primeira Liga", 38: "Jupiler League", 36: "Scottish Premiership",
           52: "Super Lig", 54: "La Liga 2"}
 BOOKMAKER = ["pinnacle+30", "pinnacle", "snai.it"]     # il primo che risponde con quote (1X2, O/U 2,5)
-BOOK_CORNER = ["snai.it", "eurobet.it", "goldbet.it"]  # quote corner da confrontare con il modello
+BOOK_CORNER = ["snai.it", "eurobet.it", "goldbet.it", "pinnacle+30"]  # pinnacle+30 = riferimento  # quote corner da confrontare con il modello
 TIPI_CORNER = {"totals-corners": "corner", "teamtotals-corners-team1": "corner_casa",
                "teamtotals-corners-team2": "corner_ospite"}
 _MERCATI = None

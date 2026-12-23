@@ -42,6 +42,8 @@ TEMPLATE = r'''<!DOCTYPE html>
   .lato-segn { position: sticky; top: 12px; max-height: calc(100vh - 24px); display: flex; flex-direction: column; margin: 0; }
   .lato-segn .prossime { overflow-y: auto; flex: 1; max-height: none; }
   .filtri { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .pinr { font-size: 12px; color: var(--ink); margin-top: 6px; }
+  .pinr.no { color: var(--muted); }
   .h2h { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
   .h2h th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 600; padding: 6px 4px; border-bottom: 1px solid var(--line); }
   .h2h td { padding: 8px 4px; border-bottom: 1px solid var(--line); text-align: left; }
@@ -197,7 +199,7 @@ TEMPLATE = r'''<!DOCTYPE html>
 
   <section class="card" id="sez-mercato">
     <h2 id="titolo-mercato"></h2>
-    <p class="hint" style="margin:0 0 12px">Tocca un riquadro sopra per cambiare mercato. Per ogni linea: <b>quota reale</b> secondo il modello e <b>"gioca da"</b> = quota minima per avere valore (reale + vantaggio minimo e valore minimo % scelti nei filtri). Sotto, le quote di Snai, Eurobet, Goldbet e Betaland: in verde quelle sopra "gioca da". La barra mostra la probabilità di Over e di Under.</p>
+    <p class="hint" style="margin:0 0 12px">Tocca un riquadro sopra per cambiare mercato. Per ogni linea: <b>quota reale</b> secondo il modello e <b>"gioca da"</b> = quota minima per avere valore (reale + vantaggio minimo e valore minimo % scelti nei filtri). Sotto: la quota reale secondo <b>Pinnacle</b> (senza margine) e le quote di Snai, Eurobet, Goldbet e Betaland, in verde quelle sopra il "gioca da" di Pinnacle (o del modello se Pinnacle non quota la linea). La barra mostra la probabilità di Over e di Under.</p>
     <div class="mercato-h"><span>OVER</span><span class="c">LINEA · PROBABILITÀ</span><span class="d">UNDER</span></div>
     <div id="righe"></div>
   </section>
@@ -214,8 +216,9 @@ TEMPLATE = r'''<!DOCTYPE html>
   </div>
   <aside class="card lato-segn" id="sez-segn" hidden>
     <div class="tabs">
-      <button class="tab sel" data-v="valore">Valore <small id="n-segn"></small></button>
-      <button class="tab" data-v="betaland">Controlla su Betaland <small id="n-bl"></small></button>
+      <button class="tab sel" data-v="pinnacle">Pinnacle <small id="n-pin"></small></button>
+      <button class="tab" data-v="modello">Modello <small id="n-segn"></small></button>
+      <button class="tab" data-v="betaland">Betaland <small id="n-bl"></small></button>
     </div>
     <p class="hint" id="spiega-segn" style="margin:0 0 8px"></p>
     <p class="hint" id="info-betaland" style="margin:0 0 8px"></p>
@@ -293,14 +296,26 @@ function riempiSquadre() {
 
 let mercato = "tot", ultimo = null, attuale = null;
 const BOOK = {"snai.it": "Snai", "eurobet.it": "Eurobet", "goldbet.it": "Goldbet", "betaland.it": "Betaland"};
+const PIN = "pinnacle+30";
+function pinReale(L, lato) {
+  if (attuale === null) return null;
+  const l = DATI.prossime[attuale].corner?.[CHIAVE_M[mercato]]?.[L.toFixed(1)];
+  const o = l?.over?.[PIN], u = l?.under?.[PIN];
+  if (!o || !u) return null;
+  const po = (1 / o) / (1 / o + 1 / u);
+  return 1 / (lato === "over" ? po : 1 - po);
+}
 const CHIAVE_M = {tot: "corner", casa: "corner_casa", osp: "corner_ospite"};
 function quoteBook(L, lato, minima) {
   if (attuale === null) return "";
   const q = DATI.prossime[attuale].corner?.[CHIAVE_M[mercato]]?.[L.toFixed(1)]?.[lato] || {};
-  return `<div class="book">${Object.keys(BOOK).map(b => {
+  const pr = pinReale(L, lato), soglia = pr ? giocaDa(pr) : minima;
+  const pin = pr ? `<div class="pinr">Pinnacle ${f2(q[PIN])} → reale <b>${f2(pr)}</b> · gioca da <b>${f2(soglia)}</b></div>`
+                 : `<div class="pinr no">Pinnacle: nessuna quota su questa linea</div>`;
+  return pin + `<div class="book">${Object.keys(BOOK).map(b => {
     const v = q[b];
     if (!v) return `<span class="no"><b>${BOOK[b]}</b>–</span>`;
-    return `<span class="${v >= minima ? "ok" : ""}"><b>${BOOK[b]}</b>${f2(v)}</span>`;
+    return `<span class="${v >= soglia ? "ok" : ""}"><b>${BOOK[b]}</b>${f2(v)}</span>`;
   }).join("")}</div>`;
 }
 function righe(mu, r) {
@@ -424,16 +439,16 @@ function leggiFiltri() {
           lato: $("f-lato").value, book: $("f-book").value, camp: $("f-camp").value,
           dist: parseFloat($("f-dist").value), anom: $("f-anom").checked};
 }
-let vista = "valore";
+let vista = "pinnacle";
 function filtroBase(x, f) {
   return (!f.merc || x.mercato === f.merc) && (!f.lato || x.lato === f.lato) &&
     (!f.camp || x.campionato === f.camp) && x.dist <= f.dist + 1e-9;
 }
 const passa = (x, f) => x.diff >= f.diff - 1e-9 && x.quota / x.reale - 1 >= f.ev - 1e-9;
 const ordina = el => el.slice().sort((a, b) => a.inizio.localeCompare(b.inizio) || b.diff - a.diff);
-function segnFiltrate() {
+function segnFiltrate(metodo) {
   const f = leggiFiltri();
-  return ordina((DATI.segnalazioni || []).filter(x => filtroBase(x, f) && passa(x, f) &&
+  return ordina((DATI.segnalazioni || []).filter(x => (x.metodo || "modello") === metodo && filtroBase(x, f) && passa(x, f) &&
     (f.qmin === null || x.quota >= f.qmin) && (f.qmax === null || x.quota <= f.qmax) &&
     (!f.book || x.bookmaker === f.book) && (f.anom || x.quota / x.reale - 1 <= 0.4)));
 }
@@ -441,9 +456,12 @@ function daControllare() {
   // linee in cui nessun bookmaker ha valore, ma il migliore è vicino alla quota reale:
   // Betaland, che spesso paga di più, potrebbe superare "gioca da"
   const f = leggiFiltri(), gruppi = new Map();
+  const conPin = new Set((DATI.segnalazioni || []).filter(x => x.metodo === "pinnacle").map(x => `${x.i}|${x.mercato}|${x.linea}|${x.lato}`));
   for (const x of DATI.segnalazioni || []) {
     if (!filtroBase(x, f)) continue;
-    const k = `${x.i}|${x.mercato}|${x.linea}|${x.lato}`, g = gruppi.get(k);
+    const k = `${x.i}|${x.mercato}|${x.linea}|${x.lato}`;
+    if ((x.metodo || "modello") !== (conPin.has(k) ? "pinnacle" : "modello")) continue;
+    const g = gruppi.get(k);
     if (!g) gruppi.set(k, {...x, quote: {[x.bookmaker]: x.quota}, ok: passa(x, f)});
     else { g.quote[x.bookmaker] = x.quota; g.ok = g.ok || passa(x, f); if (x.quota > g.quota) Object.assign(g, {quota: x.quota, bookmaker: x.bookmaker}); }
   }
@@ -455,12 +473,14 @@ function daControllare() {
 }
 function disegnaSegnalazioni() {
   DIFF = parseFloat($("f-diff").value); EV = parseFloat($("f-ev").value) / 100;
-  const val = segnFiltrate(), bl = daControllare();
-  $("n-segn").textContent = `· ${val.length}`; $("n-bl").textContent = `· ${bl.length}`;
-  const el = vista === "valore" ? val : bl;
-  $("spiega-segn").innerHTML = vista === "valore"
-    ? "In ordine di orario. La quota di un bookmaker supera la reale di almeno il vantaggio minimo <b>e</b> del valore minimo %. Tocca una riga per aprire la partita."
-    : "Nessuno tra Snai, Eurobet e Goldbet ha valore, ma il migliore è vicino alla quota reale. Apri Betaland: se paga almeno <b>gioca da</b>, c'è valore.";
+  const pinL = segnFiltrate("pinnacle"), val = segnFiltrate("modello"), bl = daControllare();
+  $("n-pin").textContent = `· ${pinL.length}`; $("n-segn").textContent = `· ${val.length}`; $("n-bl").textContent = `· ${bl.length}`;
+  const el = vista === "pinnacle" ? pinL : vista === "modello" ? val : bl;
+  $("spiega-segn").innerHTML = vista === "pinnacle"
+    ? "<b>Metodo principale.</b> Quota reale = quota Pinnacle senza margine. Un bookmaker italiano paga più della reale di almeno il vantaggio minimo <b>e</b> del valore minimo %. Solo partite e linee che Pinnacle quota."
+    : vista === "modello"
+    ? "Quota reale = il nostro modello statistico. Nei backtest il modello da solo non ha battuto i bookmaker: usalo come secondo parere."
+    : "Nessun bookmaker ha valore, ma il migliore è vicino alla quota reale (Pinnacle se c'è, altrimenti modello). Apri Betaland: se paga almeno <b>gioca da</b>, c'è valore.";
   $("riep-segn").textContent = el.length ? "" : "Nessuna linea con questi filtri.";
   let giornoPrec = "";
   $("lista-segn").innerHTML = el.map((x, k) => {
@@ -472,13 +492,13 @@ function disegnaSegnalazioni() {
     return testa + `<button class="segn" data-k="${k}">
       <span><span class="g">${x.lato === "over" ? "Over" : "Under"} ${x.linea.replace(".", ",")} · ${NOME_M[x.mercato]}${esc(squadra)}</span><br>
       <span class="s">${quando.split(" ").pop()} · ${esc(x.partita)} · ${esc(x.campionato)}</span><br>
-      <span class="s">quota reale ${f2(x.reale)} · corner attesi ${f2(x.attesi)}</span></span>
-      ${vista === "valore" ? `<span class="d">${BOOK[x.bookmaker] || esc(x.bookmaker)} ${f2(x.quota)}<br>
+      <span class="s">${x.metodo === "pinnacle" ? "reale Pinnacle" : "quota reale"} ${f2(x.reale)}${x.attesi === null ? "" : ` · corner attesi ${f2(x.attesi)}`}</span></span>
+      ${vista !== "betaland" ? `<span class="d">${BOOK[x.bookmaker] || esc(x.bookmaker)} ${f2(x.quota)}<br>
       <span class="s">+${f2(x.diff)} · valore +${Math.round((x.quota / x.reale - 1) * 100)}%</span>${x.sospetta ? `<br><span class="warn">controlla la linea</span>` : ""}</span>`
       : `<span class="d">Betaland da ${f2(x.soglia)}<br><span class="s">miglior: ${BOOK[x.bookmaker] || esc(x.bookmaker)} ${f2(x.quota)}</span></span>`}
     </button>`;
   }).join("");
-  segnCorrenti = val; vistaCorrente = el;
+  segnCorrenti = pinL.concat(val); vistaCorrente = el;
   if (DATI.prossime && DATI.prossime.length) disegnaLista();
   mostraMercato();
 }
@@ -592,47 +612,70 @@ def nb_over(linea, mu, r):
     return min(max(1 - cdf, 0.0001), 0.9999)
 
 
+PIN = "pinnacle+30"
+
+
+def prob_pinnacle(lati):
+    """Probabilità senza margine dalle quote Pinnacle Over/Under della stessa linea."""
+    o, u = (lati.get("over") or {}).get(PIN), (lati.get("under") or {}).get(PIN)
+    if not o or not u or o <= 1 or u <= 1:
+        return None
+    po = (1 / o) / (1 / o + 1 / u)
+    return {"over": po, "under": 1 - po}
+
+
 def trova_segnalazioni(prossime, campionati, stato, bc, bt):
-    """Linee in cui un bookmaker paga più della quota reale del modello (il sito filtra il vantaggio minimo)."""
+    """Linee in cui un bookmaker italiano paga più della quota reale.
+    Due metodi: 'pinnacle' (quota reale = Pinnacle senza margine) e 'modello' (il nostro modello)."""
     import numpy as np
     out = []
     for i, p in enumerate(prossime):
         if not p.get("corner"):
             continue
+        attesi = {}
         c = campionati.get(p["campionato"])
-        if c is None:
-            continue
-        p1, p2, pg = 0.45, 0.28, 0.55
-        if p.get("q1") and p.get("qx") and p.get("q2"):
-            s_ = 1 / p["q1"] + 1 / p["qx"] + 1 / p["q2"]
-            p1, p2 = (1 / p["q1"]) / s_, (1 / p["q2"]) / s_
-        if p.get("qo") and p.get("qu"):
-            pg = (1 / p["qo"]) / (1 / p["qo"] + 1 / p["qu"])
-        f = mc.riga_futura(stato, p["campionato"], p["casa"], p["trasferta"], p1, p2, math.log(mc.gol_attesi(pg)))
-        if f is None:
-            continue
-        mu_c = float(np.exp(mc.matrice(f, "c") @ bc)[0])
-        mu_t = float(np.exp(mc.matrice(f, "t") @ bt)[0])
-        attesi = {"corner": (mu_c + mu_t, c["r_tot"]), "corner_casa": (mu_c, c["r_casa"]),
-                  "corner_ospite": (mu_t, c["r_osp"])}
+        if c is not None:
+            p1, p2, pg = 0.45, 0.28, 0.55
+            if p.get("q1") and p.get("qx") and p.get("q2"):
+                s_ = 1 / p["q1"] + 1 / p["qx"] + 1 / p["q2"]
+                p1, p2 = (1 / p["q1"]) / s_, (1 / p["q2"]) / s_
+            if p.get("qo") and p.get("qu"):
+                pg = (1 / p["qo"]) / (1 / p["qo"] + 1 / p["qu"])
+            f = mc.riga_futura(stato, p["campionato"], p["casa"], p["trasferta"], p1, p2, math.log(mc.gol_attesi(pg)))
+            if f is not None:
+                mu_c = float(np.exp(mc.matrice(f, "c") @ bc)[0])
+                mu_t = float(np.exp(mc.matrice(f, "t") @ bt)[0])
+                attesi = {"corner": (mu_c + mu_t, c["r_tot"]), "corner_casa": (mu_c, c["r_casa"]),
+                          "corner_ospite": (mu_t, c["r_osp"])}
         for merc, linee in p["corner"].items():
-            mu, r = attesi[merc]
+            mu_r = attesi.get(merc)
             for linea, lati in linee.items():
-                po = nb_over(float(linea), mu, r)
-                for lato, quote in lati.items():
-                    prob = po if lato == "over" else 1 - po
-                    if not 0.08 <= prob <= 0.92:
-                        continue
-                    reale = 1 / prob
-                    for book, q in quote.items():
-                        if q >= reale * 0.97:   # anche poco sotto: servono per la lista Betaland
+                riferimenti = []
+                if mu_r:
+                    po = nb_over(float(linea), *mu_r)
+                    riferimenti.append(("modello", {"over": po, "under": 1 - po}))
+                pin = prob_pinnacle(lati)
+                if pin:
+                    riferimenti.append(("pinnacle", pin))
+                for metodo, probs in riferimenti:
+                    for lato, quote in lati.items():
+                        prob = probs.get(lato)
+                        if prob is None or not 0.08 <= prob <= 0.92:
+                            continue
+                        reale = 1 / prob
+                        for book, q in quote.items():
+                            if book == PIN or q < reale * 0.97:   # poco sotto: servono per la lista Betaland
+                                continue
                             out.append({"i": i, "partita": p["nome"], "inizio": p["inizio"], "campionato": p["campionato"],
-                                        "mercato": merc, "linea": linea, "lato": lato, "bookmaker": book,
-                                        "quota": q, "reale": round(reale, 3), "diff": round(q - reale, 3),
-                                        "attesi": round(mu, 2), "dist": round(abs(float(linea) - mu), 2),
+                                        "metodo": metodo, "mercato": merc, "linea": linea, "lato": lato,
+                                        "bookmaker": book, "quota": q, "reale": round(reale, 3),
+                                        "diff": round(q - reale, 3),
+                                        "attesi": round(mu_r[0], 2) if mu_r else None,
+                                        "dist": round(abs(float(linea) - mu_r[0]), 2) if mu_r else 0,
                                         "sospetta": q / reale - 1 > 0.4})
     out.sort(key=lambda x: (x["inizio"], -x["diff"]))
-    print(f"Segnalazioni: {len(out)}")
+    print(f"Segnalazioni: {sum(x['metodo'] == 'pinnacle' for x in out)} Pinnacle, "
+          f"{sum(x['metodo'] == 'modello' for x in out)} modello")
     return out
 
 
