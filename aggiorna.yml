@@ -2,8 +2,9 @@ name: Aggiorna calcolatore corner
 
 on:
   schedule:
-    - cron: "17 6 * * *"     # ogni mattina (circa 7:17 ora italiana)
-    - cron: "17 15 * * *"    # ogni pomeriggio (circa 16:17 ora italiana)
+    # ogni 4 ore di giorno (ora italiana d'inverno: 6:17, 10:17, 14:17, 18:17, 22:17):
+    # il backtest dice che il valore c'è appena escono le quote, quindi conviene controllare spesso
+    - cron: "17 5,9,13,17,21 * * *"
   workflow_dispatch:          # pulsante "Run workflow" per aggiornare a mano
 
 permissions:
