@@ -310,6 +310,38 @@ TEMPLATE = r'''<!DOCTYPE html>
   .mia-box { margin-top: 6px; } .mia { font: inherit; font-size: 12px; font-weight: 700; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 6px; padding: 3px 8px; cursor: pointer; }
   .mia.on { background: var(--accent); border-color: var(--accent); color: #fff; }
   .mia-q { width: 64px; font: inherit; font-size: 12px; padding: 2px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); }
+  /* Conteggi: filtri a pulsanti e grafici a carosello */
+  .f-riga { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0; } .f-riga > .f-nome { font-size: 12px; font-weight: 600; color: var(--muted); width: 74px; flex: none; }
+  .f-azz { font: inherit; font-size: 13px; font-weight: 600; color: var(--accent); background: none; border: 0; padding: 8px 4px; min-height: 40px; cursor: pointer; text-decoration: underline; } .f-azz[hidden] { display: none; }
+  .car-t { display: flex; justify-content: space-between; align-items: center; gap: 10px; } .car-t h2 { margin: 0; }
+  .car-t span { display: flex; gap: 6px; } .car-t button { font: inherit; width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 50%; background: var(--bg); color: var(--ink); cursor: pointer; } .car-t button:disabled { opacity: .35; cursor: default; }
+  .car { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x proximity; padding: 4px 0 8px; margin-top: 8px; }
+  .car > div { flex: 0 0 250px; scroll-snap-align: start; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .car .cn { font-size: 13px; font-weight: 700; } .car .cv { font-size: 20px; font-weight: 700; } .car .cs { font-size: 12px; color: var(--muted); }
+  .car svg { display: block; width: 100%; height: 92px; margin-top: 6px; } .car .vuoto { height: 92px; margin-top: 6px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 13px; color: var(--muted); background: var(--bg); border-radius: 8px; padding: 0 10px; }
+  .car .asse { stroke: var(--line); stroke-width: 1; } .car .lin { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .car text { font-size: 10px; fill: var(--muted); } .car .pt { fill: transparent; } .car .pt + circle { fill: var(--accent); stroke: var(--card); stroke-width: 2; opacity: 0; } .car .pt:hover + circle, .car .pt + circle.fine { opacity: 1; }
+  @media (max-width: 600px) { .car > div { flex-basis: 78%; } .f-riga > .f-nome { width: 100%; } }
+  /* giorni del calendario */
+  .giorni { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; }
+  .g-btn { font: inherit; font-size: 13px; font-weight: 600; min-height: 40px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line);
+           background: var(--bg); color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+  .g-btn small { color: var(--muted); font-weight: 400; } .g-btn.on { background: var(--accent); border-color: var(--accent); color: var(--card); } .g-btn.on small { color: var(--card); }
+  .g-btn i { width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--err); background: var(--card); }
+  .g-btn i.errore { background: var(--err); } .g-btn i.forte { background: var(--for); border-color: var(--for); } .g-btn i.buona { background: var(--buo); border-color: var(--buo); }
+  #lista { max-height: max(340px, 60vh); } #lista .giorno { position: sticky; top: 0; background: var(--card); font-size: 13px; color: var(--ink); z-index: 1; }
+  /* titolo della partita aperta */
+  .testa-p { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .testa-p h2 { font-size: 19px; line-height: 1.25; margin: 0; } .testa-p p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+  .testa-p button { flex: none; font: inherit; font-size: 13px; font-weight: 600; min-height: 40px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--accent); cursor: pointer; }
+  .stat { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; }
+  .col-main.vuota #sez-attesi, .col-main.vuota #sez-mercato, .col-main:not(.vuota) #scegli-p { display: none; }
+  #scegli-p { text-align: center; color: var(--muted); }
+  /* riquadri che si aprono e contatori a zero */
+  details.box > summary { list-style: none; } details.box > summary::-webkit-details-marker { display: none; }
+  details.box > summary::before { content: "▸"; color: var(--muted); margin-right: 6px; } details.box[open] > summary::before { content: "▾"; }
+  .riass div { border: 1px solid transparent; } .riass div.zero { background: var(--bg); color: var(--muted); border-color: var(--line); }
+  .gruppo-t.errprova { border-style: solid; border-width: 0 0 2px; border-bottom-style: dashed; }
   .avviso-legate { font-size: 13px; background: var(--lim-bg); color: var(--lim-t); border-radius: 8px; padding: 6px 10px; margin: 0 0 8px; }
 </style>
 </head>
@@ -320,7 +352,7 @@ TEMPLATE = r'''<!DOCTYPE html>
   <nav class="schede"><button class="scheda on" data-v="home">Home</button><button class="scheda" data-v="conteggi">Conteggi</button></nav>
 
   <div class="layout" id="vista-home">
-  <div class="col-main">
+  <div class="col-main" id="col-main">
   <section class="card" id="sez-prossime" hidden>
     <h2>Prossime partite <small id="n-prossime"></small></h2>
     <div class="riga-cerca">
@@ -328,10 +360,11 @@ TEMPLATE = r'''<!DOCTYPE html>
       <div><label for="filtro">Campionato</label><select id="filtro"><option value="">Tutti</option></select></div>
     </div>
     <label class="chk" style="margin:8px 0"><input type="checkbox" id="solo-occ"> Solo partite con occasioni (errori, Forti, Buone)</label>
+    <div class="giorni" id="giorni" role="group" aria-label="Scegli il giorno"></div>
     <div class="prossime" id="lista"></div>
   </section>
 
-  <details class="card manuale">
+  <details class="card manuale" id="manuale">
     <summary>Calcolo manuale <small>scegli tu squadre e quote</small></summary>
     <div class="grid g3" style="margin-top:12px">
       <div><label for="camp">Campionato</label><select id="camp"></select></div>
@@ -348,7 +381,9 @@ TEMPLATE = r'''<!DOCTYPE html>
     <p class="hint">Inserisci le quote 1X2 e Over/Under 2,5 di un qualsiasi bookmaker: dicono chi è favorito e quanti gol ci si aspetta, e migliorano molto la stima. Senza quote il calcolatore usa valori medi.</p>
   </details>
 
-  <section class="card">
+  <p class="card" id="scegli-p">Scegli una partita dal calendario o un'occasione per vedere corner attesi, linee e quote.</p>
+  <section class="card" id="sez-attesi">
+    <div class="testa-p"><div><h2 id="tp-nome"></h2><p id="tp-info"></p></div><button id="tp-torna">↑ Partite</button></div>
     <div class="grid g3 stats">
       <button class="stat" data-m="casa"><div class="v" id="mc">–</div><span class="occ" id="occ-casa" hidden></span><div class="l" id="mcl">Corner casa</div><div class="t">corner attesi</div></button>
       <button class="stat" data-m="osp"><div class="v" id="mt">–</div><span class="occ" id="occ-osp" hidden></span><div class="l" id="mtl">Corner ospite</div><div class="t">corner attesi</div></button>
@@ -446,20 +481,30 @@ TEMPLATE = r'''<!DOCTYPE html>
     <p class="hint" style="margin:6px 0 4px">Ogni segnale (Errori di linea confermati o in prova, Forti, Buone, Al limite) viene annotato da solo la prima volta che compare, con il bookmaker che paga di più in quel momento e lo stake consigliato. Se poi sale di livello, conta il livello più alto. Le <b>Tardive</b> sono Forti o Buone comparse a meno di 8 ore dalla partita: sono contate a parte, con ¼ di stake e senza notifica, solo per vedere se rendono. Dopo la partita il risultato arriva dai dati football-data, di solito entro 1-3 giorni. I profitti sono in stake (u): 1 u = stake intero.<br>
       <b>CLV</b>: quanto la quota segnalata batte l'ultima quota reale di Pinnacle prima della partita. Se in media è sopra zero, il metodo trova valore vero, anche quando il ROI è ancora ballerino. Segna con <b>✓ Giocata</b> quello che giochi davvero (e la quota presa): con "Solo le mie giocate" vedi il tuo bilancio reale. Le giocate segnate restano salvate su questo dispositivo.</p>
     </details>
-    <div class="grid g4">
-      <div><label for="c-periodo">Partite giocate</label><select id="c-periodo"><option value="0">Da sempre</option><option value="7">Ultimi 7 giorni</option><option value="30">Ultimi 30 giorni</option></select></div>
-      <div><label for="c-mie">Mostra</label><select id="c-mie"><option value="">Tutti i segnali</option><option value="mie">Solo le mie giocate (quote vere)</option></select></div>
+    <div class="f-riga" role="group" aria-label="Periodo"><span class="f-nome">Periodo</span><span class="giorni" id="cf-periodo" style="margin:0"></span></div>
+    <div class="f-riga" role="group" aria-label="Quali segnali"><span class="f-nome">Mostra</span><span class="giorni" id="cf-mie" style="margin:0"></span></div>
+    <details class="box"><summary><span id="cf-altri">Altri filtri</span></summary>
+    <div class="grid g3" style="margin:6px 0 8px">
+      <div><label for="c-book">Bookmaker</label><select id="c-book"></select></div>
+      <div><label for="c-camp">Campionato</label><select id="c-camp"></select></div>
+      <div><label for="c-merc">Mercato</label><select id="c-merc"></select></div>
       <div><label for="c-stake">Stake</label><select id="c-stake"><option value="">Tutti</option><option value="1">Stake intero</option><option value="0.75">¾ di stake</option><option value="0.5">½ stake</option><option value="0.25">¼ di stake</option></select></div>
       <div><label for="c-euro">Valore di 1 stake (€)</label><input id="c-euro" inputmode="decimal" placeholder="facoltativo"></div>
-    </div>
+    </div></details>
+    <button class="f-azz" id="cf-azzera" hidden>Azzera filtri</button>
     <div class="scroll" style="margin-top:12px"><table id="c-tab"></table></div>
   </section>
   <section class="card">
+    <div class="car-t"><h2>Andamento per metodo</h2><span><button id="car-su" aria-label="Grafici precedenti">←</button><button id="car-giu" aria-label="Grafici successivi">→</button></span></div>
+    <p class="hint" style="margin:4px 0 0">Profitto accumulato in stake (u), una partita chiusa dopo l'altra. I metodi hanno tutti la stessa scala; il totale ha la sua. Tocca un punto per il dettaglio.</p>
+    <div class="car" id="c-graf" tabindex="0" role="group" aria-label="Grafici per metodo, scorri di lato"></div>
+  </section>
+  <section class="card">
     <h2>Tutti i segnali <small id="c-n"></small></h2>
-    <div class="grid g3">
-      <div><label for="c-liv">Livello</label><select id="c-liv"><option value="">Tutti</option><option value="errore">Errori di linea confermati</option><option value="errprova">Errori in prova</option><option value="forte">Forti</option><option value="buona">Buone</option><option value="limite">Al limite</option><option value="prova">Al limite – da provare</option><option value="tardiva">Tardive (&lt; 8 ore)</option></select></div>
-      <div><label for="c-stato">Stato</label><select id="c-stato"><option value="">Tutti</option><option value="attesa">In attesa</option><option value="vinta">Vinte</option><option value="persa">Perse</option></select></div>
-    </div>
+    <div class="f-riga" role="group" aria-label="Stato"><span class="f-nome">Stato</span><span class="giorni" id="cf-stato" style="margin:0"></span></div>
+    <div class="f-riga" role="group" aria-label="Metodo"><span class="f-nome">Metodo</span><span class="giorni" id="cf-liv" style="margin:0"></span></div>
+    <div class="riga-cerca"><div><label for="c-cerca">Cerca squadra</label><input id="c-cerca" placeholder="es. Mantova"></div>
+      <div><label for="c-ord">Ordina per</label><select id="c-ord"><option value="">Partita più lontana</option><option value="prima">Partita più vicina</option><option value="metodo">Metodo migliore</option></select></div></div>
     <div id="c-lista" style="margin-top:8px"></div>
   </section>
   </div>
@@ -819,19 +864,27 @@ function calcola() {
   const muC = Math.exp(xc.reduce((s, v, i) => s + v * bc[i], 0));
   const muT = Math.exp(xt.reduce((s, v, i) => s + v * bt[i], 0));
   const tot = muC + muT;
-  $("mc").textContent = f2(muC).replace(/,(\d)0$/, ",$1");
-  $("mt").textContent = f2(muT).replace(/,(\d)0$/, ",$1");
-  $("mtot").textContent = f2(tot).replace(/,(\d)0$/, ",$1");
+  $("mc").textContent = f2(muC);
+  $("mt").textContent = f2(muT);
+  $("mtot").textContent = f2(tot);
   $("mcl").textContent = `Corner ${$("casa").value}`;
   $("mtl").textContent = `Corner ${$("osp").value}`;
   $("info").innerHTML = `Media del campionato: ${f2(c.media_tot)} corner a partita. ` +
     (conQuote ? `Favorito: casa ${Math.round(p1 * 100)}% · ospite ${Math.round(p2 * 100)}%. ` : `<span class="warn">Senza quote 1X2: favorito stimato con valori medi.</span> `) +
     (conGol ? `Gol attesi: ${f2(golAttesi(pg))}.` : "");
   ultimo = {c, tot, muC, muT};
+  testaPartita();
   mostraMercato();
 }
 
 const GIORNI = ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"];
+let giornoSel = "";
+function testaPartita() {
+  const p = attuale === null ? null : DATI.prossime[attuale];
+  $("tp-nome").textContent = p ? p.nome : `${$("casa").value} - ${$("osp").value}`;
+  const d = p && new Date(p.inizio);
+  $("tp-info").textContent = p ? `${GIORNI[d.getDay()]} ${d.getDate()}/${d.getMonth() + 1}, ore ${d.toLocaleTimeString("it-IT", {hour: "2-digit", minute: "2-digit"})} · ${p.campionato}` : `Calcolo manuale · ${$("camp").value}`;
+}
 function disegnaLista() {
   const testo = $("cerca").value.trim().toLowerCase(), camp = $("filtro").value;
   const migliore = {};
@@ -845,8 +898,20 @@ function disegnaLista() {
     m.n++; if (ORDINE_LIV[x.liv] > ORDINE_LIV[m.liv]) m.liv = x.liv;
   }
   const solo = $("solo-occ") && $("solo-occ").checked;
-  const el = DATI.prossime.filter(p => (!solo || migliore[DATI.prossime.indexOf(p)]) && (!camp || p.campionato === camp) &&
+  const tutti = DATI.prossime.filter(p => (!solo || migliore[DATI.prossime.indexOf(p)]) && (!camp || p.campionato === camp) &&
     (!testo || p.nome.toLowerCase().includes(testo) || p.casa.toLowerCase().includes(testo) || p.trasferta.toLowerCase().includes(testo)));
+  // un pulsante per giorno, con quante partite ha e un pallino se c'è un'occasione
+  const giorni = new Map();
+  for (const p of tutti) {
+    const d = new Date(p.inizio), k = d.toDateString(), m = migliore[DATI.prossime.indexOf(p)];
+    const g = giorni.get(k) || {nome: `${GIORNI[d.getDay()].slice(0, 3)} ${d.getDate()}/${d.getMonth() + 1}`, n: 0, liv: ""};
+    g.n++; if (m && ORDINE_LIV[m.liv] > ORDINE_LIV[g.liv]) g.liv = m.liv;
+    giorni.set(k, g);
+  }
+  if (!giorni.has(giornoSel)) giornoSel = "";
+  const btn = (k, nome, n, liv) => `<button class="g-btn ${k === giornoSel ? "on" : ""}" aria-pressed="${k === giornoSel}" data-g="${k}">${nome} <small>${n}</small>${liv ? `<i class="${liv}" role="img" aria-label="c'è un'occasione: ${NOME_LIV[liv]}" title="${NOME_LIV[liv]}"></i>` : ""}</button>`;
+  $("giorni").innerHTML = giorni.size > 1 ? btn("", "Tutti", tutti.length, "") + [...giorni].map(([k, g]) => btn(k, g.nome[0].toUpperCase() + g.nome.slice(1), g.n, g.liv)).join("") : "";
+  const el = tutti.filter(p => !giornoSel || new Date(p.inizio).toDateString() === giornoSel);
   let html = "", ultimo = "";
   el.forEach(p => {
     const d = new Date(p.inizio);
@@ -855,7 +920,7 @@ function disegnaLista() {
     const ora = d.toLocaleTimeString("it-IT", {hour: "2-digit", minute: "2-digit"});
     const idx = DATI.prossime.indexOf(p), m = migliore[idx];
     const tag = m ? `<span class="occ ${m.liv}">${NOME_LIV[m.liv]}${m.n > 1 ? ` · ${m.n}` : ""}</span>` : "";
-    html += `<button class="partita ${m ? "con-" + m.liv : ""}" data-i="${idx}"><span class="ora">${ora}</span>
+    html += `<button class="partita ${m ? "con-" + m.liv : ""} ${idx === attuale ? "sel" : ""}" data-i="${idx}"><span class="ora">${ora}</span>
       <span class="nome">${esc(p.nome)}</span>${tag}<span class="camp">${esc(p.campionato)}</span></button>`;
   });
   $("lista").innerHTML = html || `<p class="hint">Nessuna partita trovata.</p>`;
@@ -1034,7 +1099,7 @@ function disegnaSegnalazioni() {
                   ["errprova", "Errori in prova (senza conferma)", false],
                   ["limite", "Al limite (valore ma dati deboli)", false], ["vicina", "Da controllare su Betaland", false]];
   const conta = l => el.filter(x => x.liv === l).length;
-  $("riass").innerHTML = ["errore", "forte", "buona", "limite"].map(l => `<div class="${l}"><b>${conta(l)}</b>${{errore: "errori", forte: "forti", buona: "buone", limite: "al limite"}[l]} ${infoLiv(l)}</div>`).join("");
+  $("riass").innerHTML = ["errore", "forte", "buona", "limite"].map(l => `<div class="${l} ${conta(l) ? "" : "zero"}"><b>${conta(l)}</b>${{errore: "errori", forte: "forti", buona: "buone", limite: "al limite"}[l]} ${infoLiv(l)}</div>`).join("");
   const voce = (x, k) => {
     const d = new Date(x.inizio), p = DATI.prossime[x.i];
     const quando = `${GIORNI[d.getDay()].slice(0, 3)} ${d.getDate()}/${d.getMonth() + 1} ${d.toLocaleTimeString("it-IT", {hour: "2-digit", minute: "2-digit"})}`;
@@ -1101,7 +1166,7 @@ function scegli(i, m) {
   for (const k of ["q1", "qx", "q2", "qo", "qu"]) $(k).value = p[k] ? String(p[k]) : "";
   document.querySelectorAll(".partita").forEach(b => b.classList.toggle("sel", b.dataset.i === String(i)));
   calcola();
-  attuale = i; mostraMercato();
+  attuale = i; $("col-main").classList.remove("vuota"); testaPartita(); mostraMercato();
   $("mc").closest(".card").scrollIntoView({behavior: "smooth", block: "start"});
 }
 
@@ -1123,6 +1188,10 @@ function avvio() {
     $("cerca").addEventListener("input", disegnaLista);
     $("filtro").addEventListener("change", disegnaLista);
     $("solo-occ").addEventListener("change", disegnaLista);
+    $("giorni").addEventListener("click", e => { const b = e.target.closest(".g-btn"); if (!b) return; giornoSel = b.dataset.g; disegnaLista(); $("lista").scrollTop = 0; });
+    $("tp-torna").addEventListener("click", () => $("sez-prossime").scrollIntoView({behavior: "smooth", block: "start"}));
+    $("col-main").classList.add("vuota");   // niente numeri finché non si sceglie una partita
+    $("manuale").addEventListener("toggle", () => { if ($("manuale").open) $("col-main").classList.remove("vuota"); });
     $("lista").addEventListener("click", e => { const b = e.target.closest(".partita"); if (b) scegli(+b.dataset.i); });
     disegnaLista();
     avviaSegnalazioni();
@@ -1143,13 +1212,13 @@ function vista(v) {
 const numIt = (n, d = 2) => n.toFixed(d).replace(".", ",");
 const piuMeno = (n, d = 2) => (n > 0 ? "+" : n < 0 ? "−" : "") + numIt(Math.abs(n), d);
 function disegnaConteggi() {
-  const reg = DATI.registro || [], gg = +$("c-periodo").value;
+  const reg = DATI.registro || [], gg = +cf.periodo;
   const euro = parseFloat(String($("c-euro").value).replace(",", "."));
   const eur = u => euro > 0 ? `<br><small>${piuMeno(u * euro, 0)} €</small>` : "";
   const da = gg ? Date.now() - gg * 864e5 : 0;
   const fst = $("c-stake").value;
-  const soloMie = $("c-mie").value === "mie";
-  const el = reg.filter(r => (!gg || new Date(r.inizio).getTime() >= da) && (!fst || Math.abs(r.stake - +fst) < 1e-9))
+  const soloMie = cf.mie === "mie", fb = $("c-book").value, fc = $("c-camp").value, fm = $("c-merc").value;
+  const el = reg.filter(r => (!gg || new Date(r.inizio).getTime() >= da) && (!fst || Math.abs(r.stake - +fst) < 1e-9) && (!fb || r.book === fb) && (!fc || r.campionato === fc) && (!fm || r.mercato === fm))
     .filter(r => !soloMie || mie[r.k]).map(r => soloMie ? conMiaQuota(r) : r);
   const riga = (nome, cls, rr) => {
     rr = rr.filter(r => r.stake > 0);   // le linee oltre il limite della partita non contano
@@ -1168,8 +1237,22 @@ function disegnaConteggi() {
   $("c-tab").innerHTML = `<tr><th>Livello</th><th>Profitto</th><th>ROI</th><th>CLV medio</th><th>Chiuse</th><th>Vinte</th><th>Perse</th><th>% vinte</th><th>Puntato</th><th>In attesa</th></tr>`
     + LIV_REG.map(l => riga(`<span class="badge-l ${CLS_REG[l]}" style="margin:0">${NOME_REG[l]}</span> ${infoLiv(l)}`, "", el.filter(r => r.livello === l))).join("")
     + riga("Totale", "tot", el);
-  const fl = $("c-liv").value, fs = $("c-stato").value;
-  const lista = el.filter(r => (!fl || r.livello === fl) && (!fs || (fs === "attesa" ? !r.esito : r.esito === fs)));
+  disegnaGrafici(el);
+  const chips = (id, voci) => $("cf-" + id).innerHTML = voci.map(([v, nome, n]) => `<button class="g-btn ${cf[id] === v ? "on" : ""}" aria-pressed="${cf[id] === v}" data-f="${id}" data-v="${v}">${nome}${n == null ? "" : ` <small>${n}</small>`}</button>`).join("");
+  chips("periodo", [["0", "Da sempre"], ["7", "Ultimi 7 giorni"], ["30", "Ultimi 30 giorni"]]);
+  chips("mie", [["", "Tutti i segnali"], ["mie", "Solo le mie giocate", reg.filter(r => mie[r.k]).length]]);
+  const altri = [fst, fb, fc, fm].filter(Boolean).length;
+  $("cf-altri").textContent = altri ? `Altri filtri (${altri} attivi)`.replace("(1 attivi)", "(1 attivo)") : "Altri filtri";
+  const testo = $("c-cerca").value.trim().toLowerCase();
+  $("cf-azzera").hidden = !(altri || gg || cf.mie || cf.stato || cf.liv || testo);
+  const st = r => !r.esito ? "attesa" : r.esito;
+  const cercati = el.filter(r => !testo || `${r.casa} ${r.trasferta}`.toLowerCase().includes(testo));
+  const perStato = cercati.filter(r => !cf.stato || st(r) === cf.stato), perLiv = cercati.filter(r => !cf.liv || r.livello === cf.liv);
+  chips("stato", [["", "Tutti", perLiv.length], ...[["attesa", "In attesa"], ["vinta", "Vinte"], ["persa", "Perse"]].map(([v, n]) => [v, n, perLiv.filter(r => st(r) === v).length])]);
+  chips("liv", [["", "Tutti", perStato.length], ...LIV_REG.map(l => [l, NOME_REG[l].replace("<", "&lt;"), perStato.filter(r => r.livello === l).length]).filter(x => x[2] || x[0] === cf.liv)]);
+  const lista = perStato.filter(r => !cf.liv || r.livello === cf.liv), ord = $("c-ord").value;
+  if (ord) lista.sort((a, b) => (ord === "metodo" ? LIV_REG.indexOf(a.livello) - LIV_REG.indexOf(b.livello) : 0) || a.inizio.localeCompare(b.inizio));
+  else lista.sort((a, b) => b.inizio.localeCompare(a.inizio));
   $("c-n").textContent = `· ${lista.length}`;
   if (!reg.length) { $("c-lista").innerHTML = `<p class="hint">Ancora nessun segnale annotato: il registro parte dal prossimo aggiornamento del sito.</p>`; return; }
   $("c-lista").innerHTML = lista.map(r => {
@@ -1186,6 +1269,37 @@ function disegnaConteggi() {
         <div class="mia-box">${mie[r.k] ? `<button class="mia on" data-k="${esc(r.k)}">✓ Giocata</button> a <input class="mia-q" data-k="${esc(r.k)}" inputmode="decimal" value="${String(mie[r.k].q).replace(".", ",")}">`
           : `<button class="mia" data-k="${esc(r.k)}">Segna come giocata</button>`}</div></div></div>`;
   }).join("") || `<p class="hint">Nessun segnale con questi filtri.</p>`;
+}
+// filtri a pulsanti dei Conteggi
+const cf = {periodo: "0", mie: "", stato: "", liv: ""};
+function grafico(nome, rr, min, max) {
+  // una linea: profitto accumulato dopo ogni partita chiusa, in ordine di data
+  rr = rr.filter(r => r.stake > 0);
+  const ch = rr.filter(r => r.esito === "vinta" || r.esito === "persa").sort((a, b) => a.inizio.localeCompare(b.inizio)), att = rr.filter(r => !r.esito).length;
+  const pu = ch.reduce((a, r) => a + r.stake, 0), pr = ch.reduce((a, r) => a + r.profitto, 0);
+  const testa = `<div class="cn">${nome}</div><div class="cv ${pr > 0 ? "pos" : pr < 0 ? "neg" : ""}">${ch.length ? piuMeno(pr) + " u" : "–"}</div>
+    <div class="cs">${ch.length ? `ROI ${piuMeno(pr / pu * 100, 1)}% · ${ch.length} ${ch.length === 1 ? "chiusa" : "chiuse"}` : "nessuna chiusa"} · ${att} in attesa</div>`;
+  if (!ch.length) return `<div>${testa}<div class="vuoto">Il grafico parte con la prima partita chiusa</div></div>`;
+  const W = 250, H = 92, x0 = 6, x1 = W - 34, y = v => 8 + (max - v) / (max - min) * (H - 16), x = i => x0 + i / ch.length * (x1 - x0), passo = (x1 - x0) / ch.length;
+  let c = 0; const pt = ch.map((r, i) => ({r, c: c += r.profitto, x: x(i + 1)}));
+  const tacche = [max, 0, min].filter((v, i) => i === 1 || Math.abs(y(v) - y(0)) > 11);
+  return `<div>${testa}<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${nome.replace("★ ", "")}: ${piuMeno(pr)} stake dopo ${ch.length} partite">
+    <line class="asse" x1="${x0}" x2="${x1}" y1="${y(0)}" y2="${y(0)}"/>${tacche.map(v => `<text x="${W}" y="${y(v) + 3}" text-anchor="end">${v ? piuMeno(v, 1) : "0"}</text>`).join("")}
+    <polyline class="lin" points="${x0},${y(0)} ${pt.map(p => `${p.x.toFixed(1)},${y(p.c).toFixed(1)}`).join(" ")}"/>
+    ${pt.map((p, i) => `<rect class="pt tip" x="${(p.x - passo / 2).toFixed(1)}" y="0" width="${passo.toFixed(1)}" height="${H}" data-tip="${esc(`${piuMeno(p.c)} u dopo ${i + 1} ${i ? "partite" : "partita"}\n${new Date(p.r.inizio).toLocaleDateString("it-IT", {day: "2-digit", month: "2-digit"})} · ${p.r.casa} - ${p.r.trasferta}\n${p.r.esito === "vinta" ? "Vinta" : "Persa"} ${piuMeno(p.r.profitto)} u`)}"/><circle class="${i === pt.length - 1 ? "fine" : ""}" cx="${p.x.toFixed(1)}" cy="${y(p.c).toFixed(1)}" r="4" pointer-events="none"/>`).join("")}</svg></div>`;
+}
+function disegnaGrafici(el) {
+  const estremi = gruppi => {
+    let lo = 0, hi = 0;
+    for (const g of gruppi) { let c = 0; g.filter(r => r.stake > 0 && (r.esito === "vinta" || r.esito === "persa")).sort((a, b) => a.inizio.localeCompare(b.inizio)).forEach(r => { c += r.profitto; lo = Math.min(lo, c); hi = Math.max(hi, c); }); }
+    return hi - lo < 1 ? [Math.min(lo, -0.5), Math.max(hi, 0.5)] : [lo, hi];
+  };
+  const per = LIV_REG.map(l => el.filter(r => r.livello === l)), [a, b] = estremi(per);
+  $("c-graf").innerHTML = LIV_REG.map((l, i) => grafico(NOME_REG[l].replace("<", "&lt;"), per[i], a, b)).join("") + grafico("Totale", el, ...estremi([el]));
+  frecce();
+}
+function frecce() {
+  const g = $("c-graf"); $("car-su").disabled = g.scrollLeft < 5; $("car-giu").disabled = g.scrollLeft + g.clientWidth > g.scrollWidth - 5;
 }
 let mie = {};
 try { mie = JSON.parse(localStorage.getItem("giocate-corner") || "{}"); } catch (e) {}
@@ -1210,7 +1324,14 @@ function avviaConteggi() {
   });
   document.querySelectorAll(".scheda").forEach(b => b.addEventListener("click", () => vista(b.dataset.v)));
   try { $("c-euro").value = localStorage.getItem("stake-euro") || ""; } catch (e) {}
-  for (const id of ["c-periodo", "c-mie", "c-stake", "c-liv", "c-stato"]) $(id).addEventListener("change", disegnaConteggi);
+  const reg = DATI.registro || [], scelte = (id, campo, nome) => $(id).innerHTML = `<option value="">Tutti</option>` + [...new Set(reg.map(r => r[campo]))].sort().map(v => `<option value="${esc(v)}">${esc(nome(v))}</option>`).join("");
+  scelte("c-book", "book", v => BOOK[v] || v); scelte("c-camp", "campionato", v => v); scelte("c-merc", "mercato", v => NOME_M[v] || v);
+  $("vista-conteggi").addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (!b) return; const f = b.dataset.f, v = b.dataset.v; cf[f] = v; disegnaConteggi(); const n = [...document.querySelectorAll(`#cf-${f} .g-btn`)].find(x => x.dataset.v === v); if (n) n.focus({preventScroll: true}); });
+  $("cf-azzera").addEventListener("click", () => { Object.assign(cf, {periodo: "0", mie: "", stato: "", liv: ""}); for (const id of ["c-stake", "c-book", "c-camp", "c-merc", "c-cerca"]) $(id).value = ""; disegnaConteggi(); });
+  $("c-cerca").addEventListener("input", disegnaConteggi);
+  $("c-graf").addEventListener("scroll", frecce, {passive: true}); window.addEventListener("resize", frecce);
+  for (const [id, v] of [["car-su", -1], ["car-giu", 1]]) $(id).addEventListener("click", () => $("c-graf").scrollBy({left: v * 260, behavior: "smooth"}));
+  for (const id of ["c-stake", "c-book", "c-camp", "c-merc", "c-ord"]) $(id).addEventListener("change", disegnaConteggi);
   $("c-euro").addEventListener("input", () => { try { localStorage.setItem("stake-euro", $("c-euro").value); } catch (e) {} disegnaConteggi(); });
   let v = "home"; try { v = localStorage.getItem("vista-corner") || "home"; } catch (e) {}
   vista(v === "conteggi" ? "conteggi" : "home");
