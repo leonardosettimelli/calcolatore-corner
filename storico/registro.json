@@ -144,14 +144,15 @@
 "mercato": "corner_casa",
 "linea": "6.5",
 "lato": "under",
-"livello": "limite",
+"livello": "prova",
 "book": "snai.it",
-"quota": 1.8,
+"quota": 1.85,
 "reale": 1.635,
-"stake": 0.5,
-"visto": "2026-12-24T11:29+00:00",
+"stake": 0.25,
+"visto": "2026-12-24T12:59+00:00",
 "esito": null,
-"k": "Championship|Cardiff|Millwall|2026-12-26|corner_casa|6.5|under"
+"k": "Championship|Cardiff|Millwall|2026-12-26|corner_casa|6.5|under",
+"prima": "limite"
 },
 "League One|Peterboro|Wycombe|2026-12-26|corner_1x2|0.0|2": {
 "campionato": "League One",
