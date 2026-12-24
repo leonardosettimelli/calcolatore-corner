@@ -8,7 +8,7 @@ on:
   workflow_dispatch:          # pulsante "Run workflow" per aggiornare a mano
 
 permissions:
-  contents: read
+  contents: write      # serve per salvare il registro dei conteggi
   pages: write
   id-token: write
 
@@ -45,6 +45,17 @@ jobs:
 
       - name: Crea la pagina
         run: python calcolatore_corner.py docs/index.html
+
+      - name: Salva il registro dei conteggi
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f storico/registro.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Aggiorna registro conteggi"
+            git pull --rebase || true
+            git push || echo "ATTENZIONE: registro non salvato, riprova al prossimo aggiornamento"
+          fi
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

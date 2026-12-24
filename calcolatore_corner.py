@@ -11,7 +11,7 @@ import json
 import math
 import os
 import sys
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 import pandas as pd
@@ -252,14 +252,27 @@ TEMPLATE = r'''<!DOCTYPE html>
   .riga-cerca > * { flex: 1 1 180px; }
   @media (max-width: 600px) { .p { display: none; } th, td { padding: 7px 5px; } }
   .scroll { overflow-x: auto; }
+  #vista-home[hidden], #vista-conteggi[hidden] { display: none !important; }
+  .schede { display: flex; gap: 6px; margin: 0 0 18px; border-bottom: 1px solid var(--line); }
+  .scheda { font: inherit; font-weight: 700; background: none; border: none; border-bottom: 3px solid transparent; color: var(--muted); padding: 8px 14px; cursor: pointer; }
+  .scheda.on { color: var(--ink); border-bottom-color: var(--accent); }
+  .pos { color: var(--for-t); font-weight: 700; } .neg { color: var(--err-t); font-weight: 700; }
+  #c-tab td.liv { font-weight: 700; } #c-tab tr.tot td { border-top: 2px solid var(--line); font-weight: 700; }
+  .reg { display: flex; justify-content: space-between; gap: 10px; padding: 10px 2px; border-bottom: 1px solid var(--line); }
+  .reg .s { color: var(--muted); font-size: 13px; } .reg .dx { text-align: right; white-space: nowrap; }
+  @media (max-width: 600px) { .reg { flex-direction: column; gap: 4px; } .reg .dx { text-align: left; white-space: normal; } #c-tab th, #c-tab td { padding: 7px 4px; font-size: 13px; } }
+  .esito { display: inline-block; font-size: 12px; font-weight: 700; border-radius: 6px; padding: 1px 8px; }
+  .esito.vinta { background: var(--for-bg); color: var(--for-t); } .esito.persa { background: var(--err-bg); color: var(--err-t); }
+  .esito.attesa, .esito.altro { background: var(--line); color: var(--ink); }
 </style>
 </head>
 <body>
 <main>
   <h1>Calcolatore corner</h1>
   <p class="sub" id="sub"></p>
+  <nav class="schede"><button class="scheda on" data-v="home">Home</button><button class="scheda" data-v="conteggi">Conteggi</button></nav>
 
-  <div class="layout">
+  <div class="layout" id="vista-home">
   <div class="col-main">
   <section class="card" id="sez-prossime" hidden>
     <h2>Prossime partite <small id="n-prossime"></small></h2>
@@ -376,6 +389,26 @@ TEMPLATE = r'''<!DOCTYPE html>
     <div class="prossime" id="lista-segn"></div>
   </aside>
 
+  </div>
+
+  <div id="vista-conteggi" hidden>
+  <section class="card">
+    <h2>Bilancio dei segnali</h2>
+    <p class="hint" style="margin-top:0">Ogni segnale (Errori di linea, Forti, Buone, Al limite) viene annotato da solo la prima volta che compare, con il bookmaker che paga di più in quel momento e lo stake consigliato. Se poi sale di livello, conta il livello più alto. Dopo la partita il risultato arriva dai dati football-data, di solito entro 1-3 giorni. I profitti sono in stake (u): 1 u = stake intero.</p>
+    <div class="grid g3">
+      <div><label for="c-periodo">Partite giocate</label><select id="c-periodo"><option value="0">Da sempre</option><option value="7">Ultimi 7 giorni</option><option value="30">Ultimi 30 giorni</option></select></div>
+      <div><label for="c-euro">Valore di 1 stake (€)</label><input id="c-euro" inputmode="decimal" placeholder="facoltativo"></div>
+    </div>
+    <div class="scroll" style="margin-top:12px"><table id="c-tab"></table></div>
+  </section>
+  <section class="card">
+    <h2>Tutti i segnali <small id="c-n"></small></h2>
+    <div class="grid g3">
+      <div><label for="c-liv">Livello</label><select id="c-liv"><option value="">Tutti</option><option value="errore">Errori di linea</option><option value="forte">Forti</option><option value="buona">Buone</option><option value="limite">Al limite</option><option value="prova">Al limite – da provare</option></select></div>
+      <div><label for="c-stato">Stato</label><select id="c-stato"><option value="">Tutti</option><option value="attesa">In attesa</option><option value="vinta">Vinte</option><option value="persa">Perse</option></select></div>
+    </div>
+    <div id="c-lista" style="margin-top:8px"></div>
+  </section>
   </div>
 </main>
 
@@ -1009,7 +1042,63 @@ function avvio() {
   document.querySelectorAll("[data-m]").forEach(b => b.addEventListener("click", () => { mercato = b.dataset.m; mostraMercato(); }));
   calcola();
 }
+// ---- Conteggi: bilancio automatico dei segnali (registro salvato dal workflow) ----
+const LIV_REG = ["errore", "forte", "buona", "limite", "prova"];
+const NOME_REG = {errore: "Errori di linea", forte: "★ Forti", buona: "Buone", limite: "Al limite", prova: "Al limite – da provare"};
+const CLS_REG = {errore: "errore", forte: "forte", buona: "buona", limite: "limite", prova: "limite"};
+function vista(v) {
+  $("vista-home").hidden = v !== "home"; $("vista-conteggi").hidden = v !== "conteggi";
+  document.querySelectorAll(".scheda").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  if (v === "conteggi") disegnaConteggi();
+  try { localStorage.setItem("vista-corner", v); } catch (e) {}
+}
+const numIt = (n, d = 2) => n.toFixed(d).replace(".", ",");
+const piuMeno = (n, d = 2) => (n > 0 ? "+" : n < 0 ? "−" : "") + numIt(Math.abs(n), d);
+function disegnaConteggi() {
+  const reg = DATI.registro || [], gg = +$("c-periodo").value;
+  const euro = parseFloat(String($("c-euro").value).replace(",", "."));
+  const eur = u => euro > 0 ? `<br><small>${piuMeno(u * euro, 0)} €</small>` : "";
+  const da = gg ? Date.now() - gg * 864e5 : 0;
+  const el = reg.filter(r => !gg || new Date(r.inizio).getTime() >= da);
+  const riga = (nome, cls, rr) => {
+    const ch = rr.filter(r => r.esito === "vinta" || r.esito === "persa");
+    const v = ch.filter(r => r.esito === "vinta").length, pu = ch.reduce((a, r) => a + r.stake, 0);
+    const pr = ch.reduce((a, r) => a + r.profitto, 0), att = rr.filter(r => !r.esito).length;
+    const c = pr > 0 ? "pos" : pr < 0 ? "neg" : "";
+    return `<tr class="${cls}"><td class="liv">${nome}</td>
+      <td class="${c}">${ch.length ? piuMeno(pr) + " u" + eur(pr) : "–"}</td><td class="${c}">${pu ? piuMeno(pr / pu * 100, 1) + "%" : "–"}</td>
+      <td>${ch.length}</td><td>${v}</td><td>${ch.length - v}</td>
+      <td>${ch.length ? Math.round(v / ch.length * 100) + "%" : "–"}</td><td>${numIt(pu)} u</td><td>${att}</td></tr>`;
+  };
+  $("c-tab").innerHTML = `<tr><th>Livello</th><th>Profitto</th><th>ROI</th><th>Chiuse</th><th>Vinte</th><th>Perse</th><th>% vinte</th><th>Puntato</th><th>In attesa</th></tr>`
+    + LIV_REG.map(l => riga(`<span class="badge-l ${CLS_REG[l]}" style="margin:0">${NOME_REG[l]}</span>`, "", el.filter(r => r.livello === l))).join("")
+    + riga("Totale", "tot", el);
+  const fl = $("c-liv").value, fs = $("c-stato").value;
+  const lista = el.filter(r => (!fl || r.livello === fl) && (!fs || (fs === "attesa" ? !r.esito : r.esito === fs)));
+  $("c-n").textContent = `· ${lista.length}`;
+  if (!reg.length) { $("c-lista").innerHTML = `<p class="hint">Ancora nessun segnale annotato: il registro parte dal prossimo aggiornamento del sito.</p>`; return; }
+  $("c-lista").innerHTML = lista.map(r => {
+    const d = new Date(r.inizio), p = {casa: r.casa, trasferta: r.trasferta};
+    const squadra = r.mercato === "corner_casa" ? " " + r.casa : r.mercato === "corner_ospite" ? " " + r.trasferta : "";
+    const es = !r.esito ? `<span class="esito attesa">In attesa</span>`
+      : r.esito === "vinta" || r.esito === "persa" ? `<span class="esito ${r.esito}">${r.esito === "vinta" ? "Vinta" : "Persa"} ${piuMeno(r.profitto)} u</span>`
+      : `<span class="esito altro">${r.esito === "rimborsata" ? "Rimborsata" : "Risultato non trovato"}</span>`;
+    return `<div class="reg"><div><span class="badge-l ${CLS_REG[r.livello]}" style="margin:0 0 4px">${NOME_REG[r.livello]}</span>${r.prima ? ` <small class="s">(prima ${NOME_REG[r.prima]})</small>` : ""}<br>
+      <b>${esc(etichetta(r, p))} · ${NOME_M[r.mercato]}${esc(squadra)}</b><br>
+      <span class="s">${d.toLocaleDateString("it-IT", {day: "2-digit", month: "2-digit"})} ${d.toLocaleTimeString("it-IT", {hour: "2-digit", minute: "2-digit"})} · ${esc(r.casa)} - ${esc(r.trasferta)} · ${esc(r.campionato)}</span></div>
+      <div class="dx">${es}<br><span class="s">${BOOK[r.book] || r.book} @ <b>${f2(r.quota)}</b> · ${NOME_STAKE[r.stake] || numIt(r.stake) + " u"}</span>${r.corner ? `<br><span class="s">corner ${r.corner[0]}-${r.corner[1]}</span>` : ""}</div></div>`;
+  }).join("") || `<p class="hint">Nessun segnale con questi filtri.</p>`;
+}
+function avviaConteggi() {
+  document.querySelectorAll(".scheda").forEach(b => b.addEventListener("click", () => vista(b.dataset.v)));
+  try { $("c-euro").value = localStorage.getItem("stake-euro") || ""; } catch (e) {}
+  for (const id of ["c-periodo", "c-liv", "c-stato"]) $(id).addEventListener("change", disegnaConteggi);
+  $("c-euro").addEventListener("input", () => { try { localStorage.setItem("stake-euro", $("c-euro").value); } catch (e) {} disegnaConteggi(); });
+  let v = "home"; try { v = localStorage.getItem("vista-corner") || "home"; } catch (e) {}
+  vista(v === "conteggi" ? "conteggi" : "home");
+}
 avvio();
+if (DATI) avviaConteggi();
 </script>
 </body>
 </html>
@@ -1336,6 +1425,144 @@ def trova_segnalazioni(prossime, campionati, stato, bc, bt):
     return out
 
 
+# ---------------------------------------------------------------------------
+# REGISTRO CONTEGGI: ogni segnale viene annotato la prima volta che compare
+# (miglior bookmaker in quel momento); dopo la partita si legge il risultato
+# da football-data e si aggiorna il bilancio per livello.
+# Stesse regole della pagina (filtri di default: +0,10 di quota e +3% di valore).
+# ---------------------------------------------------------------------------
+FILE_REG = "storico/registro.json"
+LIMITE_M = 0.7
+ORE_TARDI = 8
+RANGO_REG = {"limite": 1, "prova": 2, "buona": 3, "forte": 4, "errore": 5}
+FATT_REG = {"forte": 1.0, "buona": 0.75, "limite": 0.5, "prova": 0.25}
+KELLY_TIPO = 0.10 / (1.90 - 1)
+
+
+def _contro(x):
+    n = x.get("h2h_n") or 0
+    return n >= 2 and x["h2h_si"] / n <= 0.34
+
+
+def livello_reg(x, ora):
+    """Copia in Python di livello() della pagina, con i filtri di default."""
+    m, ev = x.get("margine"), x["quota"] / x["reale"] - 1
+    if ev > 0.4:                       # errori enormi: nascosti di default (quasi sempre dati sbagliati)
+        return ""
+    if m is not None and m <= 0:
+        return ""
+    if not (x["diff"] >= 0.10 - 1e-9 and ev >= 0.03 - 1e-9):
+        return "vicina" if x["quota"] >= x["reale"] else ""
+    pin, est, contro = x["fonti"] == "P", x["fonti"] == "PE", _contro(x)
+    lontana = m is None or m > LIMITE_M
+    if x.get("linea_spostata") or x.get("fuori_linea"):
+        liv = "errore"
+    elif pin and ev >= 0.12 and not contro:
+        liv = "forte"
+    elif (pin or est) and lontana and m is not None and not contro:
+        liv = "buona"
+    else:
+        liv = "limite"
+    ore = (datetime.fromisoformat(x["inizio"].replace("Z", "+00:00")) - ora).total_seconds() / 3600
+    if ore < ORE_TARDI and liv != "errore":
+        liv = "buona" if liv == "forte" else "limite"
+    if liv == "limite" and not pin and not est and m is not None and m > LIMITE_M and not contro:
+        liv = "prova"
+    return liv
+
+
+def stake_reg(x, liv):
+    q, p = x["quota"], x["prob"]
+    k = (p * q - 1) / (q - 1)
+    if k <= 0:
+        return 0.25
+    if liv == "errore":
+        n = x.get("h2h_n") or 0
+        frac = x["h2h_si"] / n if n else None
+        c = ((x.get("margine") is None or x["margine"] > LIMITE_M) + (frac is not None and frac >= 0.6)
+             + (x["diff"] >= 0.20))
+        fatt = max(0.25, min(1.0, 0.25 + 0.25 * c - (0.25 if _contro(x) else 0)))
+    else:
+        fatt = FATT_REG[liv]
+    return min(fatt, max(0.25, round(4 * k / KELLY_TIPO * fatt) / 4))
+
+
+def esito_reg(merc, lato, linea, cc, ct):
+    """True vinta, False persa, None rimborsata."""
+    L = float(linea)
+    if merc in ("corner", "corner_casa", "corner_ospite"):
+        v = cc + ct if merc == "corner" else cc if merc == "corner_casa" else ct
+        return None if v == L else (v > L) == (lato == "over")
+    if merc == "corner_1x2":
+        return {"1": cc > ct, "X": cc == ct, "2": cc < ct}[lato]
+    if merc == "corner_hcp":
+        d = cc + L - ct
+        return None if d == 0 else (d > 0) == (lato == "casa")
+    return None
+
+
+def aggiorna_registro(segnalazioni, prossime, partite, ora):
+    reg = {"voci": {}}
+    if os.path.exists(FILE_REG):
+        with open(FILE_REG) as f:
+            reg = json.load(f)
+    voci = reg.setdefault("voci", {})
+    # 1) nuovi segnali: per ogni linea ed esito il bookmaker con la quota migliore
+    migliori = {}
+    for x in segnalazioni:
+        liv = livello_reg(x, ora)
+        if not liv:
+            continue
+        p = prossime[x["i"]]
+        k = "|".join([p["campionato"], p["casa"], p["trasferta"], x["inizio"][:10], x["mercato"], x["linea"], x["lato"]])
+        if k not in migliori or x["quota"] > migliori[k][0]["quota"]:
+            migliori[k] = (x, p, liv)
+    nuovi = saliti = 0
+    for k, (x, p, liv) in migliori.items():
+        if liv == "vicina" or datetime.fromisoformat(x["inizio"].replace("Z", "+00:00")) <= ora:
+            continue
+        v = voci.get(k)
+        if v and RANGO_REG[liv] <= RANGO_REG[v["livello"]]:
+            continue
+        dati = {"livello": liv, "book": x["bookmaker"], "quota": x["quota"], "reale": x["reale"],
+                "stake": stake_reg(x, liv), "visto": ora.isoformat(timespec="minutes")}
+        if v:
+            v.update(dati, prima=v.get("prima") or v["livello"])
+            saliti += 1
+        else:
+            voci[k] = {"campionato": p["campionato"], "casa": p["casa"], "trasferta": p["trasferta"],
+                       "inizio": x["inizio"], "mercato": x["mercato"], "linea": x["linea"], "lato": x["lato"],
+                       **dati, "esito": None}
+            nuovi += 1
+    # 2) risultati: corner finali da football-data (arrivano 1-3 giorni dopo la partita)
+    par = partite.dropna(subset=["corner_c", "corner_t"]).copy()
+    par["giorno"] = pd.to_datetime(par["data"]).dt.date
+    chiusi = 0
+    for v in voci.values():
+        if v["esito"] is not None:
+            continue
+        ini = datetime.fromisoformat(v["inizio"].replace("Z", "+00:00"))
+        if (ora - ini).total_seconds() < 3 * 3600:
+            continue
+        g = ini.astimezone(ZoneInfo("Europe/Rome")).date()
+        r = par[(par.campionato == v["campionato"]) & (par.casa == v["casa"]) & (par.trasferta == v["trasferta"])
+                & (par.giorno >= g - timedelta(days=1)) & (par.giorno <= g + timedelta(days=1))]
+        if len(r):
+            cc, ct = int(r.iloc[0].corner_c), int(r.iloc[0].corner_t)
+            e = esito_reg(v["mercato"], v["lato"], v["linea"], cc, ct)
+            v["esito"] = "rimborsata" if e is None else "vinta" if e else "persa"
+            v["corner"] = [cc, ct]
+            v["profitto"] = 0 if e is None else round(v["stake"] * (v["quota"] - 1), 3) if e else -v["stake"]
+            chiusi += 1
+        elif (ora - ini).days > 14:
+            v["esito"], v["profitto"] = "non trovata", 0
+    os.makedirs(os.path.dirname(FILE_REG), exist_ok=True)
+    with open(FILE_REG, "w") as f:
+        json.dump(reg, f, ensure_ascii=False, indent=0)
+    print(f"Registro conteggi: {len(voci)} segnali ({nuovi} nuovi, {saliti} saliti di livello, {chiusi} chiusi ora)")
+    return sorted(voci.values(), key=lambda v: v["inizio"], reverse=True)
+
+
 def main():
     if not os.path.exists(mc.FILE_DATI) or not os.path.exists(FILE_PREV):
         sys.exit("Mancano i dati: lancia scarica_dati.py, modello.py e modello_corner.py")
@@ -1382,8 +1609,13 @@ def main():
     except Exception as e:  # senza segnalazioni il sito si aggiorna lo stesso
         print(f"ATTENZIONE segnalazioni non calcolate: {type(e).__name__}: {e}")
         segnalazioni = []
+    try:
+        registro = aggiorna_registro(segnalazioni, prossime, partite, datetime.now(timezone.utc))
+    except Exception as e:  # il registro non deve mai bloccare il sito
+        print(f"ATTENZIONE registro conteggi non aggiornato: {type(e).__name__}: {e}")
+        registro = []
     dati = {"bc": list(map(float, bc)), "bt": list(map(float, bt)), "campionati": campionati,
-            "segnalazioni": segnalazioni, "betaland": betaland,
+            "segnalazioni": segnalazioni, "betaland": betaland, "registro": registro,
             "aggiornato": datetime.now(ZoneInfo("Europe/Rome")).strftime("%d/%m/%Y %H:%M"),
             "prossime": prossime}
 
