@@ -43,7 +43,11 @@ jobs:
           ODDSPAPI_KEY: ${{ secrets.ODDSPAPI_KEY }}
         run: python partite_future.py
 
-      - name: Crea la pagina
+      - name: Crea la pagina (e manda le notifiche Forti/Buone)
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python calcolatore_corner.py docs/index.html
 
       - name: Salva il registro dei conteggi
