@@ -297,6 +297,12 @@ TEMPLATE = r'''<!DOCTYPE html>
   .bk-vis .fonti-t { font-size: 10px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
   @media (max-width: 600px) { .bk-vis .book { font-size: 12px; } .bk-vis .book span { padding: 1px 4px; } }
   .badge-l.tardiva { background: #6b5ca5; color: #fff; }
+  .g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  @media (max-width: 680px) { .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .mia-box { margin-top: 6px; } .mia { font: inherit; font-size: 12px; font-weight: 700; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 6px; padding: 3px 8px; cursor: pointer; }
+  .mia.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .mia-q { width: 64px; font: inherit; font-size: 12px; padding: 2px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); }
+  .avviso-legate { font-size: 13px; background: var(--lim-bg); color: var(--lim-t); border-radius: 8px; padding: 6px 10px; margin: 0 0 8px; }
 </style>
 </head>
 <body>
@@ -427,9 +433,13 @@ TEMPLATE = r'''<!DOCTYPE html>
   <div id="vista-conteggi" hidden>
   <section class="card">
     <h2>Bilancio dei segnali</h2>
-    <p class="hint" style="margin-top:0">Ogni segnale (Errori di linea, Forti, Buone, Al limite) viene annotato da solo la prima volta che compare, con il bookmaker che paga di più in quel momento e lo stake consigliato. Se poi sale di livello, conta il livello più alto. Le <b>Tardive</b> sono Forti o Buone comparse a meno di 8 ore dalla partita: sono contate a parte, con ¼ di stake e senza notifica, solo per vedere se rendono. Dopo la partita il risultato arriva dai dati football-data, di solito entro 1-3 giorni. I profitti sono in stake (u): 1 u = stake intero.</p>
-    <div class="grid g3">
+    <details class="box"><summary>Come funziona il bilancio</summary>
+    <p class="hint" style="margin:6px 0 4px">Ogni segnale (Errori di linea, Forti, Buone, Al limite) viene annotato da solo la prima volta che compare, con il bookmaker che paga di più in quel momento e lo stake consigliato. Se poi sale di livello, conta il livello più alto. Le <b>Tardive</b> sono Forti o Buone comparse a meno di 8 ore dalla partita: sono contate a parte, con ¼ di stake e senza notifica, solo per vedere se rendono. Dopo la partita il risultato arriva dai dati football-data, di solito entro 1-3 giorni. I profitti sono in stake (u): 1 u = stake intero.<br>
+      <b>CLV</b>: quanto la quota segnalata batte l'ultima quota reale di Pinnacle prima della partita. Se in media è sopra zero, il metodo trova valore vero, anche quando il ROI è ancora ballerino. Segna con <b>✓ Giocata</b> quello che giochi davvero (e la quota presa): con "Solo le mie giocate" vedi il tuo bilancio reale. Le giocate segnate restano salvate su questo dispositivo.</p>
+    </details>
+    <div class="grid g4">
       <div><label for="c-periodo">Partite giocate</label><select id="c-periodo"><option value="0">Da sempre</option><option value="7">Ultimi 7 giorni</option><option value="30">Ultimi 30 giorni</option></select></div>
+      <div><label for="c-mie">Mostra</label><select id="c-mie"><option value="">Tutti i segnali</option><option value="mie">Solo le mie giocate (quote vere)</option></select></div>
       <div><label for="c-stake">Stake</label><select id="c-stake"><option value="">Tutti</option><option value="1">Stake intero</option><option value="0.75">¾ di stake</option><option value="0.5">½ stake</option><option value="0.25">¼ di stake</option></select></div>
       <div><label for="c-euro">Valore di 1 stake (€)</label><input id="c-euro" inputmode="decimal" placeholder="facoltativo"></div>
     </div>
@@ -726,7 +736,10 @@ function mostraOccPartita() {
     return;
   }
   const p = DATI.prossime[attuale], merc = CHIAVE_M[mercato];
-  box.innerHTML = `<h3>Occasioni in questa partita · ${el.length}${lim ? ` <small>(+${lim} al limite)</small>` : ""}</h3>` + el.map((x, k) => {
+  const legate = el.filter(x => ["errore", "forte", "buona"].includes(x.liv)).length;
+  box.innerHTML = `<h3>Occasioni in questa partita · ${el.length}${lim ? ` <small>(+${lim} al limite)</small>` : ""}</h3>`
+    + (legate >= 2 ? `<p class="avviso-legate">⚠ ${legate} linee della stessa partita sono legate tra loro (se esce una, spesso esce anche l'altra): <b>in tutto non superare 1½ stake</b>. Gioca prima la migliore.</p>` : "")
+    + el.map((x, k) => {
     const squadra = x.mercato === "corner_casa" ? ` ${p.casa}` : x.mercato === "corner_ospite" ? ` ${p.trasferta}` : "";
     return `<button class="op ${x.liv} ${x.mercato === merc ? "sel" : ""}" data-k="${k}">
       <span class="badge-l ${x.liv}">${NOME_LIV[x.liv]}${x.liv === "errore" ? `<br>${confermeErrore(x).nome}` : x.liv === "limite" && daProvare(x) ? "<br>da provare" : ""}</span>
@@ -1117,18 +1130,24 @@ function disegnaConteggi() {
   const eur = u => euro > 0 ? `<br><small>${piuMeno(u * euro, 0)} €</small>` : "";
   const da = gg ? Date.now() - gg * 864e5 : 0;
   const fst = $("c-stake").value;
-  const el = reg.filter(r => (!gg || new Date(r.inizio).getTime() >= da) && (!fst || Math.abs(r.stake - +fst) < 1e-9));
+  const soloMie = $("c-mie").value === "mie";
+  const el = reg.filter(r => (!gg || new Date(r.inizio).getTime() >= da) && (!fst || Math.abs(r.stake - +fst) < 1e-9))
+    .filter(r => !soloMie || mie[r.k]).map(r => soloMie ? conMiaQuota(r) : r);
   const riga = (nome, cls, rr) => {
+    rr = rr.filter(r => r.stake > 0);   // le linee oltre il limite della partita non contano
     const ch = rr.filter(r => r.esito === "vinta" || r.esito === "persa");
     const v = ch.filter(r => r.esito === "vinta").length, pu = ch.reduce((a, r) => a + r.stake, 0);
     const pr = ch.reduce((a, r) => a + r.profitto, 0), att = rr.filter(r => !r.esito).length;
     const c = pr > 0 ? "pos" : pr < 0 ? "neg" : "";
+    const cl = rr.filter(r => r.clv != null), clm = cl.length ? cl.reduce((a, r) => a + r.clv, 0) / cl.length : null;
+    const ccl = clm > 0 ? "pos" : clm < 0 ? "neg" : "";
+    const clvTd = `<td class="${ccl}">${clm != null ? piuMeno(clm * 100, 1) + "%" : "–"}${cl.length ? `<br><small>${Math.round(cl.filter(r => r.clv > 0).length / cl.length * 100)}% positivo</small>` : ""}</td>`;
     return `<tr class="${cls}"><td class="liv">${nome}</td>
-      <td class="${c}">${ch.length ? piuMeno(pr) + " u" + eur(pr) : "–"}</td><td class="${c}">${pu ? piuMeno(pr / pu * 100, 1) + "%" : "–"}</td>
+      <td class="${c}">${ch.length ? piuMeno(pr) + " u" + eur(pr) : "–"}</td><td class="${c}">${pu ? piuMeno(pr / pu * 100, 1) + "%" : "–"}</td>${clvTd}
       <td>${ch.length}</td><td>${v}</td><td>${ch.length - v}</td>
       <td>${ch.length ? Math.round(v / ch.length * 100) + "%" : "–"}</td><td>${numIt(pu)} u</td><td>${att}</td></tr>`;
   };
-  $("c-tab").innerHTML = `<tr><th>Livello</th><th>Profitto</th><th>ROI</th><th>Chiuse</th><th>Vinte</th><th>Perse</th><th>% vinte</th><th>Puntato</th><th>In attesa</th></tr>`
+  $("c-tab").innerHTML = `<tr><th>Livello</th><th>Profitto</th><th>ROI</th><th>CLV medio</th><th>Chiuse</th><th>Vinte</th><th>Perse</th><th>% vinte</th><th>Puntato</th><th>In attesa</th></tr>`
     + LIV_REG.map(l => riga(`<span class="badge-l ${CLS_REG[l]}" style="margin:0">${NOME_REG[l]}</span>`, "", el.filter(r => r.livello === l))).join("")
     + riga("Totale", "tot", el);
   const fl = $("c-liv").value, fs = $("c-stato").value;
@@ -1144,13 +1163,36 @@ function disegnaConteggi() {
     return `<div class="reg"><div><span class="badge-l ${CLS_REG[r.livello]}" style="margin:0 0 4px">${NOME_REG[r.livello]}</span>${r.prima ? ` <small class="s">(prima ${NOME_REG[r.prima]})</small>` : ""}<br>
       <b>${esc(etichetta(r, p))} · ${NOME_M[r.mercato]}${esc(squadra)}</b><br>
       <span class="s">${d.toLocaleDateString("it-IT", {day: "2-digit", month: "2-digit"})} ${d.toLocaleTimeString("it-IT", {hour: "2-digit", minute: "2-digit"})} · ${esc(r.casa)} - ${esc(r.trasferta)} · ${esc(r.campionato)}</span></div>
-      <div class="dx">${es}<br><span class="s">${BOOK[r.book] || r.book} @ <b>${f2(r.quota)}</b> · ${NOME_STAKE[r.stake] || numIt(r.stake) + " u"}</span>${r.corner ? `<br><span class="s">corner ${r.corner[0]}-${r.corner[1]}</span>` : ""}</div></div>`;
+      <div class="dx">${es}<br><span class="s">${BOOK[r.book] || r.book} @ <b>${f2(r.quota)}</b> · ${r.stake ? NOME_STAKE[r.stake] || numIt(r.stake) + " u" : "<b>non giocata</b>: oltre 1½ stake sulla partita"}</span>${r.corner ? `<br><span class="s">corner ${r.corner[0]}-${r.corner[1]}</span>` : ""}
+        ${r.clv != null ? `<br><span class="s ${r.clv > 0 ? "pos" : "neg"}">CLV ${piuMeno(r.clv * 100, 1)}%</span> <span class="s">(Pinnacle ${f2(r.pin_ch)})</span>` : ""}
+        <div class="mia-box">${mie[r.k] ? `<button class="mia on" data-k="${esc(r.k)}">✓ Giocata</button> a <input class="mia-q" data-k="${esc(r.k)}" inputmode="decimal" value="${String(mie[r.k].q).replace(".", ",")}">`
+          : `<button class="mia" data-k="${esc(r.k)}">Segna come giocata</button>`}</div></div></div>`;
   }).join("") || `<p class="hint">Nessun segnale con questi filtri.</p>`;
 }
+let mie = {};
+try { mie = JSON.parse(localStorage.getItem("giocate-corner") || "{}"); } catch (e) {}
+const salvaMie = () => { try { localStorage.setItem("giocate-corner", JSON.stringify(mie)); } catch (e) {} };
+function conMiaQuota(r) {
+  // la stessa giocata, ma con la quota presa davvero
+  const q = mie[r.k].q, e = r.esito;
+  const profitto = e === "vinta" ? r.stake * (q - 1) : e === "persa" ? -r.stake : 0;
+  return {...r, quota: q, profitto, clv: r.pin_ch ? q / r.pin_ch - 1 : null};
+}
 function avviaConteggi() {
+  $("c-lista").addEventListener("click", e => {
+    const b = e.target.closest(".mia"); if (!b) return;
+    const k = b.dataset.k, r = (DATI.registro || []).find(x => x.k === k);
+    if (mie[k]) delete mie[k]; else mie[k] = {q: r ? r.quota : 0};
+    salvaMie(); disegnaConteggi();
+  });
+  $("c-lista").addEventListener("change", e => {
+    const i = e.target.closest(".mia-q"); if (!i) return;
+    const v = parseFloat(String(i.value).replace(",", "."));
+    if (v > 1 && mie[i.dataset.k]) { mie[i.dataset.k].q = v; salvaMie(); disegnaConteggi(); }
+  });
   document.querySelectorAll(".scheda").forEach(b => b.addEventListener("click", () => vista(b.dataset.v)));
   try { $("c-euro").value = localStorage.getItem("stake-euro") || ""; } catch (e) {}
-  for (const id of ["c-periodo", "c-stake", "c-liv", "c-stato"]) $(id).addEventListener("change", disegnaConteggi);
+  for (const id of ["c-periodo", "c-mie", "c-stake", "c-liv", "c-stato"]) $(id).addEventListener("change", disegnaConteggi);
   $("c-euro").addEventListener("input", () => { try { localStorage.setItem("stake-euro", $("c-euro").value); } catch (e) {} disegnaConteggi(); });
   let v = "home"; try { v = localStorage.getItem("vista-corner") || "home"; } catch (e) {}
   vista(v === "conteggi" ? "conteggi" : "home");
@@ -1493,6 +1535,8 @@ FILE_REG = "storico/registro.json"
 LIMITE_M = 0.7
 ORE_TARDI = 8
 RANGO_REG = {"limite": 1, "prova": 2, "tardiva": 2.5, "buona": 3, "forte": 4, "errore": 5}
+GIOCABILI = ("errore", "forte", "buona")
+MAX_PARTITA = 1.5     # stake massimo in tutto sulla stessa partita (linee legate tra loro)
 FATT_REG = {"forte": 1.0, "buona": 0.75, "limite": 0.5, "prova": 0.25, "tardiva": 0.25}
 KELLY_TIPO = 0.10 / (1.90 - 1)
 
@@ -1657,8 +1701,16 @@ def aggiorna_registro(segnalazioni, prossime, partite, ora):
         v = voci.get(k)
         if v and RANGO_REG[liv] <= RANGO_REG[v["livello"]]:
             continue
+        stake = stake_reg(x, liv)
+        if liv in GIOCABILI:
+            # più linee della stessa partita sono legate: in tutto al massimo MAX_PARTITA stake
+            pref = k.rsplit("|", 3)[0]
+            gia = sum(w["stake"] for kk, w in voci.items() if kk != k and kk.rsplit("|", 3)[0] == pref
+                      and w["livello"] in GIOCABILI)
+            if gia + stake > MAX_PARTITA:
+                stake = max(0.0, math.floor((MAX_PARTITA - gia) * 4) / 4)   # 0 = oltre il limite: annotata ma non giocata
         dati = {"livello": liv, "book": x["bookmaker"], "quota": x["quota"], "reale": x["reale"],
-                "stake": stake_reg(x, liv), "visto": ora.isoformat(timespec="minutes")}
+                "stake": stake, "visto": ora.isoformat(timespec="minutes")}
         if v:
             v.update(dati, prima=v.get("prima") or v["livello"])
             saliti += 1
@@ -1669,7 +1721,27 @@ def aggiorna_registro(segnalazioni, prossime, partite, ora):
             nuovi += 1
         if liv in LIVELLI_NOTIFICA:
             NOTIFICHE.append(voci[k])
-    # 2) risultati: corner finali da football-data (arrivano 1-3 giorni dopo la partita)
+    # 2) CLV: ultima quota reale di Pinnacle prima della partita (≈ chiusura), confrontata con la quota segnalata
+    indice = {"|".join([p["campionato"], p["casa"], p["trasferta"], p["inizio"][:10]]): p for p in prossime}
+    for k, v in voci.items():
+        v["k"] = k
+        if v["esito"] is not None or datetime.fromisoformat(v["inizio"].replace("Z", "+00:00")) <= ora:
+            continue
+        p = indice.get(k.rsplit("|", 3)[0])
+        if not p:
+            continue
+        lati = ((p.get("corner") or {}).get(v["mercato"]) or {}).get(v["linea"]) or {}
+        pr = prob_pinnacle(lati) if lati else None
+        prob = pr.get(v["lato"]) if pr else None
+        pm = (p.get("pin_mu") or {}).get(v["mercato"])
+        if prob is None and pm and v["mercato"] in ("corner", "corner_casa", "corner_ospite"):
+            po = nb_over(float(v["linea"]), pm[0], pm[1])
+            prob = po if v["lato"] == "over" else 1 - po
+        if prob:
+            v["pin_ch"] = round(1 / prob, 3)
+            v["clv"] = round(v["quota"] * prob - 1, 4)
+            v["pin_ch_ora"] = ora.isoformat(timespec="minutes")
+    # 3) risultati: corner finali da football-data (arrivano 1-3 giorni dopo la partita)
     par = partite.dropna(subset=["corner_c", "corner_t"]).copy()
     par["giorno"] = pd.to_datetime(par["data"]).dt.date
     chiusi = 0
