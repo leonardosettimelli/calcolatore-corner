@@ -1533,7 +1533,7 @@ def esito_reg(merc, lato, linea, cc, ct):
 LIVELLI_NOTIFICA = ("forte", "buona")
 NOTIFICHE = []
 SITO = "https://leonardosettimelli.github.io/calcolatore-corner/"
-NOME_NOT = {"forte": "★ FORTE", "buona": "BUONA"}
+NOME_NOT = {"forte": "★ FORTE", "buona": "BUONA", "errore": "ERRORE DI LINEA", "limite": "AL LIMITE", "prova": "DA PROVARE"}
 STAKE_NOT = {1.0: "stake intero", 0.75: "¾ di stake", 0.5: "½ stake", 0.25: "¼ di stake"}
 
 
@@ -1552,14 +1552,26 @@ def testo_notifica(v):
     ini = datetime.fromisoformat(v["inizio"].replace("Z", "+00:00")).astimezone(ZoneInfo("Europe/Rome"))
     giorni = ["lun", "mar", "mer", "gio", "ven", "sab", "dom"]
     book = {"snai.it": "Snai", "eurobet.it": "Eurobet", "goldbet.it": "Goldbet", "betaland.it": "Betaland"}.get(v["book"], v["book"])
-    titolo = f"{NOME_NOT[v['livello']]} · {giocata}"
+    titolo = f"{NOME_NOT.get(v['livello'], v['livello'].upper())} · {giocata}"
     corpo = (f"{v['casa']} - {v['trasferta']} ({v['campionato']}), {giorni[ini.weekday()]} {ini:%d/%m %H:%M}\n"
              f"{book} {virg(v['quota'])} (reale {virg(v['reale'])}) · {STAKE_NOT.get(v['stake'], v['stake'])}")
     return titolo, corpo
 
 
-def invia_notifiche():
+def invia_notifiche(registro=()):
     import urllib.request, urllib.parse
+    if os.environ.get("NOTIFICA_TEST") == "1":
+        # prova dal pulsante "Run workflow": usa il miglior segnale ancora da giocare, scritto come una notifica vera
+        aperti = [v for v in registro if not v.get("esito")]
+        aperti.sort(key=lambda v: (-RANGO_REG.get(v["livello"], 0), v["inizio"]))
+        if aperti:
+            v = dict(aperti[0])
+            v["livello_vero"] = v["livello"]
+        else:
+            v = {"livello": "buona", "casa": "Squadra A", "trasferta": "Squadra B", "campionato": "Esempio",
+                 "inizio": datetime.now(timezone.utc).isoformat(), "mercato": "corner", "linea": "9.5", "lato": "over",
+                 "book": "snai.it", "quota": 1.95, "reale": 1.75, "stake": 0.75}
+        NOTIFICHE[:] = [dict(v, prova=True)]
     if not NOTIFICHE:
         return
     topic, tg, chat = os.environ.get("NTFY_TOPIC"), os.environ.get("TELEGRAM_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID")
@@ -1568,6 +1580,10 @@ def invia_notifiche():
         return
     for v in sorted(NOTIFICHE, key=lambda v: (v["livello"] != "forte", v["inizio"]))[:15]:
         titolo, corpo = testo_notifica(v)
+        if v.get("prova"):
+            nome = {"errore": "errore di linea", "forte": "forte", "buona": "buona", "limite": "al limite", "prova": "da provare"}
+            titolo = f"PROVA · {titolo}"
+            corpo += ("\n(notifica di prova: segnale " + nome.get(v.get("livello_vero"), "inventato") + ", non è un nuovo avviso)")
         try:
             if topic:
                 dati = json.dumps({"topic": topic, "title": titolo, "message": corpo, "click": SITO, "tags": ["soccer"],
@@ -1698,7 +1714,7 @@ def main():
         print(f"ATTENZIONE registro conteggi non aggiornato: {type(e).__name__}: {e}")
         registro = []
     try:
-        invia_notifiche()
+        invia_notifiche(registro)
     except Exception as e:
         print(f"ATTENZIONE notifiche: {type(e).__name__}: {e}")
     dati = {"bc": list(map(float, bc)), "bt": list(map(float, bt)), "campionati": campionati,

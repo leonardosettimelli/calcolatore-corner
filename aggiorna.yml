@@ -6,6 +6,11 @@ on:
     # il backtest dice che il valore c'è appena escono le quote, quindi conviene controllare spesso
     - cron: "17 5,9,13,17,21 * * *"
   workflow_dispatch:          # pulsante "Run workflow" per aggiornare a mano
+    inputs:
+      test_notifica:
+        description: "Manda anche una notifica di prova sul telefono"
+        type: boolean
+        default: false
 
 permissions:
   contents: write      # serve per salvare il registro dei conteggi
@@ -48,6 +53,7 @@ jobs:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          NOTIFICA_TEST: ${{ inputs.test_notifica && '1' || '' }}
         run: python calcolatore_corner.py docs/index.html
 
       - name: Salva il registro dei conteggi
