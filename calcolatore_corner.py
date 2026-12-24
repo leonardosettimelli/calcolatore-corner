@@ -1768,11 +1768,13 @@ def testo_notifica(v, altre=()):
     titolo = f"{NOME_NOT.get(v['livello'], v['livello'].upper())} · {giocata}"
     corpo = (f"{v['casa']} - {v['trasferta']} ({v['campionato']}), {giorni[ini.weekday()]} {ini:%d/%m %H:%M}\n"
              f"{book} {virg(v['quota'])} (reale {virg(v['reale'])}) · {STAKE_NOT.get(v['stake'], v['stake'])}")
+    if v["stake"] > 0:   # sotto questa quota il vantaggio minimo non c'è più: stessa regola di "Gioca da" in pagina
+        corpo += f"\nGioca solo da {virg(max(v['reale'] + 0.10, v['reale'] * 1.03))} in su"
     if altre:
         corpo += "\nStessa partita, linee legate (in tutto max 1½ stake):"
         for w in altre:
             t, c = testo_notifica(w)
-            corpo += f"\n• {t} · {c.splitlines()[1]}"
+            corpo += f"\n• {t} · {' · '.join(c.splitlines()[1:])}"
     return titolo, corpo
 
 
