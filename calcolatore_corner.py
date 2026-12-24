@@ -1749,7 +1749,8 @@ NOME_NOT = {"forte": "★ FORTE", "buona": "BUONA", "errore": "★ ERRORE DI LIN
 STAKE_NOT = {1.0: "stake intero", 0.75: "¾ di stake", 0.5: "½ stake", 0.25: "¼ di stake", 0.0: "oltre 1½ stake sulla partita: non giocarla"}
 
 
-def testo_notifica(v):
+def testo_notifica(v, altre=()):
+    """Titolo e testo per la linea migliore; altre = le altre linee nuove della stessa partita."""
     virg = lambda n: f"{n:.2f}".replace(".", ",")
     L = float(v["linea"])
     if v["mercato"] == "corner_1x2":
@@ -1767,6 +1768,11 @@ def testo_notifica(v):
     titolo = f"{NOME_NOT.get(v['livello'], v['livello'].upper())} · {giocata}"
     corpo = (f"{v['casa']} - {v['trasferta']} ({v['campionato']}), {giorni[ini.weekday()]} {ini:%d/%m %H:%M}\n"
              f"{book} {virg(v['quota'])} (reale {virg(v['reale'])}) · {STAKE_NOT.get(v['stake'], v['stake'])}")
+    if altre:
+        corpo += "\nStessa partita, linee legate (in tutto max 1½ stake):"
+        for w in altre:
+            t, c = testo_notifica(w)
+            corpo += f"\n• {t} · {c.splitlines()[1]}"
     return titolo, corpo
 
 
@@ -1790,8 +1796,13 @@ def invia_notifiche(registro=()):
     if not topic and not (tg and chat):
         print(f"Notifiche: {len(NOTIFICHE)} segnali, ma nessun secret NTFY_TOPIC o TELEGRAM_* impostato")
         return
-    for v in sorted(NOTIFICHE, key=lambda v: (-RANGO_REG.get(v["livello"], 0), v["inizio"]))[:15]:
-        titolo, corpo = testo_notifica(v)
+    # un solo messaggio per partita: la linea migliore nel titolo, le altre sotto
+    gruppi = {}
+    for v in sorted(NOTIFICHE, key=lambda v: (-RANGO_REG.get(v["livello"], 0), v["inizio"])):
+        gruppi.setdefault((v["campionato"], v["casa"], v["trasferta"], v["inizio"]), []).append(v)
+    inviate = 0
+    for v, *altre in list(gruppi.values())[:15]:
+        titolo, corpo = testo_notifica(v, altre)
         if v.get("prova"):
             nome = {"errore": "errore di linea confermato", "errprova": "errore in prova", "forte": "forte", "buona": "buona", "limite": "al limite", "prova": "da provare"}
             titolo = f"PROVA · {titolo}"
@@ -1805,9 +1816,10 @@ def invia_notifiche(registro=()):
             if tg and chat:
                 dati = urllib.parse.urlencode({"chat_id": chat, "text": f"{titolo}\n{corpo}\n{SITO}"}).encode()
                 urllib.request.urlopen(f"https://api.telegram.org/bot{tg}/sendMessage", data=dati, timeout=15)
+            inviate += 1
         except Exception as e:
             print(f"ATTENZIONE notifica non inviata: {type(e).__name__}: {e}")
-    print(f"Notifiche inviate: {min(len(NOTIFICHE), 15)}")
+    print(f"Notifiche inviate: {inviate} ({len(NOTIFICHE)} segnali)")
 
 
 def aggiorna_registro(segnalazioni, prossime, partite, ora):
@@ -1836,7 +1848,9 @@ def aggiorna_registro(segnalazioni, prossime, partite, ora):
         if k not in migliori or x["quota"] > migliori[k][0]["quota"]:
             migliori[k] = (x, p, liv)
     nuovi = saliti = 0
-    for k, (x, p, liv) in migliori.items():
+    # prima le linee migliori (livello, poi punteggio, come in Home): lo stake massimo della partita va a loro
+    ordine = sorted(migliori.items(), key=lambda kv: (-RANGO_REG.get(kv[1][2], 0), -kv[1][0]["punteggio"]))
+    for k, (x, p, liv) in ordine:
         if liv == "vicina" or datetime.fromisoformat(x["inizio"].replace("Z", "+00:00")) <= ora:
             continue
         v = voci.get(k)
