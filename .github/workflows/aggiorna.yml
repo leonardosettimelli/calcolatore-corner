@@ -2,9 +2,10 @@ name: Aggiorna calcolatore corner
 
 on:
   schedule:
-    # ogni 4 ore di giorno (ora italiana d'inverno: 6:17, 10:17, 14:17, 18:17, 22:17):
-    # il backtest dice che il valore c'è appena escono le quote, quindi conviene controllare spesso
-    - cron: "17 5,9,13,17,21 * * *"
+    # ora italiana d'inverno: 7:17, 11:17, 15:17 (GitHub parte di solito 40-70 minuti dopo).
+    # Il Mac ne avvia altri 5 dopo aver letto Betaland (6, 10, 14, 18, 22): in tutto 8 al giorno, circa ogni 2 ore.
+    # Al massimo 18 richieste OddsPapi l'uno = circa 4.400 al mese su 5.000: non aggiungerne altri.
+    - cron: "17 6,10,14 * * *"
   workflow_dispatch:          # pulsante "Run workflow" per aggiornare a mano
     inputs:
       test_notifica:
