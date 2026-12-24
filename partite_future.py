@@ -6,7 +6,7 @@ Uso:  python3 partite_future.py
       La chiave si legge dalla variabile ODDSPAPI_KEY (su GitHub: un Secret);
       se manca, la chiede a schermo.
 Output: dati/partite_future.json
-Richieste OddsPapi: circa 18 per esecuzione (4 quote 1X2 + 12 quote corner + 1 mercati + 1 nomi squadre;
+Richieste OddsPapi: al massimo 18 per esecuzione (4 Pinnacle + 3 per ogni gruppo di 5 campionati con partite + 1 mercati + 1 nomi;
 fino a 16 in più solo se l'elenco unico delle partite non basta).
 """
 import getpass
@@ -103,6 +103,19 @@ def chiama(path, chiave, **params):
     return None
 
 
+_QUOTE = {}
+
+
+def quote_tornei(chiave, book, gruppo):
+    """Quote di un bookmaker per un gruppo di campionati; la stessa richiesta non viene mai ripetuta."""
+    if (book, gruppo) not in _QUOTE:
+        dati = chiama("/odds-by-tournaments", chiave, bookmaker=book, tournamentIds=gruppo)
+        if dati is None:
+            return None
+        _QUOTE[book, gruppo] = dati
+    return _QUOTE[book, gruppo]
+
+
 CHIAVI_QUOTE = ("bookmakerOdds", "bookmakers", "odds")
 
 
@@ -178,12 +191,14 @@ def quote_corner(chiave, partite):
     """Aggiunge a ogni partita le quote corner dei bookmaker italiani:
     partite[fid]['corner'][mercato]['9.5']['over'][bookmaker] = quota"""
     info = mercati_corner(chiave)
-    ids = list(TORNEI)
+    attivi = {str(p["torneo"]) for p in partite.values()}      # i campionati fermi non si chiedono
     for book in BOOK_CORNER:
         n = 0
+        # Pinnacle è già stato scaricato per tutti i campionati: stessi gruppi, nessuna nuova richiesta
+        ids = list(TORNEI) if any(b == book for b, _ in _QUOTE) else [t for t in TORNEI if str(t) in attivi]
         for i in range(0, len(ids), 5):
             gruppo = ",".join(str(t) for t in ids[i:i + 5])
-            for fx in trova_partite(chiama("/odds-by-tournaments", chiave, bookmaker=book, tournamentIds=gruppo) or []):
+            for fx in trova_partite(quote_tornei(chiave, book, gruppo) or []):
                 p = partite.get(fx["fixtureId"])
                 if p is None:
                     continue
@@ -303,7 +318,7 @@ def main():
     for book in BOOKMAKER:
         for i in range(0, len(ids), 5):
             gruppo = ",".join(str(t) for t in ids[i:i + 5])
-            dati = chiama("/odds-by-tournaments", chiave, bookmaker=book, tournamentIds=gruppo)
+            dati = quote_tornei(chiave, book, gruppo)
             trovate = trova_partite(dati or [])
             n_quote = 0
             print(f"[{book}] tornei {gruppo}: risposta {type(dati).__name__}, partite trovate {len(trovate)}")
