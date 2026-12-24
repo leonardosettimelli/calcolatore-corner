@@ -133,6 +133,8 @@ TEMPLATE = r'''<!DOCTYPE html>
   .h2h-ris b { display: block; font-size: 20px; } .h2h-ris span { font-size: 12px; color: var(--muted); }
   @media (max-width: 600px) { .h2h .nasc { display: none; } }
   .tip { position: relative; cursor: help; outline: none; }
+  .info-l { display: inline-block; font-weight: 400; font-size: 14px; line-height: 1; padding: 4px; margin: -4px; opacity: .85; }
+  .info-l:focus-visible { outline: 2px solid currentColor; border-radius: 6px; }
   #tooltip { position: fixed; z-index: 100; max-width: 320px; white-space: pre-line; text-align: left; background: #1f2421; color: #f4f1ea;
     font-size: 12px; font-weight: 400; line-height: 1.45; padding: 10px 12px; border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.25);
     pointer-events: none; display: none; }
@@ -749,7 +751,7 @@ function mostraOccPartita() {
     + el.map((x, k) => {
     const squadra = x.mercato === "corner_casa" ? ` ${p.casa}` : x.mercato === "corner_ospite" ? ` ${p.trasferta}` : "";
     return `<button class="op ${x.liv} ${x.mercato === merc ? "sel" : ""}" data-k="${k}">
-      <span class="badge-l ${x.liv}">${NOME_LIV[x.liv]}${x.liv === "limite" && daProvare(x) ? "<br>da provare" : ""}</span>
+      <span class="badge-l ${x.liv}">${NOME_LIV[x.liv]}${x.liv === "limite" && daProvare(x) ? "<br>da provare" : ""} ${infoLiv(x.liv === "limite" && daProvare(x) ? "prova" : x.liv)}</span>
       <span><span class="g">${esc(etichetta(x, p))} · ${NOME_M[x.mercato]}${esc(squadra)}</span><br>
         <span class="s">reale ${f2(x.reale)} · valore +${Math.round((x.quota / x.reale - 1) * 100)}%${x.margine != null ? ` · ${x.margine > 0 ? "+" : ""}${f2(x.margine)} corner dagli attesi` : ""}</span></span>
       <span class="q">${BOOK[x.bookmaker] || esc(x.bookmaker)} ${f2(x.quota)}<br><span class="stake">${puntata(x).nome}</span></span>
@@ -1009,6 +1011,17 @@ function occasioniTutte() {
   $("f-cerca").value = salva[0]; $("f-liv").value = salva[1];
   return el;
 }
+// spiegazione breve di ogni tipo di occasione, mostrata dal simbolo ⓘ
+const SPIEGA_LIV = {
+  errore: "★ ERRORE DI LINEA CONFERMATO\nIl bookmaker ha sbagliato la linea (almeno 1 corner dagli attesi) o paga almeno il 12% più degli altri, e Pinnacle conferma il valore.\n\n• Cosa fare: è il tipo migliore, da giocare presto: la quota spesso viene corretta\n• Stake: fino a intero\n• Notifica: sì\n• Backtest: ROI +36% su 115 giocate (dato ottimistico)",
+  forte: "★ FORTE\nPinnacle quota proprio questa linea, il bookmaker paga almeno il 12% più della quota reale e i corner attesi sono a favore.\n\n• Cosa fare: da giocare, meglio appena esce\n• Stake: fino a intero\n• Notifica: sì\n• Backtest: ROI +32% (dato ottimistico, comprende anche gli errori confermati)",
+  buona: "BUONA\nC'è valore rispetto a Pinnacle (o Pinnacle esteso) e la linea è a più di 0,5 corner dagli attesi, a favore.\n\n• Cosa fare: da giocare, con stake un po' più basso\n• Stake: fino a ¾\n• Notifica: sì\n• Backtest: ROI +26% con Pinnacle, +17% con Pinnacle esteso (dati ottimistici, comprendono anche gli errori confermati)",
+  errprova: "ERRORE IN PROVA\nIl bookmaker sembra aver sbagliato la linea, ma manca la conferma: Pinnacle non quota la partita, oppure non rispetta le regole di una Forte o Buona.\n\n• Cosa fare: solo in prova, meglio sulla carta\n• Stake: ¼\n• Notifica: no\n• Backtest: ROI +4%, −4% senza Pinnacle",
+  limite: "AL LIMITE\nC'è un po' di valore, ma non rispetta le regole di Forti e Buone: spesso Pinnacle non quota la partita o la linea è vicina agli attesi.\n\n• Cosa fare: non è confermata, meglio saltarla o segnarla sulla carta\n• Stake: al massimo ½ (¼ se \"da provare\")\n• Notifica: no\n• Backtest: ROI vicino a zero, −3% senza Pinnacle",
+  prova: "AL LIMITE – DA PROVARE\nPinnacle non quota la partita, ma la linea è a più di 0,5 corner dagli attesi, a favore.\n\n• Cosa fare: solo in prova\n• Stake: ¼\n• Notifica: no\n• Backtest: positivo, ma su meno di 20 giocate: troppo poche",
+  tardiva: "TARDIVA\nSarebbe Forte, Buona o un errore confermato, ma è comparsa a meno di 8 ore dalla partita.\n\n• Cosa fare: serve solo per vedere se rende\n• Stake: ¼\n• Notifica: no\n• Backtest: a 6 ore dalla partita le giocate perdevano",
+  vicina: "DA CONTROLLARE\nLa quota è sopra quella reale, ma il vantaggio è troppo piccolo.\n\n• Cosa fare: non giocarla così. Guarda se un altro bookmaker paga almeno la quota indicata\n• Stake: nessuno\n• Notifica: no"};
+const infoLiv = l => `<span class="tip info-l" tabindex="0" aria-label="Cosa significa" data-tip="${esc(SPIEGA_LIV[l])}">ⓘ</span>`;
 const NOME_LIV_L = {errore: "★ Errore di linea", errprova: "Errore in prova", forte: "★ Forte", buona: "Buona", limite: "Al limite", vicina: "Da controllare"};
 function disegnaSegnalazioni() {
   DIFF = parseFloat($("f-diff").value); EV = parseFloat($("f-ev").value) / 100;
@@ -1021,7 +1034,7 @@ function disegnaSegnalazioni() {
                   ["errprova", "Errori in prova (senza conferma)", false],
                   ["limite", "Al limite (valore ma dati deboli)", false], ["vicina", "Da controllare su Betaland", false]];
   const conta = l => el.filter(x => x.liv === l).length;
-  $("riass").innerHTML = ["errore", "forte", "buona", "limite"].map(l => `<div class="${l}"><b>${conta(l)}</b>${{errore: "errori", forte: "forti", buona: "buone", limite: "al limite"}[l]}</div>`).join("");
+  $("riass").innerHTML = ["errore", "forte", "buona", "limite"].map(l => `<div class="${l}"><b>${conta(l)}</b>${{errore: "errori", forte: "forti", buona: "buone", limite: "al limite"}[l]} ${infoLiv(l)}</div>`).join("");
   const voce = (x, k) => {
     const d = new Date(x.inizio), p = DATI.prossime[x.i];
     const quando = `${GIORNI[d.getDay()].slice(0, 3)} ${d.getDate()}/${d.getMonth() + 1} ${d.toLocaleTimeString("it-IT", {hour: "2-digit", minute: "2-digit"})}`;
@@ -1045,8 +1058,8 @@ function disegnaSegnalazioni() {
     const g = el.map((x, k) => [x, k]).filter(([x]) => x.liv === l);
     if (!g.length) continue;
     const corpo = g.map(([x, k]) => voce(x, k)).join("");
-    html += aperto ? `<div class="gruppo"><div class="gruppo-t ${l}"><span>${titolo}</span><span>${g.length}</span></div>${corpo}</div>`
-                   : `<details class="gruppo"><summary class="gruppo-t ${l}"><span>▸ ${titolo}</span><span>${g.length}</span></summary>${corpo}</details>`;
+    html += aperto ? `<div class="gruppo"><div class="gruppo-t ${l}"><span>${titolo} ${infoLiv(l)}</span><span>${g.length}</span></div>${corpo}</div>`
+                   : `<details class="gruppo"><summary class="gruppo-t ${l}"><span>▸ ${titolo} ${infoLiv(l)}</span><span>${g.length}</span></summary>${corpo}</details>`;
   }
   $("lista-segn").innerHTML = html;
   vistaCorrente = el;
@@ -1153,7 +1166,7 @@ function disegnaConteggi() {
       <td>${ch.length ? Math.round(v / ch.length * 100) + "%" : "–"}</td><td>${numIt(pu)} u</td><td>${att}</td></tr>`;
   };
   $("c-tab").innerHTML = `<tr><th>Livello</th><th>Profitto</th><th>ROI</th><th>CLV medio</th><th>Chiuse</th><th>Vinte</th><th>Perse</th><th>% vinte</th><th>Puntato</th><th>In attesa</th></tr>`
-    + LIV_REG.map(l => riga(`<span class="badge-l ${CLS_REG[l]}" style="margin:0">${NOME_REG[l]}</span>`, "", el.filter(r => r.livello === l))).join("")
+    + LIV_REG.map(l => riga(`<span class="badge-l ${CLS_REG[l]}" style="margin:0">${NOME_REG[l]}</span> ${infoLiv(l)}`, "", el.filter(r => r.livello === l))).join("")
     + riga("Totale", "tot", el);
   const fl = $("c-liv").value, fs = $("c-stato").value;
   const lista = el.filter(r => (!fl || r.livello === fl) && (!fs || (fs === "attesa" ? !r.esito : r.esito === fs)));
