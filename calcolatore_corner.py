@@ -280,6 +280,22 @@ TEMPLATE = r'''<!DOCTYPE html>
     .op { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "b q" "t t"; row-gap: 6px; }
     .op > .badge-l { grid-area: b; justify-self: start; } .op > .q { grid-area: q; } .op > span:nth-child(2) { grid-area: t; }
   }
+  .pinr .qq { display: flex; gap: 8px; margin: 4px 0 6px; }
+  .pinr .qq > div { flex: 1; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px; }
+  .pinr .qq span { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .pinr .qq b { font-size: 18px; } .pinr .qq .gd { border-color: var(--accent); } .pinr .qq .gd b { color: var(--accent); }
+  .pinr .fonti { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font-size: 12px; color: var(--ink); margin-top: 0; }
+  .pinr .fonti-t { font-size: 10px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin-right: 2px; }
+  .pinr .fonte { border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; font-variant-numeric: tabular-nums; }
+  .pinr .fonte i { font-style: normal; color: var(--muted); margin-right: 4px; }
+  .pinr .fonte.usata { border-color: var(--accent); background: var(--accent-soft); font-weight: 700; }
+  .pinr .fonte.usata i { color: var(--ink); } .pinr .fonte.no { opacity: .5; }
+  .lato.dx .pinr .fonti, .lato.dx .pinr .qq { justify-content: flex-end; }
+  .pinr .fonte { white-space: nowrap; }
+  @media (max-width: 600px) { .pinr .qq { gap: 4px; } .pinr .qq > div { padding: 3px 5px; } .pinr .qq span { font-size: 9px; } .pinr .fonte { font-size: 11px; padding: 1px 4px; } }
+  .bk-vis { margin-top: 8px; } .bk-vis .book { margin-top: 3px; } .lato.dx .bk-vis { text-align: right; }
+  .bk-vis .fonti-t { font-size: 10px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  @media (max-width: 600px) { .bk-vis .book { font-size: 12px; } .bk-vis .book span { padding: 1px 4px; } }
 </style>
 </head>
 <body>
@@ -533,13 +549,18 @@ function lato(key, latoK, pMod, alLimite, dx) {
       if (ORDINE_LIV[l] > ORDINE_LIV[liv] || (l === liv && occ && x.quota > occ.quota)) { liv = l; occ = x; }
     }
   }
-  const det = [[R.fonti.esteso ? "Pinnacle esteso" : "Pinnacle", R.fonti.pinnacle], ["Italiani", R.fonti.italiani], ["Modello", R.fonti.modello]]
-    .map(([n, f]) => f ? `${n} ${f2(1 / f[latoK])}` : `${n} –`).join(" · ");
-  const chips = Object.keys(BOOK).map(b => q[b] ? `<span class="${q[b] >= soglia ? "ok" : ""}"><b>${BOOK[b]}</b>${f2(q[b])}</span>`
+  // le tre stime della quota reale: evidenziata quella (o quelle) usate davvero
+  const conPin = !!R.fonti.pinnacle;
+  const det = [[R.fonti.esteso ? "Pinnacle est." : "Pinnacle", R.fonti.pinnacle, conPin],
+               ["Italiani", R.fonti.italiani, !conPin], ["Modello", R.fonti.modello, !conPin]]
+    .map(([n, f, usata]) => `<span class="fonte ${!f ? "no" : usata ? "usata" : ""}"><i>${n}</i>${f && f[latoK] ? f2(1 / f[latoK]) : "–"}</span>`).join("");
+  const usataTxt = conPin ? (R.fonti.esteso ? "Pinnacle esteso" : "Pinnacle") : "60% Italiani + 40% Modello";
+  const chips = Object.keys(BOOK).map(b => q[b] ? `<span class="${q[b] >= soglia ? "ok" : ""}"><b>${BOOK[b]}</b>${f2(q[b])}${q[b] >= soglia ? " ✓" : ""}</span>`
                                                 : `<span class="no"><b>${BOOK[b]}</b>–</span>`).join("");
   const sommario = best ? `Bookmaker · migliore <span class="${q[best] >= soglia ? "ok" : ""}">${BOOK[best]} ${f2(q[best])}${q[best] >= soglia ? " ✓" : ""}</span>`
                         : "Bookmaker · nessuna quota";
-  const books = attuale === null ? "" : `<details class="bk"><summary>${sommario}</summary><div class="book">${chips}</div></details>`;
+  // quote dei bookmaker italiani sempre in vista: in verde quelle da "gioca da" in su
+  const books = attuale === null ? "" : `<div class="bk-vis"><span class="fonti-t">Bookmaker</span><div class="book">${chips}</div></div>`;
   const valore = best ? Math.round((q[best] / qr - 1) * 100) : null;
   let scartata = null;
   if (!liv && attuale !== null) {
@@ -553,8 +574,20 @@ function lato(key, latoK, pMod, alLimite, dx) {
        <br>${BOOK[occ.bookmaker] || occ.bookmaker} ${f2(occ.quota)} · valore +${Math.round((occ.quota / occ.reale - 1) * 100)}% · <b>${puntata({...occ, liv}).nome}</b></div>`
     : liv === "vicina" ? `<div class="vtag vicina">Quasi: serve ${f2(soglia)} · guarda Betaland</div>` : "";
   return {liv, lato: latoK, html: `<div class="lato ${dx ? "dx" : ""} ${liv ? "sel-" + liv : ""}">${testa}
-    <div class="pinr"><span class="tit">${nomeLato} · quota reale · prob. ${Math.round(p * 100)}%</span><b>${f2(qr)}</b> · gioca da <b>${f2(soglia)}</b>
-    <span class="fonti">${det}</span></div>${books}</div>`};
+    <div class="pinr"><span class="tit">${nomeLato} · probabilità ${Math.round(p * 100)}%</span>
+      <div class="qq"><div><span>Quota reale</span><b>${f2(qr)}</b></div><div class="gd"><span>Gioca da</span><b>${f2(soglia)}</b></div></div>
+      <div class="fonti"><span class="fonti-t">Stime <span class="tip" tabindex="0" data-tip="${esc(tipFonti(usataTxt))}">ⓘ</span></span>${det}</div></div>${books}</div>`};
+}
+function tipFonti(usata) {
+  return [`QUOTA REALE: la quota "giusta", senza il margine del bookmaker. Qui è calcolata con: ${usata}.`,
+    `GIOCA DA: la quota minima per avere valore (quota reale + i filtri: almeno +0,10 e +3%). Se un bookmaker paga così o di più, c'è valore.`, ``,
+    `LE TRE STIME (in evidenza quella usata):`,
+    `• Pinnacle: il bookmaker più preciso al mondo, tolto il suo margine. Se c'è, conta solo lui.`,
+    `• Pinnacle est. (esteso): Pinnacle non quota questa linea, ma da quelle che quota si ricavano i suoi corner attesi e si calcola anche questa.`,
+    `• Italiani: media senza margine di Snai, Eurobet, Goldbet e Betaland.`,
+    `• Modello: il nostro modello statistico sui corner.`,
+    `Senza Pinnacle la quota reale è 60% Italiani + 40% Modello.`,
+    `"–" = quella fonte non quota questa linea.`].join("\n");
 }
 const piu = (a, b) => LIVELLI.indexOf(a) >= LIVELLI.indexOf(b) ? a : b;
 function badge(liv) { return liv ? `<div class="badge-l ${liv}">${NOME_LIV[liv]}</div>` : ""; }
