@@ -66,18 +66,21 @@ TEMPLATE = r'''<!DOCTYPE html>
   .linea.liv-errore { box-shadow: inset 5px 0 0 var(--err); border-radius: 8px; }
   .linea.liv-forte { box-shadow: inset 5px 0 0 var(--for); border-radius: 8px; }
   .linea.liv-buona { box-shadow: inset 5px 0 0 var(--buo); border-radius: 8px; }
+  .linea.liv-errprova { box-shadow: inset 2px 0 0 var(--err); border-radius: 8px; }
   .linea.liv-limite { box-shadow: inset 5px 0 0 var(--lim); border-radius: 8px; }
   .linea.liv-vicina { box-shadow: inset 5px 0 0 var(--vic); border-radius: 8px; }
   .linea .lato { border-radius: 10px; padding: 6px; border: 2px solid transparent; }
   .lato.sel-errore { background: var(--err-bg); border-color: var(--err) !important; }
   .lato.sel-forte { background: var(--for-bg); border-color: var(--for) !important; }
   .lato.sel-buona { background: var(--buo-bg); border-color: var(--buo) !important; }
+  .lato.sel-errprova { border: 1px dashed var(--err) !important; }
   .lato.sel-limite { background: var(--lim-bg); border-color: var(--lim) !important; }
   .lato.sel-vicina { background: var(--bg); border-color: var(--vic) !important; border-style: dashed !important; }
   .vtag { font-size: 13px; font-weight: 700; border-radius: 6px; padding: 4px 8px; margin-bottom: 6px; color: #fff; text-align: left; line-height: 1.35; }
   .vtag.scart { background: var(--bg); color: var(--muted); border: 1px dashed var(--line); font-weight: 600; }
   .vtag .perche { display: block; font-weight: 400; font-size: 11px; opacity: .9; margin-top: 2px; }
   .vtag.errore { background: var(--err); } .vtag.forte { background: var(--for); } .vtag.buona { background: var(--buo); }
+  .vtag.errprova, .occ.errprova { background: transparent; color: var(--err-t); border: 1px dashed var(--err); }
   .vtag.limite { background: var(--lim); } .vtag.vicina { background: var(--line); color: var(--ink); font-weight: 600; }
   .occ { display: inline-block; margin: 6px auto 0; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 2px 8px; color: #fff; }
   .occ.errore { background: var(--err); } .occ.forte { background: var(--for); } .occ.buona { background: var(--buo); }
@@ -90,11 +93,11 @@ TEMPLATE = r'''<!DOCTYPE html>
         font: inherit; cursor: pointer; min-height: 44px; }
   .op:hover { border-color: var(--accent); }
   .op.errore { border-left: 5px solid var(--err); } .op.forte { border-left: 5px solid var(--for); }
-  .op.buona { border-left: 5px solid var(--buo); } .op.limite { border-left: 5px solid var(--lim); }
+  .op.buona { border-left: 5px solid var(--buo); } .op.limite { border-left: 5px solid var(--lim); } .op.errprova { border-left: 5px dashed var(--err); }
   .op .g { font-weight: 700; } .op .s { font-size: 12px; color: var(--muted); } .op .q { font-weight: 700; text-align: right; white-space: nowrap; }
   .op.sel { outline: 2px solid var(--accent); }
-  #righe.ha-valore .linea:not(.liv-errore):not(.liv-forte):not(.liv-buona):not(.liv-limite) { opacity: .45; }
-  #righe.ha-valore .linea:not(.liv-errore):not(.liv-forte):not(.liv-buona):not(.liv-limite):hover { opacity: 1; }
+  #righe.ha-valore .linea:not(.liv-errore):not(.liv-errprova):not(.liv-forte):not(.liv-buona):not(.liv-limite) { opacity: .45; }
+  #righe.ha-valore .linea:not(.liv-errore):not(.liv-errprova):not(.liv-forte):not(.liv-buona):not(.liv-limite):hover { opacity: 1; }
   .linea.lampo { animation: lampo 1.6s ease-out; }
   @keyframes lampo { 0% { outline: 3px solid var(--accent); outline-offset: 2px; } 100% { outline: 3px solid transparent; outline-offset: 2px; } }
   .partita .occ { margin: 0 6px; white-space: nowrap; }
@@ -112,6 +115,7 @@ TEMPLATE = r'''<!DOCTYPE html>
   .segn .badge-l { margin: 0 0 4px; }
   .pinr .fonti { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
   .pinr b { font-size: 18px; } .badge-l.buona { background: var(--buo); color: #fff; }
+  .badge-l.errprova { background: transparent; color: var(--err-t); border: 1px dashed var(--err); }
   .badge-l.limite { background: var(--lim); color: #fff; } .badge-l.vicina { background: var(--line); color: var(--ink); }
   .linea.tre { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .legenda { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 14px; margin: 0 0 12px; font-size: 12px; color: var(--muted); }
@@ -147,6 +151,7 @@ TEMPLATE = r'''<!DOCTYPE html>
   .gruppo { margin-top: 10px; } .gruppo > summary, .gruppo-t { cursor: pointer; font-weight: 700; font-size: 14px; padding: 8px 4px;
     border-bottom: 2px solid var(--line); list-style: none; display: flex; justify-content: space-between; }
   .gruppo-t.errore { border-color: var(--err); color: var(--err-t); } .gruppo-t.forte { border-color: var(--for); color: var(--for-t); }
+  .gruppo-t.errprova { border-color: var(--err); border-style: dashed; color: var(--err-t); }
   .gruppo-t.buona { border-color: var(--buo); color: var(--buo-t); } .gruppo-t.limite { border-color: var(--lim); color: var(--lim-t); }
   .gruppo-t.vicina { color: var(--muted); }
   .segn .riga1 { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
@@ -269,7 +274,7 @@ TEMPLATE = r'''<!DOCTYPE html>
   details.manuale > summary::before { content: "▸ "; color: var(--muted); } details.manuale[open] > summary::before { content: "▾ "; }
   details.manuale > summary small { color: var(--muted); font-weight: 400; font-size: 13px; margin-left: 6px; }
   #sez-h2h[hidden] { display: none; }
-  #righe.compatto .linea:not(.liv-errore):not(.liv-forte):not(.liv-buona):not(.liv-limite):not(.princ) { display: none; }
+  #righe.compatto .linea:not(.liv-errore):not(.liv-errprova):not(.liv-forte):not(.liv-buona):not(.liv-limite):not(.princ) { display: none; }
   .btn-link { font: inherit; font-size: 14px; font-weight: 600; color: var(--accent); background: none; border: 1px dashed var(--line); border-radius: 8px; padding: 10px; width: 100%; margin-top: 10px; cursor: pointer; }
   .btn-link[hidden] { display: none; }
   .legenda-d { margin-bottom: 12px; }
@@ -319,7 +324,7 @@ TEMPLATE = r'''<!DOCTYPE html>
       <div><label for="cerca">Cerca squadra</label><input id="cerca" placeholder="es. Inter"></div>
       <div><label for="filtro">Campionato</label><select id="filtro"><option value="">Tutti</option></select></div>
     </div>
-    <label class="chk" style="margin:8px 0"><input type="checkbox" id="solo-occ"> Solo partite con occasioni (errori di linea, Forti, Buone)</label>
+    <label class="chk" style="margin:8px 0"><input type="checkbox" id="solo-occ"> Solo partite con occasioni (errori confermati, Forti, Buone)</label>
     <div class="prossime" id="lista"></div>
   </section>
 
@@ -376,7 +381,7 @@ TEMPLATE = r'''<!DOCTYPE html>
     <div class="riass" id="riass"></div>
     <div class="grid filtri" style="margin:6px 0">
       <div><label for="f-cerca">Cerca squadra</label><input id="f-cerca" placeholder="es. Inter"></div>
-      <div><label for="f-liv">Livello</label><select id="f-liv"><option value="">Tutti</option><option value="errore">Solo errori di linea</option>
+      <div><label for="f-liv">Livello</label><select id="f-liv"><option value="">Tutti</option><option value="errore">Solo errori di linea confermati</option><option value="errprova">Solo errori in prova</option>
         <option value="forte">Solo forti</option><option value="buona">Solo buone</option><option value="limite">Solo al limite</option><option value="prova">Solo "da provare"</option></select></div>
     </div>
     <p class="hint" id="info-betaland" style="margin:6px 0"></p>
@@ -388,12 +393,13 @@ TEMPLATE = r'''<!DOCTYPE html>
       <p class="hint"><b>2. Vantaggio</b>: la quota del bookmaker supera la reale di almeno +0,10 (e del valore % scelto). Le linee con gli <b>attesi contro</b> sono scartate.</p>
       <p class="hint"><b>3. Livello</b>:<br>
         <b>Errore di linea</b>: il bookmaker mette la sua linea centrale ad almeno 1 corner dagli attesi (es. attesi 4,6 e lui quota 3,5 come linea "pari"), oppure paga almeno il 12% più di tutti gli altri.
-        Ogni errore ha fino a 3 conferme (margine oltre 0,5, scontri diretti a favore, differenza di quota ≥ 0,20): <b>confermato</b> 3, <b>parziale</b> 1–2, <b>debole</b> 0 o scontri contro.<br>
+        È <b>confermato</b> (★) se rispetta anche le regole di una Forte o di una Buona, quindi con Pinnacle a favore: nel backtest ROI +36% su 115 giocate, contro +4% degli altri errori e −4% senza Pinnacle.
+        Gli altri sono <b>"errori in prova"</b>: ¼ di stake e nessuna notifica.<br>
         <b>★ Forte</b>: Pinnacle quota la linea, valore ≥ 12% e attesi a favore (scontri diretti non contro).<br>
         <b>Buona</b>: linea oltre 0,5 corner dagli attesi, con Pinnacle o Pinnacle esteso.<br>
         <b>Al limite</b>: il resto (anche le partite che Pinnacle non quota). Quelle senza Pinnacle ma con linea oltre 0,5 dagli attesi sono segnate <b>"da provare"</b> (¼ di stake, solo in prova).<br>
         A meno di 8 ore dalla partita il livello scende di uno.</p>
-      <p class="hint"><b>4. Stake</b>: cresce con il vantaggio (criterio di Kelly) ed è ridotto per livello: Forte 100%, Buona 75%, Al limite 50%; per gli errori ¼ + ¼ per ogni conferma (−¼ se gli scontri diretti sono contro). Il ridotto è anche il massimo (Buona al massimo ¾, errore parziale al massimo ½ o ¾…). Una giocata Forte con valore +10% a 1,90 vale uno <b>stake intero</b>.</p>
+      <p class="hint"><b>4. Stake</b>: cresce con il vantaggio (criterio di Kelly) ed è ridotto per livello: Forte 100%, Buona 75%, Al limite 50%; errore confermato 100%, errore in prova 25%. Il ridotto è anche il massimo (Buona al massimo ¾, errore in prova al massimo ¼). Una giocata Forte con valore +10% a 1,90 vale uno <b>stake intero</b>.</p>
       <p class="hint">Il <b>punteggio</b> serve solo per ordinare la lista. Passa il mouse (o tocca) sui simboli <b>ⓘ</b> per il dettaglio.</p>
     </details>
     <details class="box" id="box-filtri"><summary>Filtri</summary>
@@ -434,7 +440,7 @@ TEMPLATE = r'''<!DOCTYPE html>
   <section class="card">
     <h2>Bilancio dei segnali</h2>
     <details class="box"><summary>Come funziona il bilancio</summary>
-    <p class="hint" style="margin:6px 0 4px">Ogni segnale (Errori di linea, Forti, Buone, Al limite) viene annotato da solo la prima volta che compare, con il bookmaker che paga di più in quel momento e lo stake consigliato. Se poi sale di livello, conta il livello più alto. Le <b>Tardive</b> sono Forti o Buone comparse a meno di 8 ore dalla partita: sono contate a parte, con ¼ di stake e senza notifica, solo per vedere se rendono. Dopo la partita il risultato arriva dai dati football-data, di solito entro 1-3 giorni. I profitti sono in stake (u): 1 u = stake intero.<br>
+    <p class="hint" style="margin:6px 0 4px">Ogni segnale (Errori di linea confermati o in prova, Forti, Buone, Al limite) viene annotato da solo la prima volta che compare, con il bookmaker che paga di più in quel momento e lo stake consigliato. Se poi sale di livello, conta il livello più alto. Le <b>Tardive</b> sono Forti o Buone comparse a meno di 8 ore dalla partita: sono contate a parte, con ¼ di stake e senza notifica, solo per vedere se rendono. Dopo la partita il risultato arriva dai dati football-data, di solito entro 1-3 giorni. I profitti sono in stake (u): 1 u = stake intero.<br>
       <b>CLV</b>: quanto la quota segnalata batte l'ultima quota reale di Pinnacle prima della partita. Se in media è sopra zero, il metodo trova valore vero, anche quando il ROI è ancora ballerino. Segna con <b>✓ Giocata</b> quello che giochi davvero (e la quota presa): con "Solo le mie giocate" vedi il tuo bilancio reale. Le giocate segnate restano salvate su questo dispositivo.</p>
     </details>
     <div class="grid g4">
@@ -448,7 +454,7 @@ TEMPLATE = r'''<!DOCTYPE html>
   <section class="card">
     <h2>Tutti i segnali <small id="c-n"></small></h2>
     <div class="grid g3">
-      <div><label for="c-liv">Livello</label><select id="c-liv"><option value="">Tutti</option><option value="errore">Errori di linea</option><option value="forte">Forti</option><option value="buona">Buone</option><option value="limite">Al limite</option><option value="prova">Al limite – da provare</option><option value="tardiva">Tardive (&lt; 8 ore)</option></select></div>
+      <div><label for="c-liv">Livello</label><select id="c-liv"><option value="">Tutti</option><option value="errore">Errori di linea confermati</option><option value="errprova">Errori in prova</option><option value="forte">Forti</option><option value="buona">Buone</option><option value="limite">Al limite</option><option value="prova">Al limite – da provare</option><option value="tardiva">Tardive (&lt; 8 ore)</option></select></div>
       <div><label for="c-stato">Stato</label><select id="c-stato"><option value="">Tutti</option><option value="attesa">In attesa</option><option value="vinta">Vinte</option><option value="persa">Perse</option></select></div>
     </div>
     <div id="c-lista" style="margin-top:8px"></div>
@@ -503,9 +509,9 @@ let mercato = "tot", ultimo = null, attuale = null;
 const BOOK = {"snai.it": "Snai", "eurobet.it": "Eurobet", "goldbet.it": "Goldbet", "betaland.it": "Betaland"};
 const PIN = "pinnacle+30";
 const CHIAVE_M = {tot: "corner", casa: "corner_casa", osp: "corner_ospite", "1x2": "corner_1x2", hcp: "corner_hcp"};
-const LIVELLI = ["", "vicina", "limite", "buona", "forte", "errore"];
+const LIVELLI = ["", "vicina", "limite", "errprova", "buona", "forte", "errore"];
 const LIMITE = 0.5;    // linea entro 0,5 corner dagli attesi = al limite (backtest: 0,5 meglio di 0,7)
-const NOME_LIV = {errore: "Errore di linea", forte: "★ Forte", buona: "Buona", limite: "Al limite", vicina: "Da controllare"};
+const NOME_LIV = {errore: "★ Errore di linea", errprova: "Errore in prova", forte: "★ Forte", buona: "Buona", limite: "Al limite", vicina: "Da controllare"};
 function lineaDati(key) {
   return attuale === null ? null : DATI.prossime[attuale].corner?.[CHIAVE_M[mercato]]?.[key] || null;
 }
@@ -581,7 +587,7 @@ function lato(key, latoK, pMod, alLimite, dx) {
   }
   const testa = scartata ? `<div class="vtag scart">Scartata: valore +${Math.round((scartata.quota / scartata.reale - 1) * 100)}% ma attesi contro (margine ${f2(scartata.margine)})</div>`
     : liv && liv !== "vicina"
-    ? `<div class="vtag ${liv}">${NOME_LIV[liv]}${liv === "errore" ? ` (${confermeErrore(occ).nome})` : ""}${liv === "limite" && daProvare(occ) ? " – da provare" : ""} · gioca ${nomeLato} · <span class="tip" tabindex="0" data-tip="${esc(spiegaPunteggio({...occ, liv}))}">${occ.punteggio}/100 ⓘ</span>
+    ? `<div class="vtag ${liv}">${NOME_LIV[liv]}${liv === "limite" && daProvare(occ) ? " – da provare" : ""} · gioca ${nomeLato} · <span class="tip" tabindex="0" data-tip="${esc(spiegaPunteggio({...occ, liv}))}">${occ.punteggio}/100 ⓘ</span>
        <br>${BOOK[occ.bookmaker] || occ.bookmaker} ${f2(occ.quota)} · valore +${Math.round((occ.quota / occ.reale - 1) * 100)}% · <b>${puntata({...occ, liv}).nome}</b></div>`
     : liv === "vicina" ? `<div class="vtag vicina">Quasi: serve ${f2(soglia)} · guarda Betaland</div>` : "";
   return {liv, lato: latoK, html: `<div class="lato ${dx ? "dx" : ""} ${liv ? "sel-" + liv : ""}">${testa}
@@ -732,7 +738,7 @@ function mostraOccPartita() {
   const lim = occasioniTutte().filter(x => x.i === attuale && x.liv === "limite").length;
   box.hidden = false;
   if (!el.length) {
-    box.innerHTML = `<h3>Occasioni in questa partita</h3><p class="hint" style="margin:0">Nessun errore, forte o buona in questa partita${lim ? ` (${lim} al limite)` : ""}.</p>`;
+    box.innerHTML = `<h3>Occasioni in questa partita</h3><p class="hint" style="margin:0">Nessun errore confermato, forte o buona in questa partita${lim ? ` (${lim} al limite)` : ""}.</p>`;
     return;
   }
   const p = DATI.prossime[attuale], merc = CHIAVE_M[mercato];
@@ -742,7 +748,7 @@ function mostraOccPartita() {
     + el.map((x, k) => {
     const squadra = x.mercato === "corner_casa" ? ` ${p.casa}` : x.mercato === "corner_ospite" ? ` ${p.trasferta}` : "";
     return `<button class="op ${x.liv} ${x.mercato === merc ? "sel" : ""}" data-k="${k}">
-      <span class="badge-l ${x.liv}">${NOME_LIV[x.liv]}${x.liv === "errore" ? `<br>${confermeErrore(x).nome}` : x.liv === "limite" && daProvare(x) ? "<br>da provare" : ""}</span>
+      <span class="badge-l ${x.liv}">${NOME_LIV[x.liv]}${x.liv === "limite" && daProvare(x) ? "<br>da provare" : ""}</span>
       <span><span class="g">${esc(etichetta(x, p))} · ${NOME_M[x.mercato]}${esc(squadra)}</span><br>
         <span class="s">reale ${f2(x.reale)} · valore +${Math.round((x.quota / x.reale - 1) * 100)}%${x.margine != null ? ` · ${x.margine > 0 ? "+" : ""}${f2(x.margine)} corner dagli attesi` : ""}</span></span>
       <span class="q">${BOOK[x.bookmaker] || esc(x.bookmaker)} ${f2(x.quota)}<br><span class="stake">${puntata(x).nome}</span></span>
@@ -765,7 +771,8 @@ function mostraMercato() {
   const leg = `<details class="box legenda-d"><summary>Legenda e come leggere le linee</summary>
     <p class="hint" style="margin:6px 0 8px">Per ogni esito: la <b>quota reale</b> (Pinnacle senza margine; se manca, bookmaker italiani + modello), la probabilità che esca e il <b>"gioca da"</b>. Apri <b>Bookmaker</b> per vedere Snai, Eurobet, Goldbet e Betaland: in verde quelle sopra "gioca da". La barra mostra le probabilità.</p>
     <div class="legenda">
-    <span><span class="badge-l errore">Errore di linea</span> linea del bookmaker spostata di almeno 1 corner dagli attesi, o quota molto più alta degli altri</span>
+    <span><span class="badge-l errore">★ Errore di linea</span> linea del bookmaker spostata di almeno 1 corner dagli attesi, o quota molto più alta degli altri, e in più rispetta le regole di una Forte o Buona</span>
+    <span><span class="badge-l errprova">Errore in prova</span> stesso sbaglio, ma senza quella conferma: ¼ di stake</span>
     <span><span class="badge-l forte">★ Forte</span> Pinnacle quota la linea, valore ≥ 12% e attesi a favore</span>
     <span><span class="badge-l buona">Buona</span> linea oltre 0,5 corner dagli attesi (Pinnacle o Pinnacle esteso)</span>
     <span><span class="badge-l limite">Al limite</span> il resto, o partita che Pinnacle non quota</span>
@@ -785,9 +792,9 @@ function mostraMercato() {
   }
   document.querySelectorAll("[data-m]").forEach(b => b.classList.toggle("sel", b.dataset.m === mercato));
   // se nel mercato ci sono linee da giocare, le altre si attenuano
-  const conValore = !!$("righe").querySelector(".linea.liv-errore, .linea.liv-forte, .linea.liv-buona, .linea.liv-limite");
+  const conValore = !!$("righe").querySelector(".linea.liv-errore, .linea.liv-errprova, .linea.liv-forte, .linea.liv-buona, .linea.liv-limite");
   $("righe").classList.toggle("ha-valore", conValore);
-  const nasc = conValore ? $("righe").querySelectorAll(".linea:not(.liv-errore):not(.liv-forte):not(.liv-buona):not(.liv-limite):not(.princ)").length : 0;
+  const nasc = conValore ? $("righe").querySelectorAll(".linea:not(.liv-errore):not(.liv-errprova):not(.liv-forte):not(.liv-buona):not(.liv-limite):not(.princ)").length : 0;
   $("righe").classList.toggle("compatto", nasc > 0 && !tutteLinee);
   $("tutte-linee").hidden = !nasc;
   $("tutte-linee").textContent = tutteLinee ? "Mostra solo le linee con valore" : `Mostra tutte le linee (+${nasc})`;
@@ -882,37 +889,30 @@ function livello(x, f) {
   const frac = x.h2h_n ? x.h2h_si / x.h2h_n : null, contro = frac !== null && x.h2h_n >= 2 && frac <= 0.34;
   const lontana = m == null || m > LIMITE;
   let liv;
-  if (x.linea_spostata || x.fuori_linea || ev > 0.4) liv = "errore";
   // Pinnacle quota la linea:   valore ≥ 12% (attesi a favore) → ROI +32%   ·   margine > 0,5 → ROI +26%
   // Pinnacle esteso (linea non quotata da Pinnacle): margine > 0,5 → ROI +17%; il solo valore non basta
-  else if (pin && ev >= 0.12 && !contro) liv = "forte";
+  if (pin && ev >= 0.12 && !contro) liv = "forte";
   else if (pin && lontana && m != null && !contro) liv = "buona";
   else if (est && lontana && m != null && !contro) liv = "buona";
   else liv = "limite";                                                    // senza Pinnacle o regole non soddisfatte
-  if (oreAlla(x) < ORE_TARDI && liv !== "errore") liv = liv === "forte" ? "buona" : "limite";
+  const tardi = oreAlla(x) < ORE_TARDI;
+  // Errore di linea: confermato solo se è anche Forte o Buona (backtest: +36%, CLV +9,6%, contro +4% degli altri errori)
+  if (x.linea_spostata || x.fuori_linea || ev > 0.4)
+    return ev <= 0.4 && !tardi && (liv === "forte" || liv === "buona") ? "errore" : "errprova";
+  if (tardi) liv = liv === "forte" ? "buona" : "limite";
   return liv;
 }
 // Stake in unità: Kelly (probabilità × quota − 1) / (quota − 1) confrontato con quello di una giocata tipo
 // (valore +10% a quota 1,90 = 1 stake intero), ridotto per livello e arrotondato a ¼ di stake.
-const FATTORE_LIV = {errore: 0.75, forte: 1, buona: 0.75, limite: 0.5, vicina: 0};
+const FATTORE_LIV = {errore: 1, errprova: 0.25, forte: 1, buona: 0.75, limite: 0.5, vicina: 0};
 const KELLY_TIPO = (0.10) / (1.90 - 1);
 const NOME_STAKE = {1: "Stake intero", 0.75: "¾ di stake", 0.5: "½ stake", 0.25: "¼ di stake"};
-// Errori di linea: lo stake dipende da quante conferme hanno (margine dagli attesi, scontri diretti, differenza di quota)
-function confermeErrore(x) {
-  const frac = x.h2h_n ? x.h2h_si / x.h2h_n : null;
-  const c = {margine: x.margine == null || x.margine > LIMITE, scontri: frac !== null && frac >= 0.6, quota: x.diff >= 0.20,
-             contro: frac !== null && x.h2h_n >= 2 && frac <= 0.34};
-  c.n = c.margine + c.scontri + c.quota;
-  c.nome = c.contro ? "debole" : c.n === 3 ? "confermato" : c.n >= 1 ? "parziale" : "debole";
-  c.fattore = Math.max(0.25, Math.min(1, 0.25 + 0.25 * c.n - (c.contro ? 0.25 : 0)));
-  return c;
-}
 function puntata(x) {
   const k = (x.prob * x.quota - 1) / (x.quota - 1);
   if (!(k > 0)) return {u: 0, nome: "", kelly: 0};
   const liv = x.liv || livello(x, leggiFiltri());
-  const fatt = liv === "errore" ? confermeErrore(x).fattore : liv === "limite" && daProvare(x) ? 0.25 : (FATTORE_LIV[liv] ?? 0.5);
-  // il fattore è anche il massimo: Forte fino a intero, Buona ¾, Al limite ½; errori ¼ + ¼ per conferma
+  const fatt = liv === "limite" && daProvare(x) ? 0.25 : (FATTORE_LIV[liv] ?? 0.5);
+  // il fattore è anche il massimo: Forte fino a intero, errore confermato intero, Buona ¾, Al limite ½, errore in prova ¼
   const u = Math.min(fatt, Math.max(0.25, Math.round(4 * k / KELLY_TIPO * fatt) / 4));
   return {u, nome: NOME_STAKE[u], kelly: k, fatt};
 }
@@ -920,8 +920,10 @@ function spiegaPunteggio(x) {
   const pz = x.parti || {}, sg = n => (n > 0 ? "+" : "") + String(n).replace(".", ",");
   const conf = c => c === null || c === undefined ? "non disponibile" : c ? "d'accordo" : "contrario";
   const pt = puntata(x);
-  const motivo = {errore: x.linea_spostata ? `ERRORE DI LINEA: il bookmaker mette la linea centrale a ${String(x.linea_book).replace(".", ",")}, gli attesi sono ${f2(x.attesi)}${x.linea_pin != null ? ` (Pinnacle ${String(x.linea_pin).replace(".", ",")})` : ""}`
-                   : x.fuori_linea ? "ERRORE DI LINEA: paga almeno il 12% più di tutti gli altri bookmaker" : "ERRORE: quota oltre il 40% sopra la reale, verifica",
+  const sbaglio = x.linea_spostata ? `il bookmaker mette la linea centrale a ${String(x.linea_book).replace(".", ",")}, gli attesi sono ${f2(x.attesi)}${x.linea_pin != null ? ` (Pinnacle ${String(x.linea_pin).replace(".", ",")})` : ""}`
+                : x.fuori_linea ? "paga almeno il 12% più di tutti gli altri bookmaker" : "quota oltre il 40% sopra la reale, verifica";
+  const motivo = {errore: `ERRORE DI LINEA CONFERMATO: ${sbaglio}. Rispetta anche le regole di una Forte o Buona (nel backtest: ROI +36%)`,
+    errprova: `ERRORE IN PROVA: ${sbaglio}. ${oreAlla(x) < ORE_TARDI ? "Mancano poche ore alla partita" : x.fonti !== "P" && x.fonti !== "PE" ? "Pinnacle non quota la partita (nel backtest: ROI −4%)" : "Non rispetta le regole di una Forte o Buona (nel backtest: ROI +4%)"}`,
     forte: "FORTE: Pinnacle quota la linea, valore ≥ 12% e attesi a favore (nel backtest: ROI +32%)",
     buona: x.fonti === "PE" ? "BUONA: Pinnacle esteso (linea non quotata da Pinnacle) e linea oltre 0,5 corner dagli attesi (nel backtest: ROI +17%)"
                             : "BUONA: Pinnacle quota la linea e la linea è oltre 0,5 corner dagli attesi (nel backtest: ROI +26%)",
@@ -936,10 +938,7 @@ function spiegaPunteggio(x) {
     `• Pinnacle ${conf(x.pin_ok)} (15) · modello ${conf(x.mod_ok)} (10) · bookmaker italiani ${conf(x.it_ok)} (5) → ${pz.c} su 30`,
     `• Scontri diretti ${x.h2h_n ? `${x.h2h_si} vinte su ${x.h2h_n}` : "nessuno"} → ${sg(pz.h)} (±5)`,
     ``, `STAKE: ${pt.nome}`,
-    `Kelly ${(pt.kelly * 100).toFixed(1).replace(".", ",")}% (giocata tipo ${(KELLY_TIPO * 100).toFixed(1).replace(".", ",")}% = stake intero) × ${pt.fatt}`,
-    ...(x.liv === "errore" ? (c => [``, `ERRORE ${c.nome.toUpperCase()} (${c.n} conferme su 3):`,
-      `• margine dagli attesi oltre 0,5: ${c.margine ? "sì" : "no"}`, `• scontri diretti a favore (≥ 60%): ${c.scontri ? "sì" : "no"}${c.contro ? " (contro: −¼)" : ""}`,
-      `• differenza di quota ≥ 0,20: ${c.quota ? "sì" : "no"}`, `Stake: ¼ + ¼ per ogni conferma`])(confermeErrore(x)) : [])].join("\n");
+    `Kelly ${(pt.kelly * 100).toFixed(1).replace(".", ",")}% (giocata tipo ${(KELLY_TIPO * 100).toFixed(1).replace(".", ",")}% = stake intero) × ${pt.fatt}`].join("\n");
 }
 const TIP_CONFERME = "Conferme: ✓ = quella fonte, da sola, darebbe valore a questa quota.\n• Pinnacle: quota Pinnacle senza margine (la più precisa)\n• book: media degli altri bookmaker italiani senza margine\n• modello: il nostro modello statistico sui corner\n• scontri: quante volte la giocata sarebbe uscita negli scontri diretti degli ultimi 2 anni";
 (function () {
@@ -969,7 +968,7 @@ function perche(x) {
   return [fonte, x.margine == null ? "" : `margine ${sg(x.margine)} corner`, v(x.pin_ok, "Pinnacle"), v(x.it_ok, "book"),
           v(x.mod_ok, "modello"), x.h2h_n ? `scontri ${x.h2h_si}/${x.h2h_n}` : "", `punteggio ${x.punteggio}`].filter(Boolean).join(" · ");
 }
-const ORDINE_LIV = {errore: 5, forte: 4, buona: 3, limite: 2, vicina: 1, "": 0};
+const ORDINE_LIV = {errore: 5, forte: 4, buona: 3, errprova: 2.5, limite: 2, vicina: 1, "": 0};
 function occasioni() {
   // una riga per linea ed esito: il bookmaker migliore, con gli altri che hanno valore
   const f = leggiFiltri(), gruppi = new Map();
@@ -990,7 +989,7 @@ function occasioni() {
   }
   const el = [...gruppi.values()];
   const ev = x => x.quota / x.reale - 1;
-  const ce = x => x.liv === "errore" ? confermeErrore(x).n - (confermeErrore(x).contro ? 1 : 0) : x.liv === "limite" && daProvare(x) ? 1 : 0;
+  const ce = x => x.liv === "limite" && daProvare(x) ? 1 : 0;
   if (f.ord === "punti") el.sort((a, b) => ORDINE_LIV[b.liv] - ORDINE_LIV[a.liv] || ce(b) - ce(a) || b.punteggio - a.punteggio);
   else if (f.ord === "prob") el.sort((a, b) => (b.liv !== "vicina") - (a.liv !== "vicina") || b.prob - a.prob || ev(b) - ev(a));
   else if (f.ord === "valore") el.sort((a, b) => (b.liv !== "vicina") - (a.liv !== "vicina") || ev(b) - ev(a));
@@ -1005,15 +1004,16 @@ function occasioniTutte() {
   $("f-cerca").value = salva[0]; $("f-liv").value = salva[1];
   return el;
 }
-const NOME_LIV_L = {errore: "Errore di linea", forte: "★ Forte", buona: "Buona", limite: "Al limite", vicina: "Da controllare"};
+const NOME_LIV_L = {errore: "★ Errore di linea", errprova: "Errore in prova", forte: "★ Forte", buona: "Buona", limite: "Al limite", vicina: "Da controllare"};
 function disegnaSegnalazioni() {
   DIFF = parseFloat($("f-diff").value); EV = parseFloat($("f-ev").value) / 100;
   const f = leggiFiltri(), el = occasioni();
   $("n-segn").textContent = `· ${el.filter(x => ["errore", "forte", "buona"].includes(x.liv)).length} da giocare`;
   $("riep-segn").textContent = el.length ? "" : "Nessuna occasione con questi filtri.";
   const nForti = el.filter(x => ["errore", "forte", "buona"].includes(x.liv)).length;
-  if (el.length && !nForti) $("riep-segn").textContent = "Nessun errore, forte o buona al momento: guarda i gruppi qui sotto.";
-  const GRUPPI = [["errore", "Errori di linea", true], ["forte", "★ Forti", true], ["buona", "Buone", true],
+  if (el.length && !nForti) $("riep-segn").textContent = "Nessun errore confermato, forte o buona al momento: guarda i gruppi qui sotto.";
+  const GRUPPI = [["errore", "★ Errori di linea confermati", true], ["forte", "★ Forti", true], ["buona", "Buone", true],
+                  ["errprova", "Errori in prova (senza conferma)", false],
                   ["limite", "Al limite (valore ma dati deboli)", false], ["vicina", "Da controllare su Betaland", false]];
   const conta = l => el.filter(x => x.liv === l).length;
   $("riass").innerHTML = ["errore", "forte", "buona", "limite"].map(l => `<div class="${l}"><b>${conta(l)}</b>${{errore: "errori", forte: "forti", buona: "buone", limite: "al limite"}[l]}</div>`).join("");
@@ -1029,7 +1029,7 @@ function disegnaSegnalazioni() {
          ${puntata(x).u ? `<br><span class="stake">${puntata(x).nome}</span>` : ""}
          ${x.fuori_linea ? `<br><span class="s">altri max ${f2(x.migliore_altri)}</span>` : ""}${altri ? `<br><span class="s">anche ${esc(altri)}</span>` : ""}</span>`;
     return `<button class="segn liv-${x.liv}" data-k="${k}">
-      <span>${x.liv === "errore" ? `<span class="sub-err ${confermeErrore(x).nome}">errore ${confermeErrore(x).nome}</span>` : ""}${x.liv === "limite" && daProvare(x) ? `<span class="sub-prova">da provare</span>` : ""}<span class="riga1"><span class="g">${esc(etichetta(x, p))} · ${NOME_M[x.mercato]}${esc(squadra)}</span>${x.liv !== "vicina" ? `<span class="punti tip" tabindex="0" data-tip="${esc(spiegaPunteggio(x))}">${x.punteggio} ⓘ</span>` : ""}</span>
+      <span>${x.liv === "limite" && daProvare(x) ? `<span class="sub-prova">da provare</span>` : ""}<span class="riga1"><span class="g">${esc(etichetta(x, p))} · ${NOME_M[x.mercato]}${esc(squadra)}</span>${x.liv !== "vicina" ? `<span class="punti tip" tabindex="0" data-tip="${esc(spiegaPunteggio(x))}">${x.punteggio} ⓘ</span>` : ""}</span>
       <span class="s">${quando} · ${esc(x.partita)}${oreAlla(x) < ORE_TARDI ? ` · <b class="tardi">tra ${Math.max(0, Math.round(oreAlla(x)))} h</b>` : ""}</span><br>
       <span class="s"><b>prob. ${Math.round(x.prob * 100)}%</b> · reale ${f2(x.reale)}${att}</span></span>
       ${destra}
@@ -1113,9 +1113,9 @@ function avvio() {
   calcola();
 }
 // ---- Conteggi: bilancio automatico dei segnali (registro salvato dal workflow) ----
-const LIV_REG = ["errore", "forte", "buona", "limite", "prova", "tardiva"];
-const NOME_REG = {errore: "Errori di linea", forte: "★ Forti", buona: "Buone", limite: "Al limite", prova: "Al limite – da provare", tardiva: "Tardive (< 8 ore)"};
-const CLS_REG = {errore: "errore", forte: "forte", buona: "buona", limite: "limite", prova: "limite", tardiva: "tardiva"};
+const LIV_REG = ["errore", "forte", "buona", "errprova", "limite", "prova", "tardiva"];
+const NOME_REG = {errore: "★ Errori confermati", errprova: "Errori in prova", forte: "★ Forti", buona: "Buone", limite: "Al limite", prova: "Al limite – da provare", tardiva: "Tardive (< 8 ore)"};
+const CLS_REG = {errore: "errore", errprova: "errprova", forte: "forte", buona: "buona", limite: "limite", prova: "limite", tardiva: "tardiva"};
 function vista(v) {
   $("vista-home").hidden = v !== "home"; $("vista-conteggi").hidden = v !== "conteggi";
   document.querySelectorAll(".scheda").forEach(b => b.classList.toggle("on", b.dataset.v === v));
@@ -1534,10 +1534,10 @@ def trova_segnalazioni(prossime, campionati, stato, bc, bt):
 FILE_REG = "storico/registro.json"
 LIMITE_M = 0.5
 ORE_TARDI = 8
-RANGO_REG = {"limite": 1, "prova": 2, "tardiva": 2.5, "buona": 3, "forte": 4, "errore": 5}
+RANGO_REG = {"limite": 1, "prova": 2, "errprova": 2.3, "tardiva": 2.5, "buona": 3, "forte": 4, "errore": 5}
 GIOCABILI = ("errore", "forte", "buona")
 MAX_PARTITA = 1.5     # stake massimo in tutto sulla stessa partita (linee legate tra loro)
-FATT_REG = {"forte": 1.0, "buona": 0.75, "limite": 0.5, "prova": 0.25, "tardiva": 0.25}
+FATT_REG = {"errore": 1.0, "errprova": 0.25, "forte": 1.0, "buona": 0.75, "limite": 0.5, "prova": 0.25, "tardiva": 0.25}
 KELLY_TIPO = 0.10 / (1.90 - 1)
 
 
@@ -1557,9 +1557,7 @@ def livello_reg(x, ora):
         return "vicina" if x["quota"] >= x["reale"] else ""
     pin, est, contro = x["fonti"] == "P", x["fonti"] == "PE", _contro(x)
     lontana = m is None or m > LIMITE_M
-    if x.get("linea_spostata") or x.get("fuori_linea"):
-        liv = "errore"
-    elif pin and ev >= 0.12 and not contro:
+    if pin and ev >= 0.12 and not contro:
         liv = "forte"
     elif (pin or est) and lontana and m is not None and not contro:
         liv = "buona"
@@ -1568,7 +1566,9 @@ def livello_reg(x, ora):
     ore = (datetime.fromisoformat(x["inizio"].replace("Z", "+00:00")) - ora).total_seconds() / 3600
     if ore < ORE_TARDI and liv in ("forte", "buona"):
         return "tardiva"        # Forte o Buona a meno di 8 ore: categoria a parte, solo per i conteggi
-    if ore < ORE_TARDI and liv != "errore":
+    if x.get("linea_spostata") or x.get("fuori_linea"):
+        return "errore" if liv in ("forte", "buona") else "errprova"    # confermato solo se è anche Forte o Buona
+    if ore < ORE_TARDI:
         liv = "limite"
     if liv == "limite" and not pin and not est and m is not None and m > LIMITE_M and not contro:
         liv = "prova"
@@ -1580,14 +1580,7 @@ def stake_reg(x, liv):
     k = (p * q - 1) / (q - 1)
     if k <= 0:
         return 0.25
-    if liv == "errore":
-        n = x.get("h2h_n") or 0
-        frac = x["h2h_si"] / n if n else None
-        c = ((x.get("margine") is None or x["margine"] > LIMITE_M) + (frac is not None and frac >= 0.6)
-             + (x["diff"] >= 0.20))
-        fatt = max(0.25, min(1.0, 0.25 + 0.25 * c - (0.25 if _contro(x) else 0)))
-    else:
-        fatt = FATT_REG[liv]
+    fatt = FATT_REG[liv]
     return min(fatt, max(0.25, round(4 * k / KELLY_TIPO * fatt) / 4))
 
 
@@ -1606,15 +1599,15 @@ def esito_reg(merc, lato, linea, cc, ct):
 
 
 # ---------------------------------------------------------------------------
-# NOTIFICHE sul telefono quando compare (o sale di livello) un segnale Forte o Buono.
+# NOTIFICHE sul telefono quando compare (o sale di livello) un segnale Forte, Buono o errore di linea confermato.
 # Funzionano solo se su GitHub c'è il secret NTFY_TOPIC (app ntfy) oppure
 # TELEGRAM_TOKEN + TELEGRAM_CHAT_ID (bot Telegram). Senza secret non fa nulla.
 # ---------------------------------------------------------------------------
-LIVELLI_NOTIFICA = ("forte", "buona")
+LIVELLI_NOTIFICA = ("errore", "forte", "buona")
 NOTIFICHE = []
 SITO = "https://leonardosettimelli.github.io/calcolatore-corner/"
-NOME_NOT = {"forte": "★ FORTE", "buona": "BUONA", "errore": "ERRORE DI LINEA", "limite": "AL LIMITE", "prova": "DA PROVARE"}
-STAKE_NOT = {1.0: "stake intero", 0.75: "¾ di stake", 0.5: "½ stake", 0.25: "¼ di stake"}
+NOME_NOT = {"forte": "★ FORTE", "buona": "BUONA", "errore": "★ ERRORE DI LINEA", "errprova": "ERRORE IN PROVA", "limite": "AL LIMITE", "prova": "DA PROVARE"}
+STAKE_NOT = {1.0: "stake intero", 0.75: "¾ di stake", 0.5: "½ stake", 0.25: "¼ di stake", 0.0: "oltre 1½ stake sulla partita: non giocarla"}
 
 
 def testo_notifica(v):
@@ -1658,16 +1651,16 @@ def invia_notifiche(registro=()):
     if not topic and not (tg and chat):
         print(f"Notifiche: {len(NOTIFICHE)} segnali, ma nessun secret NTFY_TOPIC o TELEGRAM_* impostato")
         return
-    for v in sorted(NOTIFICHE, key=lambda v: (v["livello"] != "forte", v["inizio"]))[:15]:
+    for v in sorted(NOTIFICHE, key=lambda v: (-RANGO_REG.get(v["livello"], 0), v["inizio"]))[:15]:
         titolo, corpo = testo_notifica(v)
         if v.get("prova"):
-            nome = {"errore": "errore di linea", "forte": "forte", "buona": "buona", "limite": "al limite", "prova": "da provare"}
+            nome = {"errore": "errore di linea confermato", "errprova": "errore in prova", "forte": "forte", "buona": "buona", "limite": "al limite", "prova": "da provare"}
             titolo = f"PROVA · {titolo}"
             corpo += ("\n(notifica di prova: segnale " + nome.get(v.get("livello_vero"), "inventato") + ", non è un nuovo avviso)")
         try:
             if topic:
                 dati = json.dumps({"topic": topic, "title": titolo, "message": corpo, "click": SITO, "tags": ["soccer"],
-                                   "priority": 4 if v["livello"] == "forte" else 3}).encode()
+                                   "priority": 4 if v["livello"] in ("errore", "forte") else 3}).encode()
                 urllib.request.urlopen(urllib.request.Request("https://ntfy.sh/", data=dati, method="POST",
                                                               headers={"Content-Type": "application/json"}), timeout=15)
             if tg and chat:
@@ -1684,6 +1677,15 @@ def aggiorna_registro(segnalazioni, prossime, partite, ora):
         with open(FILE_REG) as f:
             reg = json.load(f)
     voci = reg.setdefault("voci", {})
+    if reg.get("versione", 1) < 2:
+        # fino al 24/12/2026 gli errori di linea erano un gruppo solo: quelli vecchi vanno "in prova";
+        # se rispettano la nuova regola, risalgono da soli a "errore" (confermato) qui sotto
+        for v in voci.values():
+            if v["livello"] == "errore":
+                v["livello"] = "errprova"
+                if v["esito"] is None:
+                    v["stake"] = 0.25
+        reg["versione"] = 2
     # 1) nuovi segnali: per ogni linea ed esito il bookmaker con la quota migliore
     migliori = {}
     for x in segnalazioni:
