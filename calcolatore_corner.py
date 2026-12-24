@@ -102,6 +102,7 @@ TEMPLATE = r'''<!DOCTYPE html>
   @keyframes lampo { 0% { outline: 3px solid var(--accent); outline-offset: 2px; } 100% { outline: 3px solid transparent; outline-offset: 2px; } }
   .partita .occ { margin: 0 6px; white-space: nowrap; }
   .partita.con-errore { box-shadow: inset 4px 0 0 var(--err); } .partita.con-forte { box-shadow: inset 4px 0 0 var(--for); }
+  .partita.con-errprova { box-shadow: inset 2px 0 0 var(--err); }
   .partita.con-buona { box-shadow: inset 4px 0 0 var(--buo); } .partita.con-limite { box-shadow: inset 4px 0 0 var(--lim); }
   @media (max-width: 600px) {
     .linea { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; grid-template-areas: "c c" "a b"; gap: 8px !important; }
@@ -324,7 +325,7 @@ TEMPLATE = r'''<!DOCTYPE html>
       <div><label for="cerca">Cerca squadra</label><input id="cerca" placeholder="es. Inter"></div>
       <div><label for="filtro">Campionato</label><select id="filtro"><option value="">Tutti</option></select></div>
     </div>
-    <label class="chk" style="margin:8px 0"><input type="checkbox" id="solo-occ"> Solo partite con occasioni (errori confermati, Forti, Buone)</label>
+    <label class="chk" style="margin:8px 0"><input type="checkbox" id="solo-occ"> Solo partite con occasioni (errori, Forti, Buone)</label>
     <div class="prossime" id="lista"></div>
   </section>
 
@@ -833,8 +834,12 @@ function disegnaLista() {
   const testo = $("cerca").value.trim().toLowerCase(), camp = $("filtro").value;
   const migliore = {};
   for (const x of segnCorrenti) {
-    if (!["errore", "forte", "buona"].includes(x.liv)) continue;
-    const m = migliore[x.i] || (migliore[x.i] = {liv: "", n: 0});
+    // da giocare (errori confermati, Forti, Buone) o, in tratteggio, errori in prova: il numero conta solo il gruppo mostrato
+    const gioca = ["errore", "forte", "buona"].includes(x.liv);
+    if (!gioca && x.liv !== "errprova") continue;
+    let m = migliore[x.i];
+    if (m && m.gioca && !gioca) continue;
+    if (!m || (gioca && !m.gioca)) m = migliore[x.i] = {liv: "", n: 0, gioca};
     m.n++; if (ORDINE_LIV[x.liv] > ORDINE_LIV[m.liv]) m.liv = x.liv;
   }
   const solo = $("solo-occ") && $("solo-occ").checked;
@@ -847,7 +852,7 @@ function disegnaLista() {
     if (g !== ultimo) { html += `<div class="giorno">${g}</div>`; ultimo = g; }
     const ora = d.toLocaleTimeString("it-IT", {hour: "2-digit", minute: "2-digit"});
     const idx = DATI.prossime.indexOf(p), m = migliore[idx];
-    const tag = m ? `<span class="occ ${m.liv}">${m.liv === "errore" ? "Errore di linea" : NOME_LIV[m.liv]}${m.n > 1 ? ` · ${m.n}` : ""}</span>` : "";
+    const tag = m ? `<span class="occ ${m.liv}">${NOME_LIV[m.liv]}${m.n > 1 ? ` · ${m.n}` : ""}</span>` : "";
     html += `<button class="partita ${m ? "con-" + m.liv : ""}" data-i="${idx}"><span class="ora">${ora}</span>
       <span class="nome">${esc(p.nome)}</span>${tag}<span class="camp">${esc(p.campionato)}</span></button>`;
   });
