@@ -296,6 +296,7 @@ TEMPLATE = r'''<!DOCTYPE html>
   .bk-vis { margin-top: 8px; } .bk-vis .book { margin-top: 3px; } .lato.dx .bk-vis { text-align: right; }
   .bk-vis .fonti-t { font-size: 10px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
   @media (max-width: 600px) { .bk-vis .book { font-size: 12px; } .bk-vis .book span { padding: 1px 4px; } }
+  .badge-l.tardiva { background: #6b5ca5; color: #fff; }
 </style>
 </head>
 <body>
@@ -426,7 +427,7 @@ TEMPLATE = r'''<!DOCTYPE html>
   <div id="vista-conteggi" hidden>
   <section class="card">
     <h2>Bilancio dei segnali</h2>
-    <p class="hint" style="margin-top:0">Ogni segnale (Errori di linea, Forti, Buone, Al limite) viene annotato da solo la prima volta che compare, con il bookmaker che paga di più in quel momento e lo stake consigliato. Se poi sale di livello, conta il livello più alto. Dopo la partita il risultato arriva dai dati football-data, di solito entro 1-3 giorni. I profitti sono in stake (u): 1 u = stake intero.</p>
+    <p class="hint" style="margin-top:0">Ogni segnale (Errori di linea, Forti, Buone, Al limite) viene annotato da solo la prima volta che compare, con il bookmaker che paga di più in quel momento e lo stake consigliato. Se poi sale di livello, conta il livello più alto. Le <b>Tardive</b> sono Forti o Buone comparse a meno di 8 ore dalla partita: sono contate a parte, con ¼ di stake e senza notifica, solo per vedere se rendono. Dopo la partita il risultato arriva dai dati football-data, di solito entro 1-3 giorni. I profitti sono in stake (u): 1 u = stake intero.</p>
     <div class="grid g3">
       <div><label for="c-periodo">Partite giocate</label><select id="c-periodo"><option value="0">Da sempre</option><option value="7">Ultimi 7 giorni</option><option value="30">Ultimi 30 giorni</option></select></div>
       <div><label for="c-stake">Stake</label><select id="c-stake"><option value="">Tutti</option><option value="1">Stake intero</option><option value="0.75">¾ di stake</option><option value="0.5">½ stake</option><option value="0.25">¼ di stake</option></select></div>
@@ -437,7 +438,7 @@ TEMPLATE = r'''<!DOCTYPE html>
   <section class="card">
     <h2>Tutti i segnali <small id="c-n"></small></h2>
     <div class="grid g3">
-      <div><label for="c-liv">Livello</label><select id="c-liv"><option value="">Tutti</option><option value="errore">Errori di linea</option><option value="forte">Forti</option><option value="buona">Buone</option><option value="limite">Al limite</option><option value="prova">Al limite – da provare</option></select></div>
+      <div><label for="c-liv">Livello</label><select id="c-liv"><option value="">Tutti</option><option value="errore">Errori di linea</option><option value="forte">Forti</option><option value="buona">Buone</option><option value="limite">Al limite</option><option value="prova">Al limite – da provare</option><option value="tardiva">Tardive (&lt; 8 ore)</option></select></div>
       <div><label for="c-stato">Stato</label><select id="c-stato"><option value="">Tutti</option><option value="attesa">In attesa</option><option value="vinta">Vinte</option><option value="persa">Perse</option></select></div>
     </div>
     <div id="c-lista" style="margin-top:8px"></div>
@@ -1099,9 +1100,9 @@ function avvio() {
   calcola();
 }
 // ---- Conteggi: bilancio automatico dei segnali (registro salvato dal workflow) ----
-const LIV_REG = ["errore", "forte", "buona", "limite", "prova"];
-const NOME_REG = {errore: "Errori di linea", forte: "★ Forti", buona: "Buone", limite: "Al limite", prova: "Al limite – da provare"};
-const CLS_REG = {errore: "errore", forte: "forte", buona: "buona", limite: "limite", prova: "limite"};
+const LIV_REG = ["errore", "forte", "buona", "limite", "prova", "tardiva"];
+const NOME_REG = {errore: "Errori di linea", forte: "★ Forti", buona: "Buone", limite: "Al limite", prova: "Al limite – da provare", tardiva: "Tardive (< 8 ore)"};
+const CLS_REG = {errore: "errore", forte: "forte", buona: "buona", limite: "limite", prova: "limite", tardiva: "tardiva"};
 function vista(v) {
   $("vista-home").hidden = v !== "home"; $("vista-conteggi").hidden = v !== "conteggi";
   document.querySelectorAll(".scheda").forEach(b => b.classList.toggle("on", b.dataset.v === v));
@@ -1491,8 +1492,8 @@ def trova_segnalazioni(prossime, campionati, stato, bc, bt):
 FILE_REG = "storico/registro.json"
 LIMITE_M = 0.7
 ORE_TARDI = 8
-RANGO_REG = {"limite": 1, "prova": 2, "buona": 3, "forte": 4, "errore": 5}
-FATT_REG = {"forte": 1.0, "buona": 0.75, "limite": 0.5, "prova": 0.25}
+RANGO_REG = {"limite": 1, "prova": 2, "tardiva": 2.5, "buona": 3, "forte": 4, "errore": 5}
+FATT_REG = {"forte": 1.0, "buona": 0.75, "limite": 0.5, "prova": 0.25, "tardiva": 0.25}
 KELLY_TIPO = 0.10 / (1.90 - 1)
 
 
@@ -1521,8 +1522,10 @@ def livello_reg(x, ora):
     else:
         liv = "limite"
     ore = (datetime.fromisoformat(x["inizio"].replace("Z", "+00:00")) - ora).total_seconds() / 3600
+    if ore < ORE_TARDI and liv in ("forte", "buona"):
+        return "tardiva"        # Forte o Buona a meno di 8 ore: categoria a parte, solo per i conteggi
     if ore < ORE_TARDI and liv != "errore":
-        liv = "buona" if liv == "forte" else "limite"
+        liv = "limite"
     if liv == "limite" and not pin and not est and m is not None and m > LIMITE_M and not contro:
         liv = "prova"
     return liv
