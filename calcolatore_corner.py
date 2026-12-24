@@ -926,7 +926,7 @@ function disegnaLista() {
   $("lista").innerHTML = html || `<p class="hint">Nessuna partita trovata.</p>`;
 }
 const NOME_M = {corner: "Corner totali", corner_casa: "Corner casa", corner_ospite: "Corner ospite",
-                corner_1x2: "1X2 corner", corner_hcp: "Handicap corner"};
+                corner_1x2: "1X2 corner (non verificato)", corner_hcp: "Handicap corner (non verificato)"};
 const M_DA_CHIAVE = {corner: "tot", corner_casa: "casa", corner_ospite: "osp", corner_1x2: "1x2", corner_hcp: "hcp"};
 function etichetta(x, p) {
   const sg = h => (h > 0 ? "+" : "") + String(h).replace(".", ",");
@@ -1743,6 +1743,9 @@ def esito_reg(merc, lato, linea, cc, ct):
 # TELEGRAM_TOKEN + TELEGRAM_CHAT_ID (bot Telegram). Senza secret non fa nulla.
 # ---------------------------------------------------------------------------
 LIVELLI_NOTIFICA = ("errore", "forte", "buona")
+# Senza conferma nel backtest (24/12/2026, 786 partite: handicap 6 giocate, CLV +0,5%): si annotano nei Conteggi,
+# ma niente notifica e non occupano lo stake massimo della partita. Da togliere qui se il backtest completo regge.
+MERCATI_IN_PROVA = ("corner_hcp", "corner_1x2")
 NOTIFICHE = []
 SITO = "https://leonardosettimelli.github.io/calcolatore-corner/"
 NOME_NOT = {"forte": "★ FORTE", "buona": "BUONA", "errore": "★ ERRORE DI LINEA", "errprova": "ERRORE IN PROVA", "limite": "AL LIMITE", "prova": "DA PROVARE"}
@@ -1859,11 +1862,11 @@ def aggiorna_registro(segnalazioni, prossime, partite, ora):
         if v and RANGO_REG[liv] <= RANGO_REG[v["livello"]]:
             continue
         stake = stake_reg(x, liv)
-        if liv in GIOCABILI:
+        if liv in GIOCABILI and x["mercato"] not in MERCATI_IN_PROVA:
             # più linee della stessa partita sono legate: in tutto al massimo MAX_PARTITA stake
             pref = k.rsplit("|", 3)[0]
             gia = sum(w["stake"] for kk, w in voci.items() if kk != k and kk.rsplit("|", 3)[0] == pref
-                      and w["livello"] in GIOCABILI)
+                      and w["livello"] in GIOCABILI and w["mercato"] not in MERCATI_IN_PROVA)
             if gia + stake > MAX_PARTITA:
                 stake = max(0.0, math.floor((MAX_PARTITA - gia) * 4) / 4)   # 0 = oltre il limite: annotata ma non giocata
         dati = {"livello": liv, "book": x["bookmaker"], "quota": x["quota"], "reale": x["reale"],
@@ -1876,7 +1879,7 @@ def aggiorna_registro(segnalazioni, prossime, partite, ora):
                        "inizio": x["inizio"], "mercato": x["mercato"], "linea": x["linea"], "lato": x["lato"],
                        **dati, "esito": None}
             nuovi += 1
-        if liv in LIVELLI_NOTIFICA:
+        if liv in LIVELLI_NOTIFICA and x["mercato"] not in MERCATI_IN_PROVA:
             NOTIFICHE.append(voci[k])
     # 2) CLV: ultima quota reale di Pinnacle prima della partita (≈ chiusura), confrontata con la quota segnalata
     indice = {"|".join([p["campionato"], p["casa"], p["trasferta"], p["inizio"][:10]]): p for p in prossime}
