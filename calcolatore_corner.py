@@ -132,6 +132,7 @@ TEMPLATE = r'''<!DOCTYPE html>
     font-size: 12px; font-weight: 400; line-height: 1.45; padding: 10px 12px; border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.25);
     pointer-events: none; display: none; }
   .sub-err { display: inline-block; font-size: 11px; font-weight: 700; border-radius: 4px; padding: 0 6px; margin-bottom: 3px; border: 1px solid var(--err); color: var(--err-t); }
+  .sub-prova { display: inline-block; font-size: 11px; font-weight: 700; border-radius: 4px; padding: 0 6px; margin-bottom: 3px; border: 1px dashed var(--lim); color: var(--lim-t); }
   .sub-err.confermato { background: var(--err); color: #fff; }
   .sub-err.debole { border-style: dashed; opacity: .85; }
   .tardi { color: var(--lim-t); }
@@ -324,7 +325,7 @@ TEMPLATE = r'''<!DOCTYPE html>
     <div class="grid filtri" style="margin:6px 0">
       <div><label for="f-cerca">Cerca squadra</label><input id="f-cerca" placeholder="es. Inter"></div>
       <div><label for="f-liv">Livello</label><select id="f-liv"><option value="">Tutti</option><option value="errore">Solo errori di linea</option>
-        <option value="forte">Solo forti</option><option value="buona">Solo buone</option><option value="limite">Solo al limite</option></select></div>
+        <option value="forte">Solo forti</option><option value="buona">Solo buone</option><option value="limite">Solo al limite</option><option value="prova">Solo "da provare"</option></select></div>
     </div>
     <p class="hint" id="info-betaland" style="margin:6px 0"></p>
     <details class="box"><summary>Come funziona</summary>
@@ -338,7 +339,7 @@ TEMPLATE = r'''<!DOCTYPE html>
         Ogni errore ha fino a 3 conferme (margine oltre 0,7, scontri diretti a favore, differenza di quota ≥ 0,20): <b>confermato</b> 3, <b>parziale</b> 1–2, <b>debole</b> 0 o scontri contro.<br>
         <b>★ Forte</b>: Pinnacle quota la linea, valore ≥ 12% e attesi a favore (scontri diretti non contro).<br>
         <b>Buona</b>: linea oltre 0,7 corner dagli attesi, con Pinnacle o Pinnacle esteso.<br>
-        <b>Al limite</b>: il resto (anche le partite che Pinnacle non quota).<br>
+        <b>Al limite</b>: il resto (anche le partite che Pinnacle non quota). Quelle senza Pinnacle ma con linea oltre 0,7 dagli attesi sono segnate <b>"da provare"</b> (¼ di stake, solo in prova).<br>
         A meno di 8 ore dalla partita il livello scende di uno.</p>
       <p class="hint"><b>4. Stake</b>: cresce con il vantaggio (criterio di Kelly) ed è ridotto per livello: Forte 100%, Buona 75%, Al limite 50%; per gli errori ¼ + ¼ per ogni conferma (−¼ se gli scontri diretti sono contro). Il ridotto è anche il massimo (Buona al massimo ¾, errore parziale al massimo ½ o ¾…). Una giocata Forte con valore +10% a 1,90 vale uno <b>stake intero</b>.</p>
       <p class="hint">Il <b>punteggio</b> serve solo per ordinare la lista. Passa il mouse (o tocca) sui simboli <b>ⓘ</b> per il dettaglio.</p>
@@ -498,7 +499,7 @@ function lato(key, latoK, pMod, alLimite, dx) {
   }
   const testa = scartata ? `<div class="vtag scart">Scartata: valore +${Math.round((scartata.quota / scartata.reale - 1) * 100)}% ma attesi contro (margine ${f2(scartata.margine)})</div>`
     : liv && liv !== "vicina"
-    ? `<div class="vtag ${liv}">${NOME_LIV[liv]}${liv === "errore" ? ` (${confermeErrore(occ).nome})` : ""} · gioca ${nomeLato} · <span class="tip" tabindex="0" data-tip="${esc(spiegaPunteggio({...occ, liv}))}">${occ.punteggio}/100 ⓘ</span>
+    ? `<div class="vtag ${liv}">${NOME_LIV[liv]}${liv === "errore" ? ` (${confermeErrore(occ).nome})` : ""}${liv === "limite" && daProvare(occ) ? " – da provare" : ""} · gioca ${nomeLato} · <span class="tip" tabindex="0" data-tip="${esc(spiegaPunteggio({...occ, liv}))}">${occ.punteggio}/100 ⓘ</span>
        <br>${BOOK[occ.bookmaker] || occ.bookmaker} ${f2(occ.quota)} · valore +${Math.round((occ.quota / occ.reale - 1) * 100)}% · <b>${puntata({...occ, liv}).nome}</b>
        <span class="perche">${esc(perche(occ))}</span></div>`
     : liv === "vicina" ? `<div class="vtag vicina">Quasi: serve ${f2(soglia)} · guarda Betaland</div>` : "";
@@ -645,7 +646,7 @@ function mostraOccPartita() {
   box.innerHTML = `<h3>Occasioni in questa partita · ${el.length}${lim ? ` <small>(+${lim} al limite)</small>` : ""}</h3>` + el.map((x, k) => {
     const squadra = x.mercato === "corner_casa" ? ` ${p.casa}` : x.mercato === "corner_ospite" ? ` ${p.trasferta}` : "";
     return `<button class="op ${x.liv} ${x.mercato === merc ? "sel" : ""}" data-k="${k}">
-      <span class="badge-l ${x.liv}">${NOME_LIV[x.liv]}${x.liv === "errore" ? `<br>${confermeErrore(x).nome}` : ""}</span>
+      <span class="badge-l ${x.liv}">${NOME_LIV[x.liv]}${x.liv === "errore" ? `<br>${confermeErrore(x).nome}` : x.liv === "limite" && daProvare(x) ? "<br>da provare" : ""}</span>
       <span><span class="g">${esc(etichetta(x, p))} · ${NOME_M[x.mercato]}${esc(squadra)}</span><br>
         <span class="s">reale ${f2(x.reale)} · valore +${Math.round((x.quota / x.reale - 1) * 100)}% · ${esc(perche(x).replace(/ · punteggio \d+/, ""))}</span></span>
       <span class="q">${BOOK[x.bookmaker] || esc(x.bookmaker)} ${f2(x.quota)}<br><span class="stake">${puntata(x).nome}</span></span>
@@ -761,6 +762,12 @@ function leggiFiltri() {
 const passa = (x, f) => x.diff >= f.diff - 1e-9 && x.quota / x.reale - 1 >= f.ev - 1e-9;
 const conLinea = m => m !== "corner_1x2";
 const ORE_TARDI = 8;   // backtest: a meno di ~6 ore dalla partita le quote italiane sono già allineate
+// Senza Pinnacle sulla partita ma con linea oltre 0,7 dagli attesi: nel backtest +23% su sole 16 giocate.
+// Resta "Al limite" ma viene segnata "da provare", per verificarla in prova.
+function daProvare(x) {
+  const frac = x.h2h_n ? x.h2h_si / x.h2h_n : null, contro = frac !== null && x.h2h_n >= 2 && frac <= 0.34;
+  return x.fonti !== "P" && x.fonti !== "PE" && x.margine != null && x.margine > LIMITE && !contro;
+}
 function oreAlla(x) { return (new Date(x.inizio) - Date.now()) / 3.6e6; }
 function livello(x, f) {
   // Regole costruite sul backtest Pinnacle (quote all'apertura, senza vantaggio dal futuro):
@@ -800,7 +807,7 @@ function puntata(x) {
   const k = (x.prob * x.quota - 1) / (x.quota - 1);
   if (!(k > 0)) return {u: 0, nome: "", kelly: 0};
   const liv = x.liv || livello(x, leggiFiltri());
-  const fatt = liv === "errore" ? confermeErrore(x).fattore : (FATTORE_LIV[liv] ?? 0.5);
+  const fatt = liv === "errore" ? confermeErrore(x).fattore : liv === "limite" && daProvare(x) ? 0.25 : (FATTORE_LIV[liv] ?? 0.5);
   // il fattore è anche il massimo: Forte fino a intero, Buona ¾, Al limite ½; errori ¼ + ¼ per conferma
   const u = Math.min(fatt, Math.max(0.25, Math.round(4 * k / KELLY_TIPO * fatt) / 4));
   return {u, nome: NOME_STAKE[u], kelly: k, fatt};
@@ -814,7 +821,8 @@ function spiegaPunteggio(x) {
     forte: "FORTE: Pinnacle quota la linea, valore ≥ 12% e attesi a favore (nel backtest: ROI +32%)",
     buona: x.fonti === "PE" ? "BUONA: Pinnacle esteso (linea non quotata da Pinnacle) e linea oltre 0,7 corner dagli attesi (nel backtest: ROI +17%)"
                             : "BUONA: Pinnacle quota la linea e la linea è oltre 0,7 corner dagli attesi (nel backtest: ROI +15%)",
-    limite: x.fonti !== "P" && x.fonti !== "PE" ? "AL LIMITE: Pinnacle non quota la partita (non verificato dal backtest)"
+    limite: daProvare(x) ? "AL LIMITE – DA PROVARE: Pinnacle non quota la partita, ma la linea è oltre 0,7 corner dagli attesi (nel backtest +23% su sole 16 giocate: da verificare in prova)"
+          : x.fonti !== "P" && x.fonti !== "PE" ? "AL LIMITE: Pinnacle non quota la partita (non verificato dal backtest)"
           : x.fonti === "PE" && x.quota / x.reale - 1 >= 0.12 ? "AL LIMITE: Pinnacle esteso con valore alto ma linea vicina agli attesi (nel backtest non rende)" : x.margine != null && x.margine <= LIMITE ? "AL LIMITE: valore sotto 12% e linea entro 0,7 corner dagli attesi" : "AL LIMITE: scontri diretti contro o partita troppo vicina",
     vicina: "DA CONTROLLARE: sopra la quota reale ma sotto il vantaggio minimo"}[x.liv] || "";
   const tardi = oreAlla(x) < ORE_TARDI ? [`ATTENZIONE: mancano meno di ${ORE_TARDI} ore, livello abbassato (nel backtest le quote tardive non rendono)`, ``] : [];
@@ -868,7 +876,7 @@ function occasioni() {
     if (f.book && x.bookmaker !== f.book) continue;
     if (!f.anom && x.quota / x.reale - 1 > 0.4) continue;
     const liv = livello(x, f);
-    if (!liv || (liv === "vicina" && !f.vic) || (liv === "limite" && !f.lim) || (f.liv && liv !== f.liv)) continue;
+    if (!liv || (liv === "vicina" && !f.vic) || (liv === "limite" && !f.lim) || (f.liv && (f.liv === "prova" ? !(liv === "limite" && daProvare(x)) : liv !== f.liv))) continue;
     if (liv !== "vicina" && ((f.qmin !== null && x.quota < f.qmin) || (f.qmax !== null && x.quota > f.qmax))) continue;
     const k = `${x.i}|${x.mercato}|${x.linea}|${x.lato}`, g = gruppi.get(k);
     const voce = {...x, liv, altri: []};
@@ -878,7 +886,7 @@ function occasioni() {
   }
   const el = [...gruppi.values()];
   const ev = x => x.quota / x.reale - 1;
-  const ce = x => x.liv === "errore" ? confermeErrore(x).n - (confermeErrore(x).contro ? 1 : 0) : 0;
+  const ce = x => x.liv === "errore" ? confermeErrore(x).n - (confermeErrore(x).contro ? 1 : 0) : x.liv === "limite" && daProvare(x) ? 1 : 0;
   if (f.ord === "punti") el.sort((a, b) => ORDINE_LIV[b.liv] - ORDINE_LIV[a.liv] || ce(b) - ce(a) || b.punteggio - a.punteggio);
   else if (f.ord === "prob") el.sort((a, b) => (b.liv !== "vicina") - (a.liv !== "vicina") || b.prob - a.prob || ev(b) - ev(a));
   else if (f.ord === "valore") el.sort((a, b) => (b.liv !== "vicina") - (a.liv !== "vicina") || ev(b) - ev(a));
@@ -917,7 +925,7 @@ function disegnaSegnalazioni() {
          ${puntata(x).u ? `<br><span class="stake">${puntata(x).nome}</span>` : ""}
          ${x.fuori_linea ? `<br><span class="s">altri max ${f2(x.migliore_altri)}</span>` : ""}${altri ? `<br><span class="s">anche ${esc(altri)}</span>` : ""}</span>`;
     return `<button class="segn liv-${x.liv}" data-k="${k}">
-      <span>${x.liv === "errore" ? `<span class="sub-err ${confermeErrore(x).nome}">errore ${confermeErrore(x).nome}</span>` : ""}<span class="riga1"><span class="g">${esc(etichetta(x, p))} · ${NOME_M[x.mercato]}${esc(squadra)}</span>${x.liv !== "vicina" ? `<span class="punti tip" tabindex="0" data-tip="${esc(spiegaPunteggio(x))}">${x.punteggio} ⓘ</span>` : ""}</span>
+      <span>${x.liv === "errore" ? `<span class="sub-err ${confermeErrore(x).nome}">errore ${confermeErrore(x).nome}</span>` : ""}${x.liv === "limite" && daProvare(x) ? `<span class="sub-prova">da provare</span>` : ""}<span class="riga1"><span class="g">${esc(etichetta(x, p))} · ${NOME_M[x.mercato]}${esc(squadra)}</span>${x.liv !== "vicina" ? `<span class="punti tip" tabindex="0" data-tip="${esc(spiegaPunteggio(x))}">${x.punteggio} ⓘ</span>` : ""}</span>
       <span class="s">${quando} · ${esc(x.partita)}${oreAlla(x) < ORE_TARDI ? ` · <b class="tardi">tra ${Math.max(0, Math.round(oreAlla(x)))} h</b>` : ""}</span><br>
       <span class="s"><b>prob. ${Math.round(x.prob * 100)}%</b> · reale ${f2(x.reale)}${att}</span><br>
       <span class="s">${esc(perche(x).replace(/ · punteggio \d+/, ""))} <span class="tip" tabindex="0" data-tip="${esc(TIP_CONFERME)}">ⓘ</span></span></span>
