@@ -8,11 +8,11 @@
 "mercato": "corner_ospite",
 "linea": "3.5",
 "lato": "under",
-"livello": "errore",
+"livello": "errprova",
 "book": "snai.it",
 "quota": 2.2,
 "reale": 1.804,
-"stake": 0.5,
+"stake": 0.25,
 "visto": "2026-12-24T11:29+00:00",
 "esito": null,
 "k": "Championship|Wolves|Swansea|2026-12-26|corner_ospite|3.5|under"
@@ -196,11 +196,11 @@
 "mercato": "corner_ospite",
 "linea": "4.5",
 "lato": "under",
-"livello": "errore",
+"livello": "errprova",
 "book": "snai.it",
 "quota": 1.52,
 "reale": 1.389,
-"stake": 0.5,
+"stake": 0.25,
 "visto": "2026-12-24T11:29+00:00",
 "esito": null,
 "k": "Championship|Wolves|Swansea|2026-12-26|corner_ospite|4.5|under"
@@ -281,7 +281,7 @@
 "mercato": "corner_casa",
 "linea": "6.5",
 "lato": "over",
-"livello": "errore",
+"livello": "errprova",
 "book": "betaland.it",
 "quota": 2.85,
 "reale": 2.178,
@@ -332,11 +332,11 @@
 "mercato": "corner_casa",
 "linea": "5.5",
 "lato": "over",
-"livello": "errore",
+"livello": "errprova",
 "book": "betaland.it",
 "quota": 1.92,
 "reale": 1.695,
-"stake": 0.75,
+"stake": 0.25,
 "visto": "2026-12-24T13:26+00:00",
 "esito": null,
 "k": "Serie B|Mantova|Padova|2026-12-27|corner_casa|5.5|over"
@@ -358,5 +358,6 @@
 "esito": null,
 "k": "Primeira Liga|Maritimo|Sp Braga|2026-12-28|corner_casa|3.5|over"
 }
-}
+},
+"versione": 2
 }
