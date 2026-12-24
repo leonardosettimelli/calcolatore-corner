@@ -14,7 +14,8 @@
 "reale": 1.804,
 "stake": 0.5,
 "visto": "2026-12-24T11:29+00:00",
-"esito": null
+"esito": null,
+"k": "Championship|Wolves|Swansea|2026-12-26|corner_ospite|3.5|under"
 },
 "League One|Notts County|Cambridge|2026-12-26|corner_1x2|0.0|1": {
 "campionato": "League One",
@@ -30,7 +31,8 @@
 "reale": 1.705,
 "stake": 0.25,
 "visto": "2026-12-24T11:29+00:00",
-"esito": null
+"esito": null,
+"k": "League One|Notts County|Cambridge|2026-12-26|corner_1x2|0.0|1"
 },
 "League One|Notts County|Cambridge|2026-12-26|corner_ospite|4.5|under": {
 "campionato": "League One",
@@ -46,7 +48,8 @@
 "reale": 1.678,
 "stake": 0.5,
 "visto": "2026-12-24T11:29+00:00",
-"esito": null
+"esito": null,
+"k": "League One|Notts County|Cambridge|2026-12-26|corner_ospite|4.5|under"
 },
 "Scottish Premiership|Dundee|St Mirren|2026-12-26|corner_1x2|0.0|2": {
 "campionato": "Scottish Premiership",
@@ -62,7 +65,8 @@
 "reale": 2.214,
 "stake": 0.25,
 "visto": "2026-12-24T11:29+00:00",
-"esito": null
+"esito": null,
+"k": "Scottish Premiership|Dundee|St Mirren|2026-12-26|corner_1x2|0.0|2"
 },
 "Championship|Stoke|Wrexham|2026-12-26|corner_1x2|0.0|1": {
 "campionato": "Championship",
@@ -78,7 +82,8 @@
 "reale": 1.79,
 "stake": 0.25,
 "visto": "2026-12-24T11:29+00:00",
-"esito": null
+"esito": null,
+"k": "Championship|Stoke|Wrexham|2026-12-26|corner_1x2|0.0|1"
 },
 "Championship|Cardiff|Millwall|2026-12-26|corner|11.5|under": {
 "campionato": "Championship",
@@ -94,7 +99,8 @@
 "reale": 1.647,
 "stake": 0.25,
 "visto": "2026-12-24T11:29+00:00",
-"esito": null
+"esito": null,
+"k": "Championship|Cardiff|Millwall|2026-12-26|corner|11.5|under"
 },
 "League One|Oxford|Plymouth|2026-12-26|corner_ospite|4.5|under": {
 "campionato": "League One",
@@ -110,7 +116,8 @@
 "reale": 1.798,
 "stake": 0.5,
 "visto": "2026-12-24T11:29+00:00",
-"esito": null
+"esito": null,
+"k": "League One|Oxford|Plymouth|2026-12-26|corner_ospite|4.5|under"
 },
 "League One|Bradford|Stockport|2026-12-26|corner|10.5|under": {
 "campionato": "League One",
@@ -126,7 +133,8 @@
 "reale": 1.724,
 "stake": 0.5,
 "visto": "2026-12-24T11:29+00:00",
-"esito": null
+"esito": null,
+"k": "League One|Bradford|Stockport|2026-12-26|corner|10.5|under"
 },
 "Championship|Cardiff|Millwall|2026-12-26|corner_casa|6.5|under": {
 "campionato": "Championship",
@@ -142,7 +150,8 @@
 "reale": 1.635,
 "stake": 0.5,
 "visto": "2026-12-24T11:29+00:00",
-"esito": null
+"esito": null,
+"k": "Championship|Cardiff|Millwall|2026-12-26|corner_casa|6.5|under"
 },
 "League One|Peterboro|Wycombe|2026-12-26|corner_1x2|0.0|2": {
 "campionato": "League One",
@@ -158,7 +167,8 @@
 "reale": 2.115,
 "stake": 0.25,
 "visto": "2026-12-24T11:29+00:00",
-"esito": null
+"esito": null,
+"k": "League One|Peterboro|Wycombe|2026-12-26|corner_1x2|0.0|2"
 },
 "League One|Notts County|Cambridge|2026-12-26|corner_ospite|5.5|under": {
 "campionato": "League One",
@@ -174,7 +184,8 @@
 "reale": 1.366,
 "stake": 0.25,
 "visto": "2026-12-24T11:29+00:00",
-"esito": null
+"esito": null,
+"k": "League One|Notts County|Cambridge|2026-12-26|corner_ospite|5.5|under"
 },
 "Championship|Wolves|Swansea|2026-12-26|corner_ospite|4.5|under": {
 "campionato": "Championship",
@@ -190,7 +201,8 @@
 "reale": 1.389,
 "stake": 0.5,
 "visto": "2026-12-24T11:29+00:00",
-"esito": null
+"esito": null,
+"k": "Championship|Wolves|Swansea|2026-12-26|corner_ospite|4.5|under"
 },
 "Championship|Preston|Derby|2026-12-26|corner|10.5|under": {
 "campionato": "Championship",
@@ -206,7 +218,8 @@
 "reale": 1.874,
 "stake": 0.25,
 "visto": "2026-12-24T11:29+00:00",
-"esito": null
+"esito": null,
+"k": "Championship|Preston|Derby|2026-12-26|corner|10.5|under"
 },
 "League One|Oxford|Plymouth|2026-12-26|corner_1x2|0.0|1": {
 "campionato": "League One",
@@ -222,7 +235,8 @@
 "reale": 1.636,
 "stake": 0.25,
 "visto": "2026-12-24T11:29+00:00",
-"esito": null
+"esito": null,
+"k": "League One|Oxford|Plymouth|2026-12-26|corner_1x2|0.0|1"
 },
 "League One|Huddersfield|Blackpool|2026-12-26|corner|10.5|over": {
 "campionato": "League One",
@@ -238,7 +252,8 @@
 "reale": 1.892,
 "stake": 0.25,
 "visto": "2026-12-24T11:29+00:00",
-"esito": null
+"esito": null,
+"k": "League One|Huddersfield|Blackpool|2026-12-26|corner|10.5|over"
 },
 "Championship|Cardiff|Millwall|2026-12-26|corner|12.5|under": {
 "campionato": "Championship",
@@ -254,7 +269,8 @@
 "reale": 1.416,
 "stake": 0.25,
 "visto": "2026-12-24T11:29+00:00",
-"esito": null
+"esito": null,
+"k": "Championship|Cardiff|Millwall|2026-12-26|corner|12.5|under"
 }
 }
 }
