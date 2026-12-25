@@ -3,8 +3,11 @@ CARTELLINI (giallo 1, rosso 2): giocate in prova, annotate nei Conteggi senza no
 
 Metodo (backtest 25/12/2026, 1.454 partite del 2026): Snai e Goldbet aggiornano in ritardo rispetto a Pinnacle.
 Nelle ultime 24 ore si prende, per ogni partita, la quota col vantaggio più alto: almeno l'8% sopra quella giusta
-secondo Pinnacle e non oltre 5,00. Backtest: 463 giocate, 35% vinte, ROI +30% [+13; +47], CLV +15%.
-Appena uscite le quote invece rendono molto meno, e i nostri attesi (squadre, arbitro) non battono Pinnacle.
+secondo Pinnacle e non oltre 5,00. Senza altri filtri: 463 giocate, 35% vinte, ROI +30% [+13; +47], CLV +15%.
+Richiesta di Leonardo: la quota deve essere un vantaggio anche per i nostri attesi (squadre + equilibrio della partita).
+Così: 371 giocate, ROI +29% [+10; +47], CLV +17% (contro +11% di quelle con attesi contrari). Quelle con attesi contrari
+si annotano a parte, solo per confronto.
+Appena uscite le quote invece rendono molto meno.
 """
 import json
 import math
@@ -12,6 +15,7 @@ import os
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
+import numpy as np
 import pandas as pd
 
 PIN = "pinnacle+30"
@@ -47,7 +51,87 @@ def attesi_pinnacle(linee, r):
     return (lo + hi) / 2
 
 
-def migliore(cart):
+class Media:
+    """Media che pesa di più le partite recenti."""
+    def __init__(self, decad):
+        self.d, self.s, self.p = decad, 0.0, 0.0
+
+    def add(self, x):
+        self.s, self.p = self.s * self.d + x, self.p * self.d + 1
+
+    def rapp(self, prudenza=25):
+        return (self.s + prudenza) / (self.p + prudenza)
+
+
+def variabili(mia, altra, p_mia, p_altra):
+    """Forza cartellini delle due squadre, equilibrio della partita e quanto la squadra è favorita."""
+    return [1.0, math.log(mia) - 0.7, math.log(altra) - 0.7, 0.3 - abs(p_mia - p_altra), p_mia - 0.38, (p_mia - 0.38) ** 2]
+
+
+def poisson(X, y, freno=5.0):
+    b = np.zeros(X.shape[1])
+    b[0] = np.log(y.mean())
+    pen = freno * np.diag([0.0] + [1.0] * (X.shape[1] - 1))
+    for _ in range(15):
+        m = np.exp(np.clip(X @ b, -3, 4))
+        b = b + np.linalg.solve(X.T @ (X * m[:, None]) + pen, X.T @ (y - m) - pen @ b)
+    return b
+
+
+class Attesi:
+    """Cartellini attesi per squadra, imparati da tutte le partite già giocate (l'arbitro si sa troppo tardi)."""
+    def __init__(self, partite):
+        d = 0.5 ** (1 / 20)
+        self.leghe, righe, y = {}, {"c": [], "t": []}, {"c": [], "t": []}
+        par = partite.dropna(subset=["punti_cart_c", "punti_cart_t"]).sort_values("data", kind="stable")
+        self.camp = sorted(par.campionato.unique())
+        nuova = lambda: {"att": Media(d), "dif": Media(d)}
+        for r in par.itertuples(index=False):
+            l = self.leghe.setdefault(r.campionato, {"c": Media(d ** 0.1), "t": Media(d ** 0.1), "sq": {}, "n": 0})
+            c, t = l["sq"].setdefault(r.casa, nuova()), l["sq"].setdefault(r.trasferta, nuova())
+            if l["n"] >= 50:
+                mc, mt = l["c"].s / l["c"].p, l["t"].s / l["t"].p
+                ac, at = mc * c["att"].rapp() * t["dif"].rapp(), mt * t["att"].rapp() * c["dif"].rapp()
+                p1, p2 = self.prob(r.quota_1, r.quota_x, r.quota_2)
+                fisse = [float(r.campionato == k) for k in self.camp]
+                righe["c"].append(variabili(ac, at, p1, p2) + fisse); y["c"].append(r.punti_cart_c)
+                righe["t"].append(variabili(at, ac, p2, p1) + fisse); y["t"].append(r.punti_cart_t)
+                c["att"].add(r.punti_cart_c / mc); t["dif"].add(r.punti_cart_c / mc)
+                t["att"].add(r.punti_cart_t / mt); c["dif"].add(r.punti_cart_t / mt)
+            l["c"].add(r.punti_cart_c); l["t"].add(r.punti_cart_t); l["n"] += 1
+        self.b = {k: poisson(np.array(righe[k]), np.array(y[k], float)) for k in "ct"}
+
+    @staticmethod
+    def prob(q1, qx, q2):
+        if not all(isinstance(q, (int, float)) and q > 1 for q in (q1, qx, q2)):
+            return 0.38, 0.38
+        t = 1 / q1 + 1 / qx + 1 / q2
+        return 1 / q1 / t, 1 / q2 / t
+
+    def partita(self, p):
+        """{mercato: cartellini attesi} o None se manca una squadra."""
+        l = self.leghe.get(p["campionato"])
+        if not l or l["n"] < 50 or p["casa"] not in l["sq"] or p["trasferta"] not in l["sq"]:
+            return None
+        c, t = l["sq"][p["casa"]], l["sq"][p["trasferta"]]
+        ac = l["c"].s / l["c"].p * c["att"].rapp() * t["dif"].rapp()
+        at = l["t"].s / l["t"].p * t["att"].rapp() * c["dif"].rapp()
+        p1, p2 = self.prob(p.get("q1"), p.get("qx"), p.get("q2"))
+        fisse = [float(p["campionato"] == k) for k in self.camp]
+        mc = math.exp(float(np.dot(variabili(ac, at, p1, p2) + fisse, self.b["c"])))
+        mt = math.exp(float(np.dot(variabili(at, ac, p2, p1) + fisse, self.b["t"])))
+        return {"cart": mc + mt, "cart_casa": mc, "cart_ospite": mt}
+
+
+def d_accordo(attesi, merc, linea, lato, quota):
+    """La quota è un vantaggio anche secondo i nostri attesi?"""
+    if not attesi:
+        return False
+    po = p_over(float(linea), attesi[merc], DISPERSIONE[merc])
+    return quota * (po if lato == "over" else 1 - po) >= 1
+
+
+def migliore(cart, attesi=None, solo_accordo=False):
     """La giocata col vantaggio più alto della partita, o None."""
     scelta = None
     for merc, linee in (cart or {}).items():
@@ -68,7 +152,8 @@ def migliore(cart):
                     if book == PIN or not 0.08 <= p <= 0.92 or not 1 < q <= QUOTA_MAX:
                         continue
                     v = q * p - 1
-                    if VALORE_MIN <= v <= VALORE_MAX and q - 1 / p >= DIFF_MIN and (scelta is None or v > scelta["valore"]):
+                    if VALORE_MIN <= v <= VALORE_MAX and q - 1 / p >= DIFF_MIN \
+                            and (not solo_accordo or d_accordo(attesi, merc, linea, lato, q)) and (scelta is None or v > scelta["valore"]):
                         scelta = {"mercato": merc, "linea": linea, "lato": lato, "book": book, "quota": q,
                                   "reale": round(1 / p, 3), "valore": round(v, 4), "fonti": "P" if diretta is not None else "PE"}
     return scelta
@@ -81,13 +166,23 @@ def aggiorna(prossime, partite, ora):
         with open(FILE_REG) as f:
             reg = json.load(f)
     voci, nuove = reg.setdefault("cartellini", {}), 0
+    modello = Attesi(partite) if any(p.get("cart") for p in prossime) else None
     for p in prossime:
         ini = datetime.fromisoformat(p["inizio"].replace("Z", "+00:00"))
         k = "|".join([p["campionato"], p["casa"], p["trasferta"], p["inizio"][:10]])
-        if k in voci or not timedelta(0) < ini - ora <= timedelta(hours=ORE):
+        att = modello.partita(p) if modello else None
+        v = voci.get(k)
+        if v and "accordo" not in v and att:       # annotata prima del 25/12 sera, quando il filtro non c'era
+            v.update(accordo=d_accordo(att, v["mercato"], v["linea"], v["lato"], v["quota"]), attesi=round(att[v["mercato"]], 2))
+        if (v and v.get("accordo", True)) or not timedelta(0) < ini - ora <= timedelta(hours=ORE):
             continue
-        s = migliore(p.get("cart"))
+        s = migliore(p.get("cart"), att, True)
         if s:
+            s["accordo"] = True
+        elif not v and (s := migliore(p.get("cart"))):
+            s["accordo"] = False                   # attesi contrari: solo per confronto
+        if s:
+            s["attesi"] = round(att[s["mercato"]], 2) if att else None
             voci[k] = {"campionato": p["campionato"], "casa": p["casa"], "trasferta": p["trasferta"], "inizio": p["inizio"],
                        **s, "visto": ora.isoformat(timespec="minutes"), "esito": None}
             nuove += 1
