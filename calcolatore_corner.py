@@ -1710,6 +1710,7 @@ def trova_segnalazioni(prossime, campionati, stato, bc, bt):
                                     "mercato": merc, "linea": linea, "lato": lato, "bookmaker": book,
                                     "quota": q, "reale": round(reale, 3), "prob": round(prob, 3),
                                     "diff": round(q - reale, 3), "fonti": fonti,
+                                    **({"prob_mod": round(p_mod[lato], 4)} if merc == "corner_hcp" and p_mod else {}),
                                     "mod_ok": None if not p_mod or lato not in p_mod else mod_ok,
                                     "pin_ok": None if not pin else pin_ok, "it_ok": None if not cons else it_ok,
                                     "margine": None if marg is None else round(marg, 2),
@@ -1907,6 +1908,24 @@ def annota_candidato(prove, segnalazioni, prossime, ora):
             "reale": x["reale"], "stake": 1, "visto": ora.isoformat(timespec="minutes"), "esito": None})
 
 
+def annota_handicap(prove, segnalazioni, prossime, ora):
+    """Regola di Leonardo per gli handicap (25/12/2026): linea ad almeno 1 corner dagli attesi e quota almeno il 15%
+    sopra quella giusta secondo gli attesi, senza che Pinnacle sia contro (quelle contro sono già scartate prima).
+    Backtest: 30 giocate, ROI +31% [-1; +63], CLV +11%; sotto il 15% rende meno di zero. Si annota senza notifica."""
+    for x in sorted(segnalazioni, key=lambda x: -x["quota"] * (x.get("prob_mod") or 0)):
+        if x["mercato"] != "corner_hcp" or (x["margine"] or 0) < 1 or not x.get("prob_mod"):
+            continue
+        ini = datetime.fromisoformat(x["inizio"].replace("Z", "+00:00"))
+        if ini <= ora or not 0.15 <= x["quota"] * x["prob_mod"] - 1 <= 0.6:
+            continue
+        p = prossime[x["i"]]
+        prove.setdefault("|".join([p["campionato"], p["casa"], p["trasferta"], x["inizio"][:10]]), {
+            "campionato": p["campionato"], "casa": p["casa"], "trasferta": p["trasferta"], "inizio": x["inizio"],
+            "mercato": x["mercato"], "linea": x["linea"], "lato": x["lato"], "book": x["bookmaker"], "quota": x["quota"],
+            "reale": x["reale"], "prob_mod": x["prob_mod"], "fonti": x["fonti"], "stake": 1,
+            "visto": ora.isoformat(timespec="minutes"), "esito": None})
+
+
 def aggiorna_registro(segnalazioni, prossime, partite, ora):
     reg = {"voci": {}}
     if os.path.exists(FILE_REG):
@@ -1963,6 +1982,8 @@ def aggiorna_registro(segnalazioni, prossime, partite, ora):
             NOTIFICHE.append(voci[k])
     prove = reg.setdefault("candidato_1x2", {})
     annota_candidato(prove, segnalazioni, prossime, ora)
+    prove_h = reg.setdefault("candidato_hcp", {})
+    annota_handicap(prove_h, segnalazioni, prossime, ora)
     # 2) CLV: ultima quota reale di Pinnacle prima della partita (≈ chiusura), confrontata con la quota segnalata
     indice = {"|".join([p["campionato"], p["casa"], p["trasferta"], p["inizio"][:10]]): p for p in prossime}
     for k, v in voci.items():
@@ -1989,7 +2010,7 @@ def aggiorna_registro(segnalazioni, prossime, partite, ora):
     par = partite.dropna(subset=["corner_c", "corner_t"]).copy()
     par["giorno"] = pd.to_datetime(par["data"]).dt.date
     chiusi = 0
-    for v in [*voci.values(), *prove.values()]:
+    for v in [*voci.values(), *prove.values(), *prove_h.values()]:
         if v["esito"] is not None:
             continue
         ini = datetime.fromisoformat(v["inizio"].replace("Z", "+00:00"))
@@ -2011,7 +2032,7 @@ def aggiorna_registro(segnalazioni, prossime, partite, ora):
     with open(FILE_REG, "w") as f:
         json.dump(reg, f, ensure_ascii=False, indent=0)
     print(f"Registro conteggi: {len(voci)} segnali ({nuovi} nuovi, {saliti} saliti di livello, {chiusi} chiusi ora), "
-          f"candidato 1X2: {len(prove)}")
+          f"candidato 1X2: {len(prove)}, handicap: {len(prove_h)}")
     return sorted(voci.values(), key=lambda v: v["inizio"], reverse=True)
 
 
