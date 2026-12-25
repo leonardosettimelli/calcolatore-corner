@@ -343,6 +343,17 @@ TEMPLATE = r'''<!DOCTYPE html>
   .riass div { border: 1px solid transparent; } .riass div.zero { background: var(--bg); color: var(--muted); border-color: var(--line); }
   .gruppo-t.errprova { border-style: solid; border-width: 0 0 2px; border-bottom-style: dashed; }
   .avviso-legate { font-size: 13px; background: var(--lim-bg); color: var(--lim-t); border-radius: 8px; padding: 6px 10px; margin: 0 0 8px; }
+  .badge-l.test::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; background: var(--muted); }
+  .badge-l.test.t1x2::before { background: #2a78d6; } .badge-l.test.tcart::before { background: #8b78c9; } .badge-l.test.thcp::before { background: #c77a1e; }
+  .badge-l.test.t1x2 { border-color: #2a78d6; } .badge-l.test.tcart { border-color: #8b78c9; } .badge-l.test.thcp { border-color: #c77a1e; }
+  #c-class { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; } .cl-g .sez-t { margin-top: 8px; }
+  .cl-r { display: grid; grid-template-columns: 26px minmax(0, 1fr) 168px; gap: 4px 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .cl-n { grid-row: 1; font-size: 15px; } .cl-m { grid-column: 2 / -1; } .cl-m .badge-l { margin: 0; }
+  .cl-b { grid-column: 2; position: relative; height: 10px; } .cl-b i { position: absolute; top: 0; height: 10px; border-radius: 0 4px 4px 0; }
+  .cl-b i.giu { border-radius: 4px 0 0 4px; } .cl-b i.zero { top: -3px; width: 1px; height: 16px; background: var(--muted); border-radius: 0; opacity: .6; }
+  .cl-b i.bt, .cl-leg i.bt { background: var(--muted); opacity: .45; } .cl-b i.vv, .cl-leg i.vv { background: var(--accent); }
+  .cl-v { font-size: 12px; color: var(--ink); } .cl-leg { display: flex; gap: 16px; font-size: 12px; color: var(--muted); } .cl-leg i { display: inline-block; width: 14px; height: 10px; border-radius: 3px; margin-right: 5px; }
+  @media (max-width: 800px) { #c-class { grid-template-columns: minmax(0, 1fr); } .cl-r { grid-template-columns: 26px minmax(0, 1fr) 138px; } }
   /* due gruppi netti: Da giocare (verde pieno) e In test (grigio tratteggiato) */
   .badge-l.cartellini, .occ.cartellini, .riass .cartellini, .giorni i.cartellini { background: #6d5ba3; color: #fff; }
   .badge-l.test { background: transparent; color: var(--muted); border: 1px dashed var(--muted); }
@@ -492,6 +503,12 @@ TEMPLATE = r'''<!DOCTYPE html>
   </div>
 
   <div id="vista-conteggi" hidden>
+  <section class="card">
+    <h2>Quale rende di più</h2>
+    <p class="hint" style="margin:0 0 6px">ROI = guadagno ogni 100 € puntati. Finché un metodo ha meno di 30 giocate chiuse, il posto in classifica lo decide il backtest: dal vivo, con pochi risultati, conta troppo la fortuna.</p>
+    <div class="cl-leg"><span><i class="bt"></i>Backtest</span><span><i class="vv"></i>Dal vivo</span></div>
+    <div id="c-class"></div>
+  </section>
   <section class="card">
     <h2>Bilancio per metodo</h2>
     <details class="box"><summary>Come funziona il bilancio</summary>
@@ -1122,7 +1139,7 @@ const infoLiv = l => SPIEGA_LIV[l] ? `<span class="tip info-l" tabindex="0" aria
 // L'elenco dei metodi, dal più solido al meno: usato in Home e nei Conteggi
 const GIOCO = ["errore", "forte", "buona", "cartellini"], TEST = ["t1x2", "tcart", "thcp"], LIV_REG = [...GIOCO, ...TEST, "tolta"];
 const NOME_REG = {errore: "★ Errore di linea", forte: "★ Forte", buona: "Buona", cartellini: "Cartellini", t1x2: "1X2 corner", tcart: "Cartellini quota alta", thcp: "Handicap corner", tolta: "Metodi tolti"};
-const CLS_REG = {errore: "errore", forte: "forte", buona: "buona", cartellini: "cartellini", t1x2: "test", tcart: "test", thcp: "test", tolta: "test"};
+const CLS_REG = {errore: "errore", forte: "forte", buona: "buona", cartellini: "cartellini", t1x2: "test t1x2", tcart: "test tcart", thcp: "test thcp", tolta: "test"};
 const COSA = {
   errore: "Il bookmaker ha sbagliato la linea dei corner, o paga molto più degli altri, e Pinnacle lo conferma.",
   forte: "Pinnacle quota la stessa linea corner e il bookmaker paga almeno il 12% più del giusto.",
@@ -1134,6 +1151,24 @@ const COSA = {
   tolta: "Giocate che avevi segnato con metodi che ora non si usano più."};
 const NOTA = {errore: "fino a 1 stake · backtest +36% su 115", forte: "fino a 1 stake · backtest +32%", buona: "fino a ¾ · backtest +17/+26%",
   cartellini: "sempre ¼, è nuovo · backtest +24% su 221", t1x2: "backtest +21% su 73", tcart: "backtest +13% su 242", thcp: "backtest su 26 giocate: troppo poche", tolta: ""};
+const ROI_BT = {errore: 36, forte: 32, cartellini: 24, buona: 17, t1x2: 21, tcart: 13, thcp: null};   // null = troppo poche giocate
+const BT_TXT = {buona: "da +17% a +26%", thcp: "troppo poche giocate"};
+const MIN_VIVO = 30;
+function resa(l, el) {
+  const ch = el.filter(r => r.livello === l && r.stake > 0 && (r.esito === "vinta" || r.esito === "persa")), pu = ch.reduce((a, r) => a + r.stake, 0), pr = ch.reduce((a, r) => a + r.profitto, 0);
+  const vivo = pu ? pr / pu * 100 : null;
+  return {l, n: ch.length, pr, vivo, bt: ROI_BT[l], voto: ch.length >= MIN_VIVO ? vivo : ROI_BT[l] ?? -999};
+}
+const classifica = (ll, el) => ll.map(l => resa(l, el)).sort((a, b) => b.voto - a.voto);
+function disegnaClassifica(el) {
+  const lo = -20, hi = 40, x = v => (Math.min(hi, Math.max(lo, v)) - lo) / (hi - lo) * 100, z = x(0);
+  const barra = (v, c) => v == null ? `<div class="cl-b"><i class="zero" style="left:${z}%"></i></div>` : `<div class="cl-b"><i class="zero" style="left:${z}%"></i><i class="${c} ${v < 0 ? "giu" : ""}" style="left:${Math.min(z, x(v))}%;width:${Math.max(Math.abs(x(v) - z), .8)}%"></i></div>`;
+  const pc = v => piuMeno(v, 0) + "%";
+  $("c-class").innerHTML = ["g", "t"].map(g => `<div class="cl-g"><div class="sez-t ${g}"><b>${TITOLO[g]}</b></div>` + classifica(g === "g" ? GIOCO : TEST, el).map((r, i) => `<div class="cl-r"><b class="cl-n">${i + 1}°</b>
+      <div class="cl-m"><span class="badge-l ${CLS_REG[r.l]}">${NOME_REG[r.l]}</span></div>
+      ${barra(r.bt, "bt")}<span class="cl-v">${BT_TXT[r.l] || (r.bt == null ? "–" : pc(r.bt))}</span>
+      ${barra(r.vivo, "vv")}<span class="cl-v">${r.n ? `<b>${pc(r.vivo)}</b> su ${r.n} · ${piuMeno(r.pr)} u` : "ancora nessuna chiusa"}</span></div>`).join("") + "</div>").join("");
+}
 const TITOLO = {g: "✓ DA GIOCARE", t: "⏳ IN TEST · NON GIOCARE"};
 const SOTTO = {g: "Metodi buoni: ti arriva la notifica. Dall'alto il più solido.", t: "Da verificare: nessuna notifica. Dopo 50 giocate chiuse si decide se promuoverli o toglierli."};
 const minCart = x => Math.max(x.reale + 0.10, x.reale * 1.08);
@@ -1299,11 +1334,12 @@ function disegnaConteggi() {
   };
   const di = ll => el.filter(r => ll.includes(r.livello)), usati = LIV_REG.filter(l => l !== "tolta" || di([l]).length);
   const nomeRiga = l => `<span class="badge-l ${CLS_REG[l]}" style="margin:0">${NOME_REG[l]}</span> ${infoLiv(l)}<span class="met-d">${COSA[l]}<br><small>${NOTA[l]}</small></span>`;
-  const testata = g => `<tr class="sez ${g}"><td colspan="10"><b>${TITOLO[g]}</b> <span>${SOTTO[g]}</span></td></tr>`;
+  const testata = g => `<tr class="sez ${g}"><td colspan="10"><b>${TITOLO[g]}</b> <span>${SOTTO[g].replace("Dall'alto il più solido.", "Dall'alto quello che rende di più.")}</span></td></tr>`;
   $("c-tab").innerHTML = `<tr><th>Metodo</th><th>Profitto</th><th>ROI</th><th>CLV medio</th><th>Chiuse</th><th>Vinte</th><th>Perse</th><th>% vinte</th><th>Puntato</th><th>In attesa</th></tr>`
-    + testata("g") + GIOCO.map(l => riga(nomeRiga(l), "met", di([l]))).join("") + riga("Totale da giocare", "tot", di(GIOCO))
-    + testata("t") + TEST.map(l => riga(nomeRiga(l), "met", di([l]))).join("")
+    + testata("g") + classifica(GIOCO, el).map(({l}) => riga(nomeRiga(l), "met", di([l]))).join("") + riga("Totale da giocare", "tot", di(GIOCO))
+    + testata("t") + classifica(TEST, el).map(({l}) => riga(nomeRiga(l), "met", di([l]))).join("")
     + (usati.includes("tolta") ? riga(nomeRiga("tolta"), "met", di(["tolta"])) : "");
+  disegnaClassifica(el);
   disegnaGrafici(el);
   const chips = (id, voci) => $("cf-" + id).innerHTML = voci.map(([v, nome, n]) => `<button class="g-btn ${cf[id] === v ? "on" : ""}" aria-pressed="${cf[id] === v}" data-f="${id}" data-v="${v}">${nome}${n == null ? "" : ` <small>${n}</small>`}</button>`).join("");
   chips("periodo", [["0", "Da sempre"], ["7", "Ultimi 7 giorni"], ["30", "Ultimi 30 giorni"]]);
@@ -1362,7 +1398,7 @@ function disegnaGrafici(el) {
     for (const g of gruppi) { let c = 0; g.filter(r => r.stake > 0 && (r.esito === "vinta" || r.esito === "persa")).sort((a, b) => a.inizio.localeCompare(b.inizio)).forEach(r => { c += r.profitto; lo = Math.min(lo, c); hi = Math.max(hi, c); }); }
     return hi - lo < 1 ? [Math.min(lo, -0.5), Math.max(hi, 0.5)] : [lo, hi];
   };
-  const ll = [...GIOCO, ...TEST], per = ll.map(l => el.filter(r => r.livello === l)), [a, b] = estremi(per), gioca = el.filter(r => GIOCO.includes(r.livello));
+  const ll = [...classifica(GIOCO, el), ...classifica(TEST, el)].map(r => r.l), per = ll.map(l => el.filter(r => r.livello === l)), [a, b] = estremi(per), gioca = el.filter(r => GIOCO.includes(r.livello));
   $("c-graf").innerHTML = grafico("✓ Totale da giocare", gioca, ...estremi([gioca])) + ll.map((l, i) => grafico(NOME_REG[l] + (TEST.includes(l) ? " · in test" : ""), per[i], a, b)).join("");
   frecce();
 }
