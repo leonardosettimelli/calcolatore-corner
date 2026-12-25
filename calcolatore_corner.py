@@ -589,6 +589,9 @@ function reale(key, pMod) {
   if (!fonti.pinnacle && pm && "over" in pMod) {
     const po = pOver(parseFloat(key), pm[0], pm[1]);
     fonti.pinnacle = {over: po, under: 1 - po}; fonti.esteso = true;
+  } else if (!fonti.pinnacle && pm && pm.length === 4) {      // handicap e 1X2, dall'handicap centrale di Pinnacle
+    const dd = distrDiff(pm[0], pm[2], pm[1], pm[3]), h = "casa" in pMod ? parseFloat(key) : 0, a = probDiff(dd, h);
+    fonti.pinnacle = "casa" in pMod ? {casa: a, ospite: 1 - a} : {"1": a, X: dd[44], "2": 1 - a - dd[44]}; fonti.esteso = true;
   }
   const usate = fonti.pinnacle ? ["pinnacle"] : Object.keys(fonti).filter(k => fonti[k] && k !== "esteso");
   const peso = usate.reduce((a, k) => a + PESI[k], 0), probs = {};
@@ -684,9 +687,17 @@ function righe(mu, r) {
     </div>`;
   }).join("");
 }
+// differenza corner casa − ospite (da −44 a +44): stessa formula di distr_diff in Python
+const VAR_DIFF = 1.22, rLarga = (mu, r) => mu * mu / Math.max(VAR_DIFF * (mu + mu * mu / r) - mu, 0.05);
+function distrDiff(mc, rc, mt, rt) {
+  const pc = nbPmf(mc, rLarga(mc, rc)), pt = nbPmf(mt, rLarga(mt, rt)), o = Array(89).fill(0);
+  for (let a = 0; a < 45; a++) for (let b = 0; b < 45; b++) o[a - b + 44] += pc[a] * pt[b];
+  const t = o.reduce((x, y) => x + y, 0); return o.map(v => v / t);
+}
+const probDiff = (o, h) => o.reduce((s, v, i) => s + (i - 44 + h > 0 ? v : 0), 0);
 function righeHcp(u) {
-  const pc = nbPmf(u.muC, u.c.r_casa), pt = nbPmf(u.muT, u.c.r_osp), d = u.muC - u.muT;
-  const pCasa = h => { let s = 0; for (let a = 0; a < pc.length; a++) for (let b = 0; b < pt.length; b++) if (a + h > b) s += pc[a] * pt[b]; return Math.min(Math.max(s, 1e-4), 1 - 1e-4); };
+  const dd = distrDiff(u.muC, u.c.r_casa, u.muT, u.c.r_osp), d = u.muC - u.muT;
+  const pCasa = h => Math.min(Math.max(probDiff(dd, h), 1e-4), 1 - 1e-4);
   const base = -Math.round(d) + 0.5;
   const disp = Object.keys((attuale !== null && DATI.prossime[attuale].corner?.corner_hcp) || {}).map(Number);
   const linee = [...new Set([-2, -1, 0, 1, 2].map(x => base + x).concat(disp.filter(h => Math.abs(h - base) <= 3)))].sort((a, b) => a - b);
@@ -703,10 +714,8 @@ function righeHcp(u) {
   }).join("");
 }
 function righe1x2(u) {
-  const pc = nbPmf(u.muC, u.c.r_casa), pt = nbPmf(u.muT, u.c.r_osp);
-  let p1 = 0, px = 0;
-  for (let a = 0; a < pc.length; a++) for (let b = 0; b < pt.length; b++) { if (a > b) p1 += pc[a] * pt[b]; else if (a === b) px += pc[a] * pt[b]; }
-  const p2 = Math.max(1 - p1 - px, 1e-4);
+  const dd = distrDiff(u.muC, u.c.r_casa, u.muT, u.c.r_osp);
+  const p1 = probDiff(dd, 0), px = dd[44], p2 = Math.max(1 - p1 - px, 1e-4);
   const pm = {"1": p1, "X": px, "2": p2};
   const x = [["1", p1, `1 · ${$("casa").value}`], ["X", px, "X · stesso numero"], ["2", p2, `2 · ${$("osp").value}`]].map(([k, pr, nome]) => {
     const l = lato("0.0", k, pm, false, false);
@@ -952,6 +961,7 @@ function daProvare(x) {
   return x.fonti !== "P" && x.fonti !== "PE" && x.margine != null && x.margine > LIMITE && !contro;
 }
 function oreAlla(x) { return (new Date(x.inizio) - Date.now()) / 3.6e6; }
+const IN_PROVA = ["corner_hcp", "corner_1x2"];
 function livello(x, f) {
   // Regole costruite sul backtest Pinnacle (quote all'apertura, senza vantaggio dal futuro):
   //  valore ≥ 12%: ROI +23%   ·   margine dagli attesi > 0,5: ROI +20%   ·   attesi contro: ROI ~0 (scartate)
@@ -970,8 +980,9 @@ function livello(x, f) {
   const tardi = oreAlla(x) < ORE_TARDI;
   // Errore di linea: confermato solo se è anche Forte o Buona (backtest: +36%, CLV +9,6%, contro +4% degli altri errori)
   if (x.linea_spostata || x.fuori_linea || ev > 0.4)
-    return ev <= 0.4 && !tardi && (liv === "forte" || liv === "buona") ? "errore" : "errprova";
+    return ev <= 0.4 && !tardi && !IN_PROVA.includes(x.mercato) && (liv === "forte" || liv === "buona") ? "errore" : "errprova";
   if (tardi) liv = liv === "forte" ? "buona" : "limite";
+  if (IN_PROVA.includes(x.mercato)) liv = "limite";       // handicap e 1X2: non ancora verificati
   return liv;
 }
 // Stake in unità: Kelly (probabilità × quota − 1) / (quota − 1) confrontato con quello di una giocata tipo
@@ -995,11 +1006,11 @@ function spiegaPunteggio(x) {
   const sbaglio = x.linea_spostata ? `il bookmaker mette la linea centrale a ${String(x.linea_book).replace(".", ",")}, gli attesi sono ${f2(x.attesi)}${x.linea_pin != null ? ` (Pinnacle ${String(x.linea_pin).replace(".", ",")})` : ""}`
                 : x.fuori_linea ? "paga almeno il 12% più di tutti gli altri bookmaker" : "quota oltre il 40% sopra la reale, verifica";
   const motivo = {errore: `ERRORE DI LINEA CONFERMATO: ${sbaglio}. Rispetta anche le regole di una Forte o Buona (nel backtest: ROI +36%)`,
-    errprova: `ERRORE IN PROVA: ${sbaglio}. ${oreAlla(x) < ORE_TARDI ? "Mancano poche ore alla partita" : x.fonti !== "P" && x.fonti !== "PE" ? "Pinnacle non quota la partita (nel backtest: ROI −4%)" : "Non rispetta le regole di una Forte o Buona (nel backtest: ROI +4%)"}`,
+    errprova: `ERRORE IN PROVA: ${sbaglio}. ${IN_PROVA.includes(x.mercato) ? "Handicap e 1X2 corner non sono ancora verificati (nel backtest gli errori hanno CLV +10%, ma su sole 26 giocate)" : oreAlla(x) < ORE_TARDI ? "Mancano poche ore alla partita" : x.fonti !== "P" && x.fonti !== "PE" ? "Pinnacle non quota la partita (nel backtest: ROI −4%)" : "Non rispetta le regole di una Forte o Buona (nel backtest: ROI +4%)"}`,
     forte: "FORTE: Pinnacle quota la linea, valore ≥ 12% e attesi a favore (nel backtest: ROI +32%)",
     buona: x.fonti === "PE" ? "BUONA: Pinnacle esteso (linea non quotata da Pinnacle) e linea oltre 0,5 corner dagli attesi (nel backtest: ROI +17%)"
                             : "BUONA: Pinnacle quota la linea e la linea è oltre 0,5 corner dagli attesi (nel backtest: ROI +26%)",
-    limite: daProvare(x) ? "AL LIMITE – DA PROVARE: Pinnacle non quota la partita, ma la linea è oltre 0,5 corner dagli attesi (nel backtest circa +22% su meno di 20 giocate: da verificare in prova)"
+    limite: IN_PROVA.includes(x.mercato) ? "AL LIMITE: handicap e 1X2 corner non sono ancora verificati (nel backtest, senza errore di linea, CLV circa zero)" : daProvare(x) ? "AL LIMITE – DA PROVARE: Pinnacle non quota la partita, ma la linea è oltre 0,5 corner dagli attesi (nel backtest circa +22% su meno di 20 giocate: da verificare in prova)"
           : x.fonti !== "P" && x.fonti !== "PE" ? "AL LIMITE: Pinnacle non quota la partita (non verificato dal backtest)"
           : x.fonti === "PE" && x.quota / x.reale - 1 >= 0.12 ? "AL LIMITE: Pinnacle esteso con valore alto ma linea vicina agli attesi (nel backtest non rende)" : x.margine != null && x.margine <= LIMITE ? "AL LIMITE: valore sotto 12% e linea entro 0,5 corner dagli attesi" : "AL LIMITE: scontri diretti contro o partita troppo vicina",
     vicina: "DA CONTROLLARE: sopra la quota reale ma sotto il vantaggio minimo"}[x.liv] || "";
@@ -1401,20 +1412,57 @@ def nb_pmf(mu, r, kmax=45):
                      + r * math.log(p) + k * math.log(1 - p)) for k in range(kmax)]
 
 
+# Handicap e 1X2: chi batte più corner ne toglie all'altra squadra (correlazione −0,19 su 4.307 partite), quindi la
+# differenza varia più di quanto direbbero due conteggi indipendenti: 1,22 volte (1,21 gen-mag, 1,23 ago-dic 2026).
+VAR_DIFF = 1.22
+
+
+def r_larga(mu, r):
+    return mu * mu / max(VAR_DIFF * (mu + mu * mu / r) - mu, 0.05)
+
+
+def distr_diff(mc_, rc, mt_, rt):
+    """Probabilità di ogni differenza (corner casa − corner ospite), da −44 a +44."""
+    import numpy as np
+    d = np.convolve(nb_pmf(mc_, r_larga(mc_, rc)), nb_pmf(mt_, r_larga(mt_, rt))[::-1])
+    return d / d.sum()
+
+
+def diff_pinnacle(linee, mod):
+    """Pinnacle esteso per handicap e 1X2: attesi casa/ospite che riproducono il suo handicap più centrale
+    (la somma resta quella del modello). Nel backtest: errore medio 1,1 punti su 11.046 linee Pinnacle."""
+    migliore = None
+    for linea, lati in linee.items():
+        pin = prob_pinnacle(lati)
+        if pin and "casa" in pin and (migliore is None or abs(pin["casa"] - 0.5) < abs(migliore[1] - 0.5)):
+            migliore = (float(linea), pin["casa"])
+    if not migliore or not mod:
+        return None
+    (mc_, rc, mt_, rt, _), (L, p) = mod, migliore
+    tot = mc_ + mt_
+    lo, hi = -tot + 1, tot - 1
+    for _ in range(20):
+        d = (lo + hi) / 2
+        if prob_modello("corner_hcp", L, (tot + d) / 2, rc, (tot - d) / 2, rt)["casa"] < p:
+            lo = d
+        else:
+            hi = d
+    d = (lo + hi) / 2
+    return [round((tot + d) / 2, 3), round((tot - d) / 2, 3), rc, rt]
+
+
 def prob_modello(merc, linea, mc_, rc, mt_, rt):
     """Probabilità del modello per ogni esito della linea."""
     if merc in ("corner", "corner_casa", "corner_ospite"):
         mu, r = {"corner": (mc_ + mt_, None), "corner_casa": (mc_, rc), "corner_ospite": (mt_, rt)}[merc]
         return None if r is None else {"over": nb_over(linea, mu, r), "under": 1 - nb_over(linea, mu, r)}
-    pc, pt = nb_pmf(mc_, rc), nb_pmf(mt_, rt)
+    if merc not in ("corner_1x2", "corner_hcp"):
+        return None
+    dist = distr_diff(mc_, rc, mt_, rt)
     if merc == "corner_1x2":
-        p1 = sum(pc[a] * pt[b] for a in range(len(pc)) for b in range(len(pt)) if a > b)
-        px = sum(pc[a] * pt[a] for a in range(min(len(pc), len(pt))))
-        return {"1": p1, "X": px, "2": max(1 - p1 - px, 1e-4)}
-    if merc == "corner_hcp":
-        pcasa = sum(pc[a] * pt[b] for a in range(len(pc)) for b in range(len(pt)) if a + linea > b)
-        return {"casa": pcasa, "ospite": 1 - pcasa}
-    return None
+        return {"1": float(dist[45:].sum()), "X": float(dist[44]), "2": float(dist[:44].sum())}
+    pcasa = float(sum(q for k, q in enumerate(dist) if k - 44 + linea > 0))
+    return {"casa": pcasa, "ospite": 1 - pcasa}
 
 
 PESI = {"pinnacle": 0.60, "italiani": 0.25, "modello": 0.15}   # quota reale unica: media pesata
@@ -1560,7 +1608,8 @@ def linee_centrali(linee):
     for b in libri:
         migliore = None
         for linea, lati in linee.items():
-            o, u = (lati.get("over") or {}).get(b), (lati.get("under") or {}).get(b)
+            o = (lati.get("over") or lati.get("casa") or {}).get(b)
+            u = (lati.get("under") or lati.get("ospite") or {}).get(b)
             if o and u and o > 1 and u > 1:
                 po = (1 / o) / (1 / o + 1 / u)
                 if migliore is None or abs(po - 0.5) < abs(migliore[1] - 0.5):
@@ -1591,8 +1640,13 @@ def trova_segnalazioni(prossime, campionati, stato, bc, bt):
             if f is not None:
                 mod = (float(np.exp(mc.matrice(f, "c") @ bc)[0]), c["r_casa"],
                        float(np.exp(mc.matrice(f, "t") @ bt)[0]), c["r_osp"], c["r_tot"])
+        pin_diff = diff_pinnacle(p["corner"].get("corner_hcp") or {}, mod)
+        if pin_diff:
+            for m_ in ("corner_hcp", "corner_1x2"):
+                if m_ in p["corner"]:
+                    p.setdefault("pin_mu", {})[m_] = pin_diff
         for merc, linee in p["corner"].items():
-            centrali = linee_centrali(linee) if merc in ("corner", "corner_casa", "corner_ospite") else {}
+            centrali = linee_centrali(linee) if merc != "corner_1x2" else {}
             r_m = {"corner": "r_tot", "corner_casa": "r_casa", "corner_ospite": "r_osp"}.get(merc)
             mu_pe = mu_pinnacle(linee, c[r_m]) if (r_m and c is not None) else None
             if mu_pe:
@@ -1619,6 +1673,8 @@ def trova_segnalazioni(prossime, campionati, stato, bc, bt):
                 if mu_pe:
                     po_ = nb_over(L, mu_pe, c[r_m])
                     pe = {"over": po_, "under": 1 - po_}
+                elif pin_diff and merc in ("corner_hcp", "corner_1x2"):
+                    pe = prob_modello(merc, L, pin_diff[0], pin_diff[2], pin_diff[1], pin_diff[3])
                 probs, fonti = quota_reale(lati, p_mod, pe)
                 if not probs:
                     continue
@@ -1642,6 +1698,10 @@ def trova_segnalazioni(prossime, campionati, stato, bc, bt):
                         linea_spostata = (lb is not None and mu_m is not None and abs(lb - mu_m) >= 1.0
                                           and (lp is None or abs(lb - lp) >= 1.0)
                                           and ((lato == "over" and mu_m > lb) or (lato == "under" and mu_m < lb)))
+                        if merc == "corner_hcp" and mod and lb is not None:
+                            d_ = mod[0] - mod[2] + lb     # quanto gli attesi superano l'handicap centrale del bookmaker
+                            linea_spostata = (abs(d_) >= 1.0 and (lp is None or abs(lb - lp) >= 1.0)
+                                              and (d_ > 0) == (lato == "casa"))
                         cons = prob_consenso(lati, escludi=book)
                         pin_ok = bool(pin and lato in pin and q * pin[lato] > 1)
                         it_ok = bool(cons and lato in cons and q * cons[lato] > 1)
@@ -1703,6 +1763,9 @@ def livello_reg(x, ora):
     else:
         liv = "limite"
     ore = (datetime.fromisoformat(x["inizio"].replace("Z", "+00:00")) - ora).total_seconds() / 3600
+    if x["mercato"] in MERCATI_IN_PROVA and liv in ("forte", "buona"):
+        # backtest su 4.307 partite: senza errore di linea CLV circa zero, con errore CLV +10% ma solo 26 giocate
+        return "errprova" if x.get("linea_spostata") or x.get("fuori_linea") else "limite"
     if ore < ORE_TARDI and liv in ("forte", "buona"):
         return "tardiva"        # Forte o Buona a meno di 8 ore: categoria a parte, solo per i conteggi
     if x.get("linea_spostata") or x.get("fuori_linea"):
@@ -1743,8 +1806,8 @@ def esito_reg(merc, lato, linea, cc, ct):
 # TELEGRAM_TOKEN + TELEGRAM_CHAT_ID (bot Telegram). Senza secret non fa nulla.
 # ---------------------------------------------------------------------------
 LIVELLI_NOTIFICA = ("errore", "forte", "buona")
-# Senza conferma nel backtest (24/12/2026, 786 partite: handicap 6 giocate, CLV +0,5%): si annotano nei Conteggi,
-# ma niente notifica e non occupano lo stake massimo della partita. Da togliere qui se il backtest completo regge.
+# Backtest 25/12/2026 (4.307 partite): handicap 22 giocate ROI +2%, 1X2 59 giocate ROI +8%. Troppo poco per giocarli:
+# si annotano nei Conteggi come "in prova" o "al limite", senza notifica e senza occupare lo stake della partita.
 MERCATI_IN_PROVA = ("corner_hcp", "corner_1x2")
 NOTIFICHE = []
 SITO = "https://leonardosettimelli.github.io/calcolatore-corner/"
@@ -1870,7 +1933,7 @@ def aggiorna_registro(segnalazioni, prossime, partite, ora):
             if gia + stake > MAX_PARTITA:
                 stake = max(0.0, math.floor((MAX_PARTITA - gia) * 4) / 4)   # 0 = oltre il limite: annotata ma non giocata
         dati = {"livello": liv, "book": x["bookmaker"], "quota": x["quota"], "reale": x["reale"],
-                "stake": stake, "visto": ora.isoformat(timespec="minutes")}
+                "stake": stake, "visto": ora.isoformat(timespec="minutes"), "fonti": x["fonti"], "margine": x["margine"]}
         if v:
             v.update(dati, prima=v.get("prima") or v["livello"])
             saliti += 1
@@ -1897,6 +1960,8 @@ def aggiorna_registro(segnalazioni, prossime, partite, ora):
         if prob is None and pm and v["mercato"] in ("corner", "corner_casa", "corner_ospite"):
             po = nb_over(float(v["linea"]), pm[0], pm[1])
             prob = po if v["lato"] == "over" else 1 - po
+        elif prob is None and pm:
+            prob = prob_modello(v["mercato"], float(v["linea"]), pm[0], pm[2], pm[1], pm[3]).get(v["lato"])
         if prob:
             v["pin_ch"] = round(1 / prob, 3)
             v["clv"] = round(v["quota"] * prob - 1, 4)
