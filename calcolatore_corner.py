@@ -500,7 +500,7 @@ TEMPLATE = r'''<!DOCTYPE html>
     <div class="car" id="c-graf" tabindex="0" role="group" aria-label="Grafici per metodo, scorri di lato"></div>
   </section>
   <section class="card"><h2>Cartellini in prova</h2>
-    <p class="hint" style="margin:0 0 8px">Non sono da giocare: servono a verificare il metodo: quota sopra quella giusta di Pinnacle e d'accordo con i nostri attesi (1 stake ciascuna, giallo 1 e rosso 2). Nessuna notifica.</p>
+    <p class="hint" style="margin:0 0 8px">Non sono da giocare: servono a verificare il metodo: quota tra 1,60 e 3,00, almeno l'8% sopra quella giusta di Pinnacle, nelle ultime 24 ore (1 stake ciascuna, giallo 1 e rosso 2). Nessuna notifica.</p>
     <div id="cart-tot"></div>
     <p class="hint" id="cart-no" style="margin:4px 0 0"></p>
     <details style="margin-top:8px"><summary>Vedi le giocate annotate</summary><div id="cart-lista" style="margin-top:8px"></div></details>
@@ -1289,16 +1289,16 @@ function disegnaConteggi() {
 }
 // filtri a pulsanti dei Conteggi
 function disegnaCartellini() {
-  const tutte = DATI.cartellini || [], v = tutte.filter(r => r.accordo !== false), no = tutte.filter(r => r.accordo === false), ch = v.filter(r => r.esito === "vinta" || r.esito === "persa"), pr = ch.reduce((a, r) => a + r.profitto, 0), vi = ch.filter(r => r.esito === "vinta").length;
+  const tutte = DATI.cartellini || [], alta = r => r.alta ?? r.quota > 3, v = tutte.filter(r => !alta(r)), no = tutte.filter(alta), ch = v.filter(r => r.esito === "vinta" || r.esito === "persa"), pr = ch.reduce((a, r) => a + r.profitto, 0), vi = ch.filter(r => r.esito === "vinta").length;
   const nome = {cart: "totali", cart_casa: "casa", cart_ospite: "ospite"};
   $("cart-tot").innerHTML = ch.length ? `<b class="${pr > 0 ? "pos" : pr < 0 ? "neg" : ""}">${piuMeno(pr)} u</b> · ROI ${piuMeno(pr / ch.length * 100, 1)}% · ${vi} vinte su ${ch.length} · ${v.length - ch.length} in attesa` : v.length ? `${v.length} in attesa, nessuna chiusa` : "Ancora nessuna giocata annotata.";
   const nc = no.filter(r => r.esito === "vinta" || r.esito === "persa"), np = nc.reduce((a, r) => a + r.profitto, 0);
-  $("cart-no").textContent = no.length ? `Per confronto, scartate perché gli attesi sono contrari: ${no.length}${nc.length ? `, ROI ${piuMeno(np / nc.length * 100, 1)}% su ${nc.length} chiuse` : ""}.` : "";
+  $("cart-no").textContent = no.length ? `Per confronto, quote alte (da 3 a 5): ${no.length}${nc.length ? `, ROI ${piuMeno(np / nc.length * 100, 1)}% su ${nc.length} chiuse` : ""}.` : "";
   $("cart-lista").innerHTML = v.map(r => { const d = new Date(r.inizio); return `<div class="reg"><div>
     <b>${r.lato === "over" ? "Over" : "Under"} ${String(r.linea).replace(".", ",")} · Cartellini ${nome[r.mercato]}${r.mercato === "cart_casa" ? " " + esc(r.casa) : r.mercato === "cart_ospite" ? " " + esc(r.trasferta) : ""}</b><br>
     <span class="s">${d.toLocaleDateString("it-IT", {day: "2-digit", month: "2-digit"})} ${d.toLocaleTimeString("it-IT", {hour: "2-digit", minute: "2-digit"})} · ${esc(r.casa)} - ${esc(r.trasferta)} · ${esc(r.campionato)}</span></div>
     <div class="dx"><span class="esito ${r.esito === "vinta" || r.esito === "persa" ? r.esito : r.esito ? "altro" : "attesa"}">${r.esito === "vinta" ? "Vinta" : r.esito === "persa" ? "Persa" : r.esito ? "Risultato non trovato" : "In attesa"}${r.esito === "vinta" || r.esito === "persa" ? " " + piuMeno(r.profitto) + " u" : ""}</span><br>
-    <span class="s">${BOOK[r.book] || esc(r.book)} @ <b>${f2(r.quota)}</b> · giusta ${f2(r.reale)}${r.attesi != null ? ` · attesi ${f2(r.attesi)}` : ""}${r.cartellini ? ` · finiti ${r.cartellini[0]}-${r.cartellini[1]}` : ""}</span></div></div>`; }).join("");
+    <span class="s">${BOOK[r.book] || esc(r.book)} @ <b>${f2(r.quota)}</b> · giusta ${f2(r.reale)}${r.attesi != null ? ` · attesi ${f2(r.attesi)}${r.accordo == null ? "" : r.accordo ? " (d'accordo)" : " (contrari)"}` : ""}${r.cartellini ? ` · finiti ${r.cartellini[0]}-${r.cartellini[1]}` : ""}</span></div></div>`; }).join("");
 }
 const cf = {periodo: "0", mie: "", stato: "", liv: ""};
 function grafico(nome, rr, min, max) {
