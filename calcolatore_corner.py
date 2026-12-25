@@ -354,6 +354,10 @@ TEMPLATE = r'''<!DOCTYPE html>
   .cl-b i.bt, .cl-leg i.bt { background: var(--muted); opacity: .45; } .cl-b i.vv, .cl-leg i.vv { background: var(--accent); }
   .cl-v { font-size: 12px; color: var(--ink); } .cl-leg { display: flex; gap: 16px; font-size: 12px; color: var(--muted); } .cl-leg i { display: inline-block; width: 14px; height: 10px; border-radius: 3px; margin-right: 5px; }
   @media (max-width: 800px) { #c-class { grid-template-columns: minmax(0, 1fr); } .cl-r { grid-template-columns: 26px minmax(0, 1fr) 138px; } }
+  .reg.apribile { cursor: pointer; } .reg.apribile:hover { background: var(--bg); } .reg.apribile:focus-visible { outline: 2px solid var(--accent); }
+  .vai { font-size: 12px; font-weight: 600; color: var(--accent); }
+  a.apri { display: block; width: fit-content; margin: 4px 0 8px auto; padding: 7px 12px; min-height: 36px; box-sizing: border-box; border: 1px solid var(--accent); border-radius: 8px; font-size: 13px; font-weight: 700; color: var(--accent); text-decoration: none; }
+  a.apri:hover { background: var(--accent); color: #fff; } @media (max-width: 600px) { .reg a.apri { margin-left: 0; } }
   /* due gruppi netti: Da giocare (verde pieno) e In test (grigio tratteggiato) */
   .badge-l.cartellini, .occ.cartellini, .riass .cartellini, .giorni i.cartellini { background: #6d5ba3; color: #fff; }
   .badge-l.test { background: transparent; color: var(--muted); border: 1px dashed var(--muted); }
@@ -830,7 +834,7 @@ function mostraOccPartita() {
   box.hidden = false;
   const boxCart = cart.map(x => `<div class="op cartellini"><span class="badge-l cartellini">Cartellini</span>
       <span><span class="g">${esc(etichetta(x, x))} · ${NOME_M[x.mercato]}</span><br><span class="s">giusta ${f2(x.reale)} · gioca da ${f2(minCart(x))} in su</span></span>
-      <span class="q">${BOOK[x.book] || esc(x.book)} ${f2(x.quota)}<br><span class="stake">¼ di stake</span></span></div>`).join("");
+      <span class="q">${BOOK[x.book] || esc(x.book)} ${f2(x.quota)}<br><span class="stake">¼ di stake</span></span></div>${apriBook(x.i, x.mercato, x.linea, x.lato, x.book)}`).join("");
   if (!el.length) {
     box.innerHTML = `<h3>Da giocare in questa partita</h3>` + (boxCart || `<p class="hint" style="margin:0">Niente da giocare in questa partita.</p>`);
     return;
@@ -846,7 +850,7 @@ function mostraOccPartita() {
       <span><span class="g">${esc(etichetta(x, p))} · ${NOME_M[x.mercato]}${esc(squadra)}</span><br>
         <span class="s">reale ${f2(x.reale)} · valore +${Math.round((x.quota / x.reale - 1) * 100)}%${x.margine != null ? ` · ${x.margine > 0 ? "+" : ""}${f2(x.margine)} corner dagli attesi` : ""}</span></span>
       <span class="q">${BOOK[x.bookmaker] || esc(x.bookmaker)} ${f2(x.quota)}<br><span class="stake">${puntata(x).nome}</span></span>
-    </button>`;
+    </button>${apriBook(x.i, x.mercato, x.linea, x.lato, x.bookmaker)}`;
   }).join("") + boxCart;
   box.querySelectorAll("button.op").forEach(b => b.addEventListener("click", () => {
     const x = el[+b.dataset.k];
@@ -1180,8 +1184,15 @@ const REG = (() => {
     ...(DATI.cartellini || []).map(r => quarto(r, (r.alta ?? r.quota > 3) ? "tcart" : "cartellini", ["cart", r.campionato, r.casa, r.trasferta, r.inizio.slice(0, 10)].join("|"))),
     ...(DATI.prove || []).map(r => quarto(r, r.mercato === "corner_1x2" ? "t1x2" : "thcp", ["test", r.mercato, r.campionato, r.casa, r.trasferta, r.inizio.slice(0, 10)].join("|")))];
 })();
+const indicePartita = r => DATI.prossime.findIndex(p => p.campionato === r.campionato && p.casa === r.casa && p.trasferta === r.trasferta && p.inizio.slice(0, 10) === r.inizio.slice(0, 10));
+// link al bookmaker: carrello già pronto se il bookmaker lo offre, altrimenti la pagina della partita
+function apriBook(i, mercato, linea, lato, book) {
+  const p = DATI.prossime[i]; if (!p) return "";
+  const sl = p.slip?.[`${mercato}|${linea}|${lato}|${book}`], u = sl || p.link?.[book];
+  return u && /^https:\/\//.test(u) ? `<a class="apri" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${sl ? "Scommessa su" : "Apri"} ${BOOK[book] || esc(book)}${book === "betaland.it" ? " (campionato)" : ""} ↗</a>` : "";
+}
 const aperte = l => REG.filter(r => r.livello === l && !r.esito && new Date(r.inizio) > Date.now()).sort((a, b) => a.inizio.localeCompare(b.inizio))
-  .map(r => ({...r, liv: l, i: DATI.prossime.findIndex(p => p.campionato === r.campionato && p.casa === r.casa && p.trasferta === r.trasferta && p.inizio.slice(0, 10) === r.inizio.slice(0, 10))}));
+  .map(r => ({...r, liv: l, i: indicePartita(r)}));
 const cartAperti = () => aperte("cartellini");
 function disegnaSegnalazioni() {
   DIFF = parseFloat($("f-diff").value); EV = parseFloat($("f-ev").value) / 100;
@@ -1209,14 +1220,14 @@ function disegnaSegnalazioni() {
       <span class="s">${quando} · ${esc(x.partita)}${oreAlla(x) < ORE_TARDI ? ` · <b class="tardi">tra ${Math.max(0, Math.round(oreAlla(x)))} h</b>` : ""}</span><br>
       <span class="s"><b>prob. ${Math.round(x.prob * 100)}%</b> · reale ${f2(x.reale)}${att}</span></span>
       ${destra}
-    </button>`;
+    </button>${apriBook(x.i, x.mercato, x.linea, x.lato, x.bookmaker)}`;
   };
   // riga di una giocata letta dal registro (cartellini e metodi in test)
   const voceReg = r => { const d = new Date(r.inizio), sq = r.mercato === "cart_casa" ? ` (${r.casa})` : r.mercato === "cart_ospite" ? ` (${r.trasferta})` : "";
     return `<button class="segn liv-${r.liv}" data-i="${r.i}" data-mk="${r.mercato}"><span><span class="g">${esc(etichetta(r, r))} · ${NOME_M[r.mercato]}${esc(sq)}</span><br>
       <span class="s">${GIORNI[d.getDay()].slice(0, 3)} ${d.getDate()}/${d.getMonth() + 1} ${d.toLocaleTimeString("it-IT", {hour: "2-digit", minute: "2-digit"})} · ${esc(r.casa)} - ${esc(r.trasferta)}</span><br>
       <span class="s">giusta ${f2(r.reale)}${r.attesi != null ? ` · attesi ${f2(r.attesi)}` : ""}${r.liv === "cartellini" ? ` · <b>gioca da ${f2(minCart(r))} in su</b>` : ""}</span></span>
-      <span class="d">${BOOK[r.book] || esc(r.book)} ${f2(r.quota)}${r.liv === "cartellini" ? `<br><span class="stake">¼ di stake</span>` : ""}</span></button>`; };
+      <span class="d">${BOOK[r.book] || esc(r.book)} ${f2(r.quota)}${r.liv === "cartellini" ? `<br><span class="stake">¼ di stake</span>` : ""}</span></button>${r.liv === "cartellini" ? apriBook(r.i, r.mercato, r.linea, r.lato, r.book) : ""}`; };
   const metodo = (l, n, corpo) => `<div class="metodo ${CLS_REG[l]}"><div class="met-t"><span class="badge-l ${CLS_REG[l]}">${NOME_REG[l]}</span> ${infoLiv(l)}<b class="met-n">${n}</b></div>
     <p class="met-d">${COSA[l]}<br><small>${NOTA[l]}</small></p>${corpo}</div>`;
   const testa = (g, n) => `<div class="sez-t ${g}"><b>${TITOLO[g]}</b><b>${n}</b><span>${SOTTO[g]}</span></div>`;
@@ -1360,17 +1371,17 @@ function disegnaConteggi() {
   $("c-n").textContent = `· ${lista.length}`;
   if (!reg.length) { $("c-lista").innerHTML = `<p class="hint">Ancora nessun segnale annotato: il registro parte dal prossimo aggiornamento del sito.</p>`; return; }
   $("c-lista").innerHTML = lista.map(r => {
-    const d = new Date(r.inizio), p = {casa: r.casa, trasferta: r.trasferta};
+    const d = new Date(r.inizio), p = {casa: r.casa, trasferta: r.trasferta}, i = r.esito || d <= Date.now() ? -1 : indicePartita(r);
     const squadra = r.mercato === "corner_casa" || r.mercato === "cart_casa" ? " " + r.casa : r.mercato === "corner_ospite" || r.mercato === "cart_ospite" ? " " + r.trasferta : "";
     const es = !r.esito ? `<span class="esito attesa">In attesa</span>`
       : r.esito === "vinta" || r.esito === "persa" ? `<span class="esito ${r.esito}">${r.esito === "vinta" ? "Vinta" : "Persa"} ${piuMeno(r.profitto)} u</span>`
       : `<span class="esito altro">${r.esito === "rimborsata" ? "Rimborsata" : "Risultato non trovato"}</span>`;
-    return `<div class="reg"><div><span class="badge-l ${CLS_REG[r.livello]}" style="margin:0 0 4px">${NOME_REG[r.livello]}</span>${TEST.includes(r.livello) ? ` <small class="s">in test, non giocare</small>` : ""}<br>
+    return `<div class="reg ${i >= 0 ? "apribile" : ""}" ${i >= 0 ? `data-i="${i}" data-mk="${r.mercato}" data-key="${esc(r.linea)}" role="link" tabindex="0" aria-label="Apri ${esc(r.casa)} - ${esc(r.trasferta)}"` : ""}><div><span class="badge-l ${CLS_REG[r.livello]}" style="margin:0 0 4px">${NOME_REG[r.livello]}</span>${TEST.includes(r.livello) ? ` <small class="s">in test, non giocare</small>` : ""}<br>
       <b>${esc(etichetta(r, p))} · ${NOME_M[r.mercato]}${esc(squadra)}</b><br>
-      <span class="s">${d.toLocaleDateString("it-IT", {day: "2-digit", month: "2-digit"})} ${d.toLocaleTimeString("it-IT", {hour: "2-digit", minute: "2-digit"})} · ${esc(r.casa)} - ${esc(r.trasferta)} · ${esc(r.campionato)}</span></div>
+      <span class="s">${d.toLocaleDateString("it-IT", {day: "2-digit", month: "2-digit"})} ${d.toLocaleTimeString("it-IT", {hour: "2-digit", minute: "2-digit"})} · ${esc(r.casa)} - ${esc(r.trasferta)} · ${esc(r.campionato)}</span>${i >= 0 ? `<br><span class="vai">Vedi la partita ›</span>` : ""}</div>
       <div class="dx">${es}<br><span class="s">${BOOK[r.book] || r.book} @ <b>${f2(r.quota)}</b> · ${r.stake ? NOME_STAKE[r.stake] || numIt(r.stake) + " u" : "<b>non giocata</b>: oltre 1½ stake sulla partita"}</span>${r.corner ? `<br><span class="s">corner ${r.corner[0]}-${r.corner[1]}</span>` : ""}${r.cartellini ? `<br><span class="s">cartellini ${r.cartellini[0]}-${r.cartellini[1]}</span>` : ""}
         ${r.clv != null ? `<br><span class="s ${r.clv > 0 ? "pos" : "neg"}">CLV ${piuMeno(r.clv * 100, 1)}%</span> <span class="s">(Pinnacle ${f2(r.pin_ch)})</span>` : ""}
-        <div class="mia-box">${mie[r.k] ? `<button class="mia on" data-k="${esc(r.k)}">✓ Giocata</button> a <input class="mia-q" data-k="${esc(r.k)}" inputmode="decimal" value="${String(mie[r.k].q).replace(".", ",")}">`
+        ${i >= 0 && GIOCO.includes(r.livello) ? apriBook(i, r.mercato, r.linea, r.lato, r.book) : ""}<div class="mia-box">${mie[r.k] ? `<button class="mia on" data-k="${esc(r.k)}">✓ Giocata</button> a <input class="mia-q" data-k="${esc(r.k)}" inputmode="decimal" value="${String(mie[r.k].q).replace(".", ",")}">`
           : TEST.includes(r.livello) ? "" : `<button class="mia" data-k="${esc(r.k)}">Segna come giocata</button>`}</div></div></div>`;
   }).join("") || `<p class="hint">Nessun segnale con questi filtri.</p>`;
 }
@@ -1414,7 +1425,16 @@ function conMiaQuota(r) {
   const profitto = e === "vinta" ? r.stake * (q - 1) : e === "persa" ? -r.stake : 0;
   return {...r, quota: q, profitto, clv: r.pin_ch ? q / r.pin_ch - 1 : null};
 }
+function apriPartita(e) {
+  // clic su un segnale ancora aperto: porta alla partita in Home, sul mercato e sulla linea giusta
+  const b = e.target.closest(".reg.apribile"); if (!b || e.target.closest("a, button, input, .tip")) return;
+  vista("home"); scegli(+b.dataset.i, M_DA_CHIAVE[b.dataset.mk]);
+  const riga = M_DA_CHIAVE[b.dataset.mk] && document.querySelector(`#righe .linea[data-key="${b.dataset.key}"]`);
+  if (riga) riga.classList.add("lampo");
+}
 function avviaConteggi() {
+  $("c-lista").addEventListener("click", apriPartita);
+  $("c-lista").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches(".reg.apribile")) apriPartita(e); });
   $("c-lista").addEventListener("click", e => {
     const b = e.target.closest(".mia"); if (!b) return;
     const k = b.dataset.k, r = REG.find(x => x.k === k);
@@ -1942,6 +1962,7 @@ LIVELLI_NOTIFICA = ("errore", "forte", "buona")
 MERCATI_IN_PROVA = ("corner_hcp", "corner_1x2")
 NOTIFICHE = []
 SITO = "https://leonardosettimelli.github.io/calcolatore-corner/"
+BOOK_NOME = {"snai.it": "Snai", "eurobet.it": "Eurobet", "goldbet.it": "Goldbet", "betaland.it": "Betaland"}
 PROVE = []            # giocate in test su 1X2 e handicap, per la pagina
 NOME_NOT = {"cartellini": "CARTELLINI", "forte": "★ FORTE", "buona": "BUONA", "errore": "★ ERRORE DI LINEA", "errprova": "ERRORE IN PROVA", "limite": "AL LIMITE", "prova": "DA PROVARE"}
 STAKE_NOT = {1.0: "stake intero", 0.75: "¾ di stake", 0.5: "½ stake", 0.25: "¼ di stake", 0.0: "oltre 1½ stake sulla partita: non giocarla"}
@@ -1981,7 +2002,15 @@ def testo_notifica(v, altre=()):
     return titolo, corpo
 
 
-def invia_notifiche(registro=()):
+def link_giocata(v, prossime):
+    """Link al bookmaker per una giocata: carrello già pronto se c'è, altrimenti la pagina della partita."""
+    for p in prossime:
+        if (p["campionato"], p["casa"], p["trasferta"], p["inizio"][:10]) == (v["campionato"], v["casa"], v["trasferta"], v["inizio"][:10]):
+            return (p.get("slip") or {}).get(f"{v['mercato']}|{v['linea']}|{v['lato']}|{v['book']}") or (p.get("link") or {}).get(v["book"])
+    return None
+
+
+def invia_notifiche(registro=(), prossime=()):
     import urllib.request, urllib.parse
     if os.environ.get("NOTIFICA_TEST") == "1":
         # prova dal pulsante "Run workflow": usa il miglior segnale ancora da giocare, scritto come una notifica vera
@@ -2008,6 +2037,7 @@ def invia_notifiche(registro=()):
     inviate = 0
     for v, *altre in list(gruppi.values())[:15]:
         titolo, corpo = testo_notifica(v, altre)
+        lk = link_giocata(v, prossime)
         if v.get("prova"):
             nome = {"errore": "errore di linea confermato", "errprova": "errore in prova", "forte": "forte", "buona": "buona", "limite": "al limite", "prova": "da provare"}
             titolo = f"PROVA · {titolo}"
@@ -2015,11 +2045,12 @@ def invia_notifiche(registro=()):
         try:
             if topic:
                 dati = json.dumps({"topic": topic, "title": titolo, "message": corpo, "click": SITO, "tags": ["soccer"],
-                                   "priority": 4 if v["livello"] in ("errore", "forte") else 3}).encode()
+                                   "priority": 4 if v["livello"] in ("errore", "forte") else 3,
+                                   **({"actions": [{"action": "view", "label": f"Apri {BOOK_NOME.get(v['book'], v['book'])}", "url": lk}]} if lk else {})}).encode()
                 urllib.request.urlopen(urllib.request.Request("https://ntfy.sh/", data=dati, method="POST",
                                                               headers={"Content-Type": "application/json"}), timeout=15)
             if tg and chat:
-                dati = urllib.parse.urlencode({"chat_id": chat, "text": f"{titolo}\n{corpo}\n{SITO}"}).encode()
+                dati = urllib.parse.urlencode({"chat_id": chat, "text": f"{titolo}\n{corpo}\n{lk or SITO}"}).encode()
                 urllib.request.urlopen(f"https://api.telegram.org/bot{tg}/sendMessage", data=dati, timeout=15)
             inviate += 1
         except Exception as e:
@@ -2235,7 +2266,7 @@ def main():
     for p in prossime:
         p.pop("cart", None)          # alla pagina bastano le giocate annotate
     try:
-        invia_notifiche(registro)
+        invia_notifiche(registro, prossime)
     except Exception as e:
         print(f"ATTENZIONE notifiche: {type(e).__name__}: {e}")
     dati = {"bc": list(map(float, bc)), "bt": list(map(float, bt)), "campionati": campionati,
