@@ -189,6 +189,10 @@ TEMPLATE = r'''<!DOCTYPE html>
   .stat { text-align: center; padding: 14px 8px; border-radius: 10px; background: var(--accent-soft);
           border: 2px solid transparent; color: var(--ink); font: inherit; cursor: pointer; width: 100%; }
   .stat.sel { border-color: var(--accent); }
+  #box-cart { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 12px; } #box-cart[hidden], .stat .occ[hidden], .mtab .occ[hidden] { display: none; }
+  #box-cart h3 { margin: 0 0 8px; font-size: 16px; } #box-cart h3 small { font-weight: 400; color: var(--muted); font-size: 13px; }
+  #box-cart .stat { background: color-mix(in srgb, #6d5ba3 13%, var(--card)); } #box-cart .stat .v { color: color-mix(in srgb, #6d5ba3 72%, var(--ink)); }
+  #box-cart .stat.sel, #box-cart .mtab.sel { border-color: #6d5ba3; } .mtabs.uno { grid-template-columns: 1fr; } .vtag.cartellini { background: #6d5ba3; }
   .stat .v { font-size: 30px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
   .stat .l { font-size: 13px; color: var(--muted); }
   .stat .t { font-size: 11px; color: var(--muted); margin-top: 2px; }
@@ -430,7 +434,7 @@ TEMPLATE = r'''<!DOCTYPE html>
     <p class="hint">Inserisci le quote 1X2 e Over/Under 2,5 di un qualsiasi bookmaker: dicono chi è favorito e quanti gol ci si aspetta, e migliorano molto la stima. Senza quote il calcolatore usa valori medi.</p>
   </details>
 
-  <p class="card" id="scegli-p">Scegli una partita dal calendario o un'occasione per vedere corner attesi, linee e quote.</p>
+  <p class="card" id="scegli-p">Scegli una partita dal calendario o un'occasione per vedere corner e cartellini attesi, linee e quote.</p>
   <section class="card" id="sez-attesi">
     <div class="testa-p"><div><h2 id="tp-nome"></h2><p id="tp-info"></p></div><button id="tp-torna">↑ Partite</button></div>
     <div class="grid g3 stats">
@@ -443,6 +447,16 @@ TEMPLATE = r'''<!DOCTYPE html>
       <button class="mtab" data-m="hcp"><b>Handicap corner</b><span id="mhcp">differenza corner</span><span class="occ" id="occ-hcp" hidden></span></button>
     </div>
     <p class="hint" id="info"></p>
+    <div id="box-cart" hidden>
+      <h3>Cartellini attesi <small>giallo 1 · rosso 2</small></h3>
+      <div class="grid g3 stats">
+        <button class="stat" data-m="ccasa"><div class="v" id="kc">–</div><span class="occ" id="occ-ccasa" hidden></span><div class="l" id="kcl">Cartellini casa</div><div class="t" id="kcp"></div></button>
+        <button class="stat" data-m="cosp"><div class="v" id="kt">–</div><span class="occ" id="occ-cosp" hidden></span><div class="l" id="ktl">Cartellini ospite</div><div class="t" id="ktp"></div></button>
+        <button class="stat" data-m="ctot"><div class="v" id="ktot">–</div><span class="occ" id="occ-ctot" hidden></span><div class="l">Cartellini totali</div><div class="t" id="ktotp"></div></button>
+      </div>
+      <div class="mtabs uno"><button class="mtab" data-m="c1x2"><b>1X2 cartellini</b><span>chi prende più cartellini</span></button></div>
+      <p class="hint" id="info-cart"></p>
+    </div>
   </section>
 
   <section class="card" id="sez-mercato">
@@ -603,12 +617,13 @@ function riempiSquadre() {
 let mercato = "tot", ultimo = null, attuale = null;
 const BOOK = {"snai.it": "Snai", "eurobet.it": "Eurobet", "goldbet.it": "Goldbet", "betaland.it": "Betaland"};
 const PIN = "pinnacle+30";
-const CHIAVE_M = {tot: "corner", casa: "corner_casa", osp: "corner_ospite", "1x2": "corner_1x2", hcp: "corner_hcp"};
+const CHIAVE_M = {tot: "corner", casa: "corner_casa", osp: "corner_ospite", "1x2": "corner_1x2", hcp: "corner_hcp", ctot: "cart", ccasa: "cart_casa", cosp: "cart_ospite", c1x2: "cart_1x2"};
+const diCart = () => CHIAVE_M[mercato].startsWith("cart");   // il mercato aperto è sui cartellini?
 const LIVELLI = ["", "vicina", "limite", "errprova", "buona", "forte", "errore"];
 const LIMITE = 0.5;    // linea entro 0,5 corner dagli attesi = al limite (backtest: 0,5 meglio di 0,7)
 const NOME_LIV = {cartellini: "Cartellini", errore: "★ Errore di linea", errprova: "Errore in prova", forte: "★ Forte", buona: "Buona", limite: "Al limite", vicina: "Da controllare"};
 function lineaDati(key) {
-  return attuale === null ? null : DATI.prossime[attuale].corner?.[CHIAVE_M[mercato]]?.[key] || null;
+  return attuale === null ? null : DATI.prossime[attuale][diCart() ? "cart" : "corner"]?.[CHIAVE_M[mercato]]?.[key] || null;
 }
 const PESI = {pinnacle: 1.0, italiani: 0.60, modello: 0.40};
 function probPin(l) {
@@ -616,6 +631,12 @@ function probPin(l) {
   if (Object.keys(q).length < Object.keys(l).length || Object.keys(q).length < 2) return null;
   const t = Object.values(q).reduce((a, v) => a + 1 / v, 0);
   return Object.fromEntries(Object.entries(q).map(([k, v]) => [k, (1 / v) / t]));
+}
+// 1X2 cartellini: margine di Pinnacle tolto col metodo della potenza, come nel programma che annota le giocate
+function probPotenza(l) {
+  const q = ["1", "X", "2"].map(k => l[k]?.[PIN]); if (!q.every(v => v > 1)) return null;
+  let lo = .5, hi = 3; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (q.reduce((a, v) => a + v ** -m, 0) > 1) lo = m; else hi = m; }
+  return {"1": q[0] ** -lo, X: q[1] ** -lo, "2": q[2] ** -lo};
 }
 function probItaliani(l) {
   const esiti = Object.keys(l), libri = new Set(esiti.flatMap(e => Object.keys(l[e] || {})).filter(b => b !== PIN)), stime = [];
@@ -629,10 +650,10 @@ function probItaliani(l) {
 // quota reale unica di una linea: Pinnacle + bookmaker italiani + modello
 function reale(key, pMod) {
   const l = lineaDati(key) || {};
-  const fonti = {pinnacle: Object.keys(l).length ? probPin(l) : null, italiani: Object.keys(l).length ? probItaliani(l) : null, modello: pMod};
+  const fonti = {pinnacle: Object.keys(l).length ? (mercato === "c1x2" ? probPotenza(l) : probPin(l)) : null, italiani: Object.keys(l).length ? probItaliani(l) : null, modello: pMod};
   // dal backtest: con Pinnacle si usa solo Pinnacle; se Pinnacle non quota la linea ma quota la partita,
   // "Pinnacle esteso" (corner attesi di Pinnacle); altrimenti bookmaker italiani 60% + modello 40%
-  const pm = attuale !== null ? DATI.prossime[attuale].pin_mu?.[CHIAVE_M[mercato]] : null;
+  const pm = attuale === null ? null : (diCart() ? DATI.prossime[attuale].att_cart?.pin : DATI.prossime[attuale].pin_mu)?.[CHIAVE_M[mercato]];
   if (!fonti.pinnacle && pm && "over" in pMod) {
     const po = pOver(parseFloat(key), pm[0], pm[1]);
     fonti.pinnacle = {over: po, under: 1 - po}; fonti.esteso = true;
@@ -649,7 +670,11 @@ function reale(key, pMod) {
 }
 // un lato di una linea: quota reale unica, dettaglio fonti, bookmaker in tendina e livello
 function lato(key, latoK, pMod, alLimite, dx) {
-  const R = reale(key, pMod), p = R.probs[latoK], qr = 1 / p, soglia = giocaDa(qr);
+  const R = reale(key, pMod), p = R.probs[latoK], qr = 1 / p, cart = diCart();
+  // cartellini: "gioca da" solo dove il metodo è stato provato (prezzo di Pinnacle, quota fino a 3) e la spunta solo sulla giocata segnalata
+  const minC = Math.max(qr + 0.10, qr * 1.08), soglia = !cart ? giocaDa(qr) : mercato === "c1x2" || !R.fonti.pinnacle || minC > 3 || qr * 1.4 < 1.6 ? Infinity : Math.max(minC, 1.6);
+  const gioc = cart && attuale !== null ? cartAperti().find(x => x.i === attuale && x.mercato === CHIAVE_M[mercato] && x.linea === key && x.lato === latoK) : null;
+  const buona = (b, v) => cart ? !!gioc && b === gioc.book && v >= minCart(gioc) : v >= soglia;
   const nomeLato = {over: "OVER", under: "UNDER", casa: "CASA", ospite: "OSPITE", "1": "1", X: "X", "2": "2"}[latoK];
 
   const q = (lineaDati(key) || {})[latoK] || {};
@@ -671,10 +696,10 @@ function lato(key, latoK, pMod, alLimite, dx) {
     .map(([n, f, usata]) => `<span class="fonte ${!f ? "no" : usata ? "usata" : ""}"><i>${n}</i>${f && f[latoK] ? f2(1 / f[latoK]) : "–"}</span>`).join("");
   const usataTxt = conPin ? (R.fonti.esteso ? "Pinnacle esteso" : "Pinnacle") : "60% Italiani + 40% Modello";
   const chips = Object.keys(BOOK).map(b => { if (!q[b]) return `<span class="no"><b>${BOOK[b]}</b>–</span>`;
-    const u = linkBook(attuale, CHIAVE_M[mercato], key, latoK, b), t = `<b>${BOOK[b]}</b>${f2(q[b])}${q[b] >= soglia ? " ✓" : ""}`, c = q[b] >= soglia ? "ok" : "";
+    const u = linkBook(attuale, CHIAVE_M[mercato], key, latoK, b), t = `<b>${BOOK[b]}</b>${f2(q[b])}${buona(b, q[b]) ? " ✓" : ""}`, c = buona(b, q[b]) ? "ok" : "";
     return u ? `<a class="${c}" href="${esc(u)}" target="_blank" rel="noopener noreferrer" title="${DI_CAMPIONATO.test(u) ? "Apre il campionato su " : "Apre la partita su "}${BOOK[b]}">${t} ↗</a>` : `<span class="${c}">${t}</span>`; }).join("")
     + (q[PIN] > 1 ? `<span class="pin tip" tabindex="0" data-tip="Quota di Pinnacle col suo margine, solo per confronto.\nNessun link: dall'Italia il sito di Pinnacle non si apre."><b>Pinnacle</b>${f2(q[PIN])}</span>` : "");
-  const sommario = best ? `Bookmaker · migliore <span class="${q[best] >= soglia ? "ok" : ""}">${BOOK[best]} ${f2(q[best])}${q[best] >= soglia ? " ✓" : ""}</span>`
+  const sommario = best ? `Bookmaker · migliore <span class="${buona(best, q[best]) ? "ok" : ""}">${BOOK[best]} ${f2(q[best])}${buona(best, q[best]) ? " ✓" : ""}</span>`
                         : "Bookmaker · nessuna quota";
   // quote dei bookmaker italiani sempre in vista: in verde quelle da "gioca da" in su
   const books = attuale === null ? "" : `<div class="bk-vis"><span class="fonti-t">Bookmaker</span><div class="book">${chips}</div></div>`;
@@ -685,15 +710,23 @@ function lato(key, latoK, pMod, alLimite, dx) {
     scartata = (DATI.segnalazioni || []).find(x => x.i === attuale && x.mercato === merc && x.linea === key && x.lato === latoK
                                               && passa(x, f) && x.margine != null && x.margine <= 0);
   }
-  const testa = scartata ? `<div class="vtag scart">Scartata: valore +${Math.round((scartata.quota / scartata.reale - 1) * 100)}% ma attesi contro (margine ${f2(scartata.margine)})</div>`
+  const testa = gioc ? `<div class="vtag cartellini">Cartellini · gioca ${nomeLato}<br>${BOOK[gioc.book] || esc(gioc.book)} ${f2(gioc.quota)} · da ${f2(minCart(gioc))} in su · <b>¼ di stake</b></div>` : scartata ? `<div class="vtag scart">Scartata: valore +${Math.round((scartata.quota / scartata.reale - 1) * 100)}% ma attesi contro (margine ${f2(scartata.margine)})</div>`
     : liv && liv !== "vicina"
     ? `<div class="vtag ${liv}">${NOME_LIV[liv]}${liv === "limite" && daProvare(occ) ? " – da provare" : ""} · gioca ${nomeLato} · <span class="tip" tabindex="0" data-tip="${esc(spiegaPunteggio({...occ, liv}))}">${occ.punteggio}/100 ⓘ</span>
        <br>${BOOK[occ.bookmaker] || occ.bookmaker} ${f2(occ.quota)} · valore +${Math.round((occ.quota / occ.reale - 1) * 100)}% · <b>${puntata({...occ, liv}).nome}</b></div>`
     : liv === "vicina" ? `<div class="vtag vicina">Quasi: serve ${f2(soglia)} · guarda Betaland</div>` : "";
   return {liv, lato: latoK, html: `<div class="lato ${dx ? "dx" : ""} ${liv ? "sel-" + liv : ""}">${testa}
     <div class="pinr"><span class="tit">${nomeLato} · probabilità ${Math.round(p * 100)}%</span>
-      <div class="qq"><div><span>Quota reale</span><b>${f2(qr)}</b></div><div class="gd"><span>Gioca da</span><b>${f2(soglia)}</b></div></div>
-      <div class="fonti"><span class="fonti-t">Stime <span class="tip" tabindex="0" data-tip="${esc(tipFonti(usataTxt))}">ⓘ</span></span>${det}</div></div>${books}</div>`};
+      <div class="qq"><div><span>Quota reale</span><b>${f2(qr)}</b></div><div class="gd"><span>Gioca da</span><b>${soglia < 99 ? f2(soglia) : "–"}</b></div></div>
+      <div class="fonti"><span class="fonti-t">Stime <span class="tip" tabindex="0" data-tip="${esc(cart ? tipCart(usataTxt) : tipFonti(usataTxt))}">ⓘ</span></span>${det}</div></div>${books}</div>`};
+}
+function tipCart(usata) {
+  return [`QUOTA REALE: la quota "giusta", senza il margine del bookmaker. Qui è calcolata con: ${usata}.`,
+    `GIOCA DA: almeno +0,10 e +8% sopra la quota reale di Pinnacle, fino a quota 3. "–" = qui il metodo non è stato provato, non giocare.`, ``,
+    `• Pinnacle: il più preciso, tolto il suo margine. Se c'è, conta solo lui.`,
+    `• Pinnacle est. (esteso): calcolata dai cartellini attesi di Pinnacle.`,
+    `• Italiani: media senza margine dei nostri bookmaker.`,
+    `• Modello: i nostri cartellini attesi. Servono a capire la partita, non decidono la giocata.`].join("\n");
 }
 function tipFonti(usata) {
   return [`QUOTA REALE: la quota "giusta", senza il margine del bookmaker. Qui è calcolata con: ${usata}.`,
@@ -721,7 +754,8 @@ function nbPmf(mu, r, kmax = 45) {
 }
 function righe(mu, r) {
   const base = Math.round(mu) + 0.5;
-  const linee = [-3, -2, -1, 0, 1, 2, 3].map(d => base + d).filter(x => x > 0);
+  const quotate = diCart() && attuale !== null ? Object.keys(DATI.prossime[attuale].cart?.[CHIAVE_M[mercato]] || {}).map(Number).filter(L => L % 1 === 0.5 && Math.abs(L - base) <= 5) : [];
+  const linee = [...new Set([-3, -2, -1, 0, 1, 2, 3].map(d => base + d).filter(x => x > 0).concat(quotate))].sort((a, b) => a - b);
   const princ = linee.reduce((a, L) => Math.abs(pOver(L, mu, r) - 0.5) < Math.abs(pOver(a, mu, r) - 0.5) ? L : a, linee[0]);
   return linee.map(L => {
     const pm = {over: pOver(L, mu, r), under: 1 - pOver(L, mu, r)}, n = L.toFixed(1).replace(".", ","), key = L.toFixed(1);
@@ -774,6 +808,28 @@ function righe1x2(u) {
   const liv = x.reduce((a, b) => piu(a, b.liv), "");
   return `<p class="hint" style="margin:0 0 10px">Quale squadra batte più corner (X = stesso numero). Attesi ${f2(u.muC)} contro ${f2(u.muT)}.</p>
     <div class="linea tre ${liv ? "liv-" + liv : ""}" data-key="0.0">${x.map(v => v.html).join("")}</div>`;
+}
+const attCart = m => { const a = attuale === null ? null : DATI.prossime[attuale].att_cart; return a && (a.mod?.[m] || a.pin?.[m]) || null; };
+function righe1x2Cart(a, b) {
+  // X corretta del 17%: su 8.259 partite il pareggio di cartellini esce un po' più spesso del calcolo semplice
+  const pa = nbPmf(a[0], a[1], 25), pb = nbPmf(b[0], b[1], 25); let p1 = 0, px = 0, p2 = 0;
+  pa.forEach((x, i) => pb.forEach((y, j) => { if (i > j) p1 += x * y; else if (i < j) p2 += x * y; else px += x * y; }));
+  px *= 1.175; const t = p1 + px + p2, pm = {"1": p1 / t, X: px / t, "2": p2 / t};
+  return `<div class="linea tre" data-key="0.0">${[["1", `1 · ${$("casa").value}`], ["X", "X · stesso numero"], ["2", `2 · ${$("osp").value}`]].map(([k, nome]) =>
+    `<div><div class="n" style="font-weight:700;text-align:center">${esc(nome)}</div><div style="text-align:center;font-size:12px;color:var(--muted)">modello ${Math.round(pm[k] * 100)}%</div>${lato("0.0", k, pm, false, false).html}</div>`).join("")}</div>`;
+}
+function mostraAttesiCart() {
+  const ok = !!(attCart("cart") && attCart("cart_casa") && attCart("cart_ospite")); $("box-cart").hidden = !ok;
+  if (!ok) { if (diCart()) mercato = "tot"; return; }
+  const a = DATI.prossime[attuale].att_cart;
+  for (const [id, m] of [["kc", "cart_casa"], ["kt", "cart_ospite"], ["ktot", "cart"]]) {
+    $(id).textContent = f2(attCart(m)[0]);
+    $(id + "p").textContent = !a.mod?.[m] ? "secondo Pinnacle" : a.pin?.[m] ? `Pinnacle ${f2(a.pin[m][0])}` : "cartellini attesi";
+  }
+  $("kcl").textContent = `Cartellini ${$("casa").value}`; $("ktl").textContent = `Cartellini ${$("osp").value}`;
+  $("info-cart").textContent = `${a.media ? `Media del campionato: ${f2(a.media)} cartellini a partita. ` : ""}Contano le due squadre, il campionato e chi è favorito; l'arbitro no, perché si sa troppo tardi.`;
+  const cc = cartAperti().filter(x => x.i === attuale);
+  for (const m of ["ccasa", "cosp", "ctot"]) { const n = cc.filter(x => M_DA_CHIAVE[x.mercato] === m).length, el = $("occ-" + m); el.hidden = !n; if (n) { el.className = "occ cartellini"; el.textContent = "Da giocare"; } }
 }
 function mostraH2H() {
   const sez = $("sez-h2h");
@@ -872,6 +928,7 @@ function mostraOccPartita() {
 }
 
 function mostraMercato() {
+  if (ultimo) mostraAttesiCart();
   mostraH2H();
   mostraOccPartita();
   if (typeof leggiFiltri === "function" && $("f-ord")) segnaMercati();
@@ -885,7 +942,13 @@ function mostraMercato() {
     <span><span class="badge-l buona">Buona</span> linea oltre 0,5 corner dagli attesi (Pinnacle o Pinnacle esteso)</span>
     <span><span class="badge-l vicina">Da controllare</span> non da giocare: il vantaggio è troppo piccolo</span>
     <span>A meno di 8 ore dalla partita i segnali corner spariscono (nel backtest tardi non rendono). Il <b>riquadro colorato</b> è il lato da giocare.</span></div></details>`;
-  if (mercato === "1x2" || mercato === "hcp") {
+  if (diCart()) {
+    const [nome, k] = {ctot: ["Cartellini totali", "cart"], ccasa: [`Cartellini ${$("casa").value} (squadra di casa)`, "cart_casa"], cosp: [`Cartellini ${$("osp").value} (squadra ospite)`, "cart_ospite"], c1x2: ["1X2 cartellini", ""]}[mercato];
+    const cc = attCart("cart_casa"), ct = attCart("cart_ospite"), quote = !!DATI.prossime[attuale].cart?.[CHIAVE_M[mercato]];
+    $("titolo-mercato").innerHTML = `${esc(nome)} <small>· ${k ? "attesi " + f2(attCart(k)[0]) : `${esc($("casa").value)} ${f2(cc[0])} - ${f2(ct[0])} ${esc($("osp").value)}`}</small>`;
+    $("righe").innerHTML = `<p class="hint" style="margin:0 0 10px">${quote ? "" : "Le quote dei cartellini non ci sono ancora: di solito escono negli ultimi giorni. Intanto vedi le nostre stime. "}${mercato === "c1x2" ? "Metodo ancora <b>in test</b>: guarda, ma non giocare." : "Gioca i cartellini <b>solo quando vedi il riquadro viola “Cartellini”</b>: è la giocata della notifica."}</p>` + (k ? righe(...attCart(k)) : righe1x2Cart(cc, ct));
+    $("testa-m").innerHTML = k ? `<span>OVER</span><span class="c">LINEA · PROBABILITÀ</span><span class="d">UNDER</span>` : "";
+  } else if (mercato === "1x2" || mercato === "hcp") {
     $("titolo-mercato").innerHTML = mercato === "1x2" ? `1X2 corner <small>· ${esc($("casa").value)} ${f2(u.muC)} - ${f2(u.muT)} ${esc($("osp").value)}</small>`
       : `Handicap corner <small>· differenza attesa ${(u.muC - u.muT > 0 ? "+" : "") + f2(u.muC - u.muT)} per ${esc($("casa").value)}</small>`;
     $("righe").innerHTML = leg + (mercato === "1x2" ? righe1x2(u) : righeHcp(u));
@@ -995,7 +1058,7 @@ function disegnaLista() {
 const NOME_M = {corner: "Corner totali", corner_casa: "Corner casa", corner_ospite: "Corner ospite",
                 corner_1x2: "1X2 corner", corner_hcp: "Handicap corner",
                 cart: "Cartellini totali", cart_casa: "Cartellini casa", cart_ospite: "Cartellini ospite", cart_1x2: "1X2 cartellini"};
-const M_DA_CHIAVE = {corner: "tot", corner_casa: "casa", corner_ospite: "osp", corner_1x2: "1x2", corner_hcp: "hcp"};
+const M_DA_CHIAVE = {corner: "tot", corner_casa: "casa", corner_ospite: "osp", corner_1x2: "1x2", corner_hcp: "hcp", cart: "ctot", cart_casa: "ccasa", cart_ospite: "cosp", cart_1x2: "c1x2"};
 function etichetta(x, p) {
   const sg = h => (h > 0 ? "+" : "") + String(h).replace(".", ",");
   if (x.mercato === "corner_1x2" || x.mercato === "cart_1x2") { const c = x.mercato === "cart_1x2" ? "cartellini" : "corner"; return `${x.lato} · ${x.lato === "1" ? p.casa + " più " + c : x.lato === "2" ? p.trasferta + " più " + c : "stesso numero di " + c}`; }
@@ -1354,13 +1417,14 @@ function avviaSegnalazioni() {
 
 function scegli(i, m) {
   const p = DATI.prossime[i];
+  attuale = i;
   if (m) mercato = m;
   $("camp").value = p.campionato; riempiSquadre();
   $("casa").value = p.casa; $("osp").value = p.trasferta;
   for (const k of ["q1", "qx", "q2", "qo", "qu"]) $(k).value = p[k] ? String(p[k]) : "";
   document.querySelectorAll(".partita").forEach(b => b.classList.toggle("sel", b.dataset.i === String(i)));
   calcola();
-  attuale = i; $("col-main").classList.remove("vuota"); testaPartita(); mostraMercato();
+  $("col-main").classList.remove("vuota");
   $("mc").closest(".card").scrollIntoView({behavior: "smooth", block: "start"});
 }
 
@@ -2508,13 +2572,11 @@ def main():
     except Exception as e:
         print(f"ATTENZIONE cartellini non aggiornati: {type(e).__name__}: {e}")
         cart = []
-    try:      # doppie: i segnali da giocare combinati a due a due (serve ancora p["cart"], tolto qui sotto)
+    try:      # doppie: i segnali da giocare combinati a due a due 
         doppie = aggiorna_doppie(prossime, datetime.now(timezone.utc))
     except Exception as e:
         print(f"ATTENZIONE doppie non aggiornate: {type(e).__name__}: {e}")
         doppie = []
-    for p in prossime:
-        p.pop("cart", None)          # alla pagina bastano le giocate annotate
     try:
         invia_notifiche(registro, prossime)
         invia_doppie(prossime)
