@@ -32,6 +32,7 @@ TIPI_CORNER = {"totals-corners": "corner", "teamtotals-corners-team1": "corner_c
                "teamtotals-corners-team2": "corner_ospite",
                "1x2-corners": "corner_1x2",          # chi batte più corner: 1 / X / 2
                "spreads-corners": "corner_hcp"}      # handicap corner (linea = handicap della squadra di casa)
+TIPI_CART = {"totals-bookings": "cart", "teamtotals-bookings-team1": "cart_casa", "teamtotals-bookings-team2": "cart_ospite"}
 _MERCATI = None
 GIORNI = 7
 FILE_OUT = "dati/partite_future.json"
@@ -187,13 +188,25 @@ def mercati_corner(chiave):
     return out
 
 
+def mercati_cartellini(chiave):
+    """Come mercati_corner, per i cartellini (stesse richieste dei corner: non costano nulla in più)."""
+    out = {}
+    for m in elenco_mercati(chiave):
+        if m.get("sportId") != 10 or m.get("playerProp") or m.get("period") not in ("fulltime", "result") \
+                or m.get("marketType") not in TIPI_CART or m.get("handicap") is None or float(m["handicap"]) % 1 not in (0, 0.5):
+            continue
+        out[str(m["marketId"])] = (TIPI_CART[m["marketType"]], float(m["handicap"]), m.get("period"),
+                                   {str(o["outcomeId"]): lato_corner("", o.get("outcomeName", "")) for o in m.get("outcomes", [])})
+    return out
+
+
 def quote_corner(chiave, partite):
     """Aggiunge a ogni partita le quote corner dei bookmaker italiani:
     partite[fid]['corner'][mercato]['9.5']['over'][bookmaker] = quota"""
-    info = mercati_corner(chiave)
+    info = {**mercati_corner(chiave), **mercati_cartellini(chiave)}
     attivi = {str(p["torneo"]) for p in partite.values()}      # i campionati fermi non si chiedono
     for book in BOOK_CORNER:
-        n = 0
+        n = n_cart = 0
         # Pinnacle è già stato scaricato per tutti i campionati: stessi gruppi, nessuna nuova richiesta
         ids = list(TORNEI) if any(b == book for b, _ in _QUOTE) else [t for t in TORNEI if str(t) in attivi]
         for i in range(0, len(ids), 5):
@@ -211,10 +224,11 @@ def quote_corner(chiave, partite):
                             lato = esiti.get(str(oid))
                             pr = prezzo(es.get("players")) if isinstance(es, dict) else None
                             if lato and pr and pr > 1:
-                                (p.setdefault("corner", {}).setdefault(merc, {})
+                                cart = merc.startswith("cart")
+                                (p.setdefault("cart" if cart else "corner", {}).setdefault(merc, {})
                                   .setdefault(f"{linea:.1f}", {}).setdefault(lato, {}))[bk] = pr
-                                n += 1
-        print(f"Quote corner {book}: {n}")
+                                n, n_cart = n + (not cart), n_cart + cart
+        print(f"Quote corner {book}: {n} | cartellini: {n_cart}")
 
 
 def mercati(chiave):
@@ -390,7 +404,7 @@ def main():
         risultato.append({"campionato": camp, "casa": casa, "trasferta": tras,
                           "nome": f"{p['casa_op']} - {p['trasferta_op']}", "inizio": p["inizio"],
                           **{k: p.get(k) for k in ("q1", "qx", "q2", "qo", "qu")}, "fonte": p["bookmaker"],
-                          "corner": p.get("corner", {})})
+                          "corner": p.get("corner", {}), "cart": p.get("cart", {})})
     risultato.sort(key=lambda x: x["inizio"])
     betaland_ora = None
     try:
