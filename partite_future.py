@@ -32,7 +32,8 @@ TIPI_CORNER = {"totals-corners": "corner", "teamtotals-corners-team1": "corner_c
                "teamtotals-corners-team2": "corner_ospite",
                "1x2-corners": "corner_1x2",          # chi batte più corner: 1 / X / 2
                "spreads-corners": "corner_hcp"}      # handicap corner (linea = handicap della squadra di casa)
-TIPI_CART = {"totals-bookings": "cart", "teamtotals-bookings-team1": "cart_casa", "teamtotals-bookings-team2": "cart_ospite"}
+TIPI_CART = {"totals-bookings": "cart", "teamtotals-bookings-team1": "cart_casa", "teamtotals-bookings-team2": "cart_ospite",
+             "1x2-bookings": "cart_1x2"}
 _MERCATI = None
 GIORNI = 7
 FILE_OUT = "dati/partite_future.json"
@@ -193,16 +194,31 @@ def mercati_cartellini(chiave):
     out = {}
     for m in elenco_mercati(chiave):
         if m.get("sportId") != 10 or m.get("playerProp") or m.get("period") not in ("fulltime", "result") \
-                or m.get("marketType") not in TIPI_CART or m.get("handicap") is None or float(m["handicap"]) % 1 not in (0, 0.5):
+                or m.get("marketType") not in TIPI_CART:
             continue
-        out[str(m["marketId"])] = (TIPI_CART[m["marketType"]], float(m["handicap"]), m.get("period"),
-                                   {str(o["outcomeId"]): lato_corner("", o.get("outcomeName", "")) for o in m.get("outcomes", [])})
+        segno = m["marketType"] == "1x2-bookings"      # 1X2: chi prende più cartellini, senza linea
+        if not segno and (m.get("handicap") is None or float(m["handicap"]) % 1 not in (0, 0.5)):
+            continue
+        out[str(m["marketId"])] = (TIPI_CART[m["marketType"]], 0.0 if segno else float(m["handicap"]), m.get("period"),
+                                   {str(o["outcomeId"]): lato_corner("1x2-corners" if segno else "", o.get("outcomeName", "")) for o in m.get("outcomes", [])})
     return out
 
 
 def link_sicuro(u):
     """Il link alla pagina del bookmaker, solo se è un indirizzo web vero."""
     return u if isinstance(u, str) and u.startswith("https://") and len(u) < 600 else None
+
+
+# OddsPapi per Snai dà un link al sito Sisal, che apre solo la pagina iniziale: qui la pagina del campionato su Snai
+SNAI_CAMPIONATI = {"Serie A": "serie-a", "Serie B": "serie-b", "Premier League": "inghilterra/premier-league",
+                   "Championship": "inghilterra/championship", "League One": "inghilterra/league-one", "La Liga": "spagna/liga",
+                   "Bundesliga": "germania/bundesliga", "Ligue 1": "francia/ligue-1", "Scottish Premiership": "scozia/premiership",
+                   "Jupiler League": "belgio/pro-league", "Primeira Liga": "portogallo/primeira-liga"}
+
+
+def link_snai(campionato):
+    c = SNAI_CAMPIONATI.get(campionato)
+    return "https://www.snai.it/scommesse/" + (f"quote/calcio/{c}" if c else "sport/calcio")
 
 
 def link_carrello(giocatori):
@@ -227,7 +243,7 @@ def quote_corner(chiave, partite):
                 if p is None:
                     continue
                 for bk, cont in quote_di(fx).items():
-                    lk = link_sicuro(cont.get("fixturePath"))
+                    lk = link_snai(TORNEI.get(p["torneo"])) if bk == "snai.it" else link_sicuro(cont.get("fixturePath"))
                     if lk and not bk.startswith("pinnacle"):
                         p.setdefault("link", {})[bk] = lk
                         n_link, esempio = n_link + 1, esempio or lk
