@@ -2,12 +2,11 @@
 CARTELLINI (giallo 1, rosso 2): giocate in prova, annotate nei Conteggi senza notifica.
 
 Metodo (backtest 25/12/2026, 1.454 partite del 2026): Snai e Goldbet aggiornano in ritardo rispetto a Pinnacle.
-Nelle ultime 24 ore si prende, per ogni partita, la quota col vantaggio più alto: almeno l'8% sopra quella giusta
-secondo Pinnacle e non oltre 5,00. Senza altri filtri: 463 giocate, 35% vinte, ROI +30% [+13; +47], CLV +15%.
-Richiesta di Leonardo: la quota deve essere un vantaggio anche per i nostri attesi (squadre + equilibrio della partita).
-Così: 371 giocate, ROI +29% [+10; +47], CLV +17% (contro +11% di quelle con attesi contrari). Quelle con attesi contrari
-si annotano a parte, solo per confronto.
-Appena uscite le quote invece rendono molto meno.
+Nelle ultime 24 ore, per ogni partita, la quota tra 1,60 e 3,00 col vantaggio più alto: almeno l'8% sopra quella giusta
+di Pinnacle. 221 giocate, 50% vinte, ROI +29%; +24% [+8; +41] togliendo il 4% dei cartellini (panchina, dopo la partita).
+Uguale nei due periodi (+24% gen-set, +25% ott-dic), calo massimo 5 stake.
+Le quote tra 3 e 5 rendono meno (+13% prudente) con cali di 15 stake: si annotano a parte, solo per confronto.
+I nostri attesi si mostrano ma non decidono: più pesano, peggiore è il risultato (Pinnacle da solo è il migliore).
 """
 import json
 import math
@@ -21,7 +20,9 @@ import pandas as pd
 PIN = "pinnacle+30"
 FILE_REG = "storico/registro.json"
 DISPERSIONE = {"cart": 16.8, "cart_casa": 22.9, "cart_ospite": 32.3}
-ORE, VALORE_MIN, VALORE_MAX, QUOTA_MAX, DIFF_MIN = 24, 0.08, 0.40, 5.0, 0.10
+ORE, VALORE_MIN, VALORE_MAX, DIFF_MIN = 24, 0.08, 0.40, 0.10
+QUOTE = (1.60, 3.0)          # le giocate vere e proprie
+QUOTE_ALTE = (3.0, 5.0)      # solo per confronto
 
 
 def p_over(L, mu, r):
@@ -131,7 +132,7 @@ def d_accordo(attesi, merc, linea, lato, quota):
     return quota * (po if lato == "over" else 1 - po) >= 1
 
 
-def migliore(cart, attesi=None, solo_accordo=False):
+def migliore(cart, quote=QUOTE):
     """La giocata col vantaggio più alto della partita, o None."""
     scelta = None
     for merc, linee in (cart or {}).items():
@@ -149,11 +150,10 @@ def migliore(cart, attesi=None, solo_accordo=False):
             po = diretta if diretta is not None else p_over(L, mu, r)
             for lato, p in (("over", po), ("under", 1 - po)):
                 for book, q in (lati.get(lato) or {}).items():
-                    if book == PIN or not 0.08 <= p <= 0.92 or not 1 < q <= QUOTA_MAX:
+                    if book == PIN or not 0.08 <= p <= 0.92 or not quote[0] <= q <= quote[1]:
                         continue
                     v = q * p - 1
-                    if VALORE_MIN <= v <= VALORE_MAX and q - 1 / p >= DIFF_MIN \
-                            and (not solo_accordo or d_accordo(attesi, merc, linea, lato, q)) and (scelta is None or v > scelta["valore"]):
+                    if VALORE_MIN <= v <= VALORE_MAX and q - 1 / p >= DIFF_MIN and (scelta is None or v > scelta["valore"]):
                         scelta = {"mercato": merc, "linea": linea, "lato": lato, "book": book, "quota": q,
                                   "reale": round(1 / p, 3), "valore": round(v, 4), "fonti": "P" if diretta is not None else "PE"}
     return scelta
@@ -172,17 +172,20 @@ def aggiorna(prossime, partite, ora):
         k = "|".join([p["campionato"], p["casa"], p["trasferta"], p["inizio"][:10]])
         att = modello.partita(p) if modello else None
         v = voci.get(k)
-        if v and "accordo" not in v and att:       # annotata prima del 25/12 sera, quando il filtro non c'era
+        if v and "alta" not in v:                  # annotata prima del 25/12 sera, senza divisione per quota
+            v["alta"] = v["quota"] > QUOTE[1]
+        if v and "accordo" not in v and att:
             v.update(accordo=d_accordo(att, v["mercato"], v["linea"], v["lato"], v["quota"]), attesi=round(att[v["mercato"]], 2))
-        if (v and v.get("accordo", True)) or not timedelta(0) < ini - ora <= timedelta(hours=ORE):
+        if (v and not v["alta"]) or not timedelta(0) < ini - ora <= timedelta(hours=ORE):
             continue
-        s = migliore(p.get("cart"), att, True)
+        s = migliore(p.get("cart"))
+        if not s and not v:
+            s = migliore(p.get("cart"), QUOTE_ALTE)
         if s:
-            s["accordo"] = True
-        elif not v and (s := migliore(p.get("cart"))):
-            s["accordo"] = False                   # attesi contrari: solo per confronto
-        if s:
-            s["attesi"] = round(att[s["mercato"]], 2) if att else None
+            s["alta"] = s["quota"] > QUOTE[1]
+            if att:
+                s.update(attesi=round(att[s["mercato"]], 2),
+                         accordo=d_accordo(att, s["mercato"], s["linea"], s["lato"], s["quota"]))
             voci[k] = {"campionato": p["campionato"], "casa": p["casa"], "trasferta": p["trasferta"], "inizio": p["inizio"],
                        **s, "visto": ora.isoformat(timespec="minutes"), "esito": None}
             nuove += 1
