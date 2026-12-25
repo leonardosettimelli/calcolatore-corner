@@ -200,13 +200,24 @@ def mercati_cartellini(chiave):
     return out
 
 
+def link_sicuro(u):
+    """Il link alla pagina del bookmaker, solo se è un indirizzo web vero."""
+    return u if isinstance(u, str) and u.startswith("https://") and len(u) < 600 else None
+
+
+def link_carrello(giocatori):
+    g = giocatori.get("0", next(iter(giocatori.values()), None)) if isinstance(giocatori, dict) else None
+    return link_sicuro(g.get("betslip")) if isinstance(g, dict) else None
+
+
 def quote_corner(chiave, partite):
     """Aggiunge a ogni partita le quote corner dei bookmaker italiani:
     partite[fid]['corner'][mercato]['9.5']['over'][bookmaker] = quota"""
     info = {**mercati_corner(chiave), **mercati_cartellini(chiave)}
     attivi = {str(p["torneo"]) for p in partite.values()}      # i campionati fermi non si chiedono
     for book in BOOK_CORNER:
-        n = n_cart = 0
+        n = n_cart = n_link = n_slip = 0
+        esempio = ""
         # Pinnacle è già stato scaricato per tutti i campionati: stessi gruppi, nessuna nuova richiesta
         ids = list(TORNEI) if any(b == book for b, _ in _QUOTE) else [t for t in TORNEI if str(t) in attivi]
         for i in range(0, len(ids), 5):
@@ -216,6 +227,10 @@ def quote_corner(chiave, partite):
                 if p is None:
                     continue
                 for bk, cont in quote_di(fx).items():
+                    lk = link_sicuro(cont.get("fixturePath"))
+                    if lk and not bk.startswith("pinnacle"):
+                        p.setdefault("link", {})[bk] = lk
+                        n_link, esempio = n_link + 1, esempio or lk
                     for mid, mk in (cont.get("markets") or {}).items():
                         if str(mid) not in info:
                             continue
@@ -228,7 +243,11 @@ def quote_corner(chiave, partite):
                                 (p.setdefault("cart" if cart else "corner", {}).setdefault(merc, {})
                                   .setdefault(f"{linea:.1f}", {}).setdefault(lato, {}))[bk] = pr
                                 n, n_cart = n + (not cart), n_cart + cart
-        print(f"Quote corner {book}: {n} | cartellini: {n_cart}")
+                                sl = None if bk.startswith("pinnacle") else link_carrello(es.get("players"))
+                                if sl:
+                                    p.setdefault("slip", {})[f"{merc}|{linea:.1f}|{lato}|{bk}"] = sl
+                                    n_slip += 1
+        print(f"Quote corner {book}: {n} | cartellini: {n_cart} | link partita: {n_link} | link carrello: {n_slip}" + (f" | es. {esempio}" if esempio else ""))
 
 
 def mercati(chiave):
@@ -276,6 +295,11 @@ def trova_fixture(dati):
     return []
 
 
+# pagina del campionato sul prenotatore Betaland (quella della singola partita, aperta da fuori, mostra comunque l'elenco)
+BETALAND_ID = {"Serie A": (31, 33), "Serie B": (31, 34), "Premier League": (1, 1), "Championship": (1, 2), "League One": (1, 3),
+               "La Liga": (32, 36), "La Liga 2": (32, 37), "Bundesliga": (30, 42), "2. Bundesliga": (30, 41), "Ligue 1": (7, 4),
+               "Ligue 2": (7, 19), "Eredivisie": (35, 39), "Primeira Liga": (44, 52), "Jupiler League": (33, 38),
+               "Scottish Premiership": (22, 54), "Super Lig": (46, 62)}
 FILE_BETALAND = "dati/betaland.json"
 ORE_VALIDITA_BETALAND = 12
 
@@ -309,6 +333,8 @@ def unisci_betaland(risultato, ora):
         if migliore is None or punti_max < 1.1:
             continue
         unite += 1
+        if r["campionato"] in BETALAND_ID:
+            r.setdefault("link", {})["betaland.it"] = "https://prenotatore.betaland.it/sport/calcio/campionato_1_%d_%d" % BETALAND_ID[r["campionato"]]
         for merc, linee in migliore["corner"].items():
             for linea, lati in linee.items():
                 for lato, q in lati.items():
@@ -404,7 +430,7 @@ def main():
         risultato.append({"campionato": camp, "casa": casa, "trasferta": tras,
                           "nome": f"{p['casa_op']} - {p['trasferta_op']}", "inizio": p["inizio"],
                           **{k: p.get(k) for k in ("q1", "qx", "q2", "qo", "qu")}, "fonte": p["bookmaker"],
-                          "corner": p.get("corner", {}), "cart": p.get("cart", {})})
+                          "corner": p.get("corner", {}), "cart": p.get("cart", {}), "link": p.get("link", {}), "slip": p.get("slip", {})})
     risultato.sort(key=lambda x: x["inizio"])
     betaland_ora = None
     try:
