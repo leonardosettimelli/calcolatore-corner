@@ -976,7 +976,8 @@ function disegnaLista() {
   const el = tutti.filter(p => !giornoSel || new Date(p.inizio).toDateString() === giornoSel);
   let html = "", ultimo = "";
   const MAX_TEL = 8, corta = matchMedia("(max-width: 800px)").matches && !listaIntera && el.length > MAX_TEL + 2;
-  (corta ? el.slice(0, MAX_TEL) : el).forEach(p => {
+  // sul telefono le prime 8, più tutte quelle con una giocata segnata
+  (corta ? el.filter((p, n) => n < MAX_TEL || migliore[DATI.prossime.indexOf(p)]) : el).forEach(p => {
     const d = new Date(p.inizio);
     const g = `${GIORNI[d.getDay()]} ${d.getDate()}/${d.getMonth() + 1}`;
     if (g !== ultimo) { html += `<div class="giorno">${g}</div>`; ultimo = g; }
