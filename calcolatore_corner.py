@@ -26,20 +26,28 @@ TEMPLATE = r'''<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Calcolatore corner</title>
 <style>
+  /* OGNI COLORE HA UN SOLO SIGNIFICATO
+     blu = corner, pulsanti e link · viola = cartellini · petrolio = doppie · arancione = errore di linea
+     verde = da giocare, conviene, vinta, in guadagno · rosso = solo persa o in perdita · grigio = stake, neutro, in test (tratteggiato) */
   :root {
-    --bg: #f6f5f2; --card: #ffffff; --ink: #1d1d1b; --muted: #6b6a66; --line: #e4e2dc;
-    --accent: #2f6f5e; --accent-soft: #e5f0ec; --warn: #9a5b13;
-    --err: #b3261e; --err-bg: #fbe3e1; --err-t: #9b1f18; --for: #1f6b45; --for-bg: #d6ecdd; --for-t: #17573a;
-    --buo: #3f8a5c; --buo-bg: #e8f3eb; --buo-t: #2c6b45; --lim: #a86f00; --lim-bg: #fbf1d6; --lim-t: #7d5300;
-    --vic: #b9b4a8; --stake: #2b5d8a;
+    --bg: #f6f5f2; --card: #ffffff; --ink: #1d1d1b; --muted: #65645f; --line: #e4e2dc;
+    --accent: #2c5c8f; --accent-soft: #e6eef7;
+    --err: #b4500a; --err-bg: #fcebdc; --err-t: #8f3f07; --for: #1f6b45; --for-bg: #d6ecdd; --for-t: #17573a;
+    --buo: #38805a; --buo-bg: #e8f3eb; --buo-t: #2c6b45; --lim: #6b6a66; --lim-bg: #efede7; --lim-t: #1d1d1b;
+    --win-bg: #d6ecdd; --win-t: #17573a; --win: #2a7d52; --lose-bg: #fbe3e1; --lose-t: #9b1f18; --lose: #b3261e;
+    --cart: #6d5ba3; --cart-t: #58468c; --cart-bg: #eeeaf7; --dop: #14707c; --dop-t: #0f5f69; --dop-bg: #e0f0f2;
+    --vic: #b9b4a8; --stake: #4a4943;
   }
   @media (prefers-color-scheme: dark) {
-    :root { --bg: #161615; --card: #1f1f1d; --ink: #ecebe6; --muted: #9c9a93; --line: #34332f;
-            --accent: #6fc2a8; --accent-soft: #23332d; --warn: #e0a85a;
-            --err: #d9473d; --err-bg: #3b1f1c; --err-t: #ff9a90; --for: #2e8b57; --for-bg: #17321f; --for-t: #7fd9a2;
-            --buo: #3f8a5c; --buo-bg: #1d2e23; --buo-t: #9fd8b3; --lim: #b98200; --lim-bg: #352b14; --lim-t: #f0c560;
-            --vic: #5a5850; --stake: #3d7ab3; }
+    :root { --bg: #161615; --card: #1f1f1d; --ink: #ecebe6; --muted: #a3a19a; --line: #34332f;
+            --accent: #8dbbea; --accent-soft: #1f2d3c;
+            --err: #b8560f; --err-bg: #3a2614; --err-t: #ffb27a; --for: #257a4b; --for-bg: #17321f; --for-t: #7fd9a2;
+            --buo: #38805a; --buo-bg: #1d2e23; --buo-t: #9fd8b3; --lim: #6b6a66; --lim-bg: #2a2a27; --lim-t: #ecebe6;
+            --win-bg: #17321f; --win-t: #7fd9a2; --win: #3f9c6a; --lose-bg: #3b1f1c; --lose-t: #ff9a90; --lose: #d9564c;
+            --cart: #7a67b5; --cart-t: #bfb0ee; --cart-bg: #2a2540; --dop: #17757f; --dop-t: #77cbd3; --dop-bg: #17302f;
+            --vic: #5a5850; --stake: #5b5a54; }
   }
+  .fam-cart, #box-cart { --accent: var(--cart-t); --accent-soft: var(--cart-bg); }   /* dentro i cartellini il blu diventa viola */
   * { box-sizing: border-box; min-width: 0; }
   body { margin: 0; background: var(--bg); color: var(--ink);
          font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
@@ -61,7 +69,7 @@ TEMPLATE = r'''<!DOCTYPE html>
   details.bk summary { cursor: pointer; color: var(--muted); list-style: none; padding: 4px 0; min-height: 28px; }
   details.bk summary::-webkit-details-marker { display: none; }
   details.bk summary::before { content: "▸ "; } details.bk[open] summary::before { content: "▾ "; }
-  details.bk summary .ok { color: var(--accent); font-weight: 700; }
+  details.bk summary .ok { color: var(--win-t); font-weight: 700; }
   .lato.dx details.bk summary { text-align: right; }
   .linea.liv-errore { box-shadow: inset 5px 0 0 var(--err); border-radius: 8px; }
   .linea.liv-forte { box-shadow: inset 5px 0 0 var(--for); border-radius: 8px; }
@@ -73,6 +81,7 @@ TEMPLATE = r'''<!DOCTYPE html>
   .lato.sel-errore { background: var(--err-bg); border-color: var(--err) !important; }
   .lato.sel-forte { background: var(--for-bg); border-color: var(--for) !important; }
   .lato.sel-buona { background: var(--buo-bg); border-color: var(--buo) !important; }
+  .lato.sel-cartellini { background: var(--cart-bg); border-color: var(--cart) !important; }
   .lato.sel-errprova { border: 1px dashed var(--err) !important; }
   .lato.sel-limite { background: var(--lim-bg); border-color: var(--lim) !important; }
   .lato.sel-vicina { background: var(--bg); border-color: var(--vic) !important; border-style: dashed !important; }
@@ -112,7 +121,7 @@ TEMPLATE = r'''<!DOCTYPE html>
   }
   .badge-l { display: inline-block; margin-top: 4px; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 2px 10px; }
   .badge-l.forte { background: var(--for); color: #fff; } .badge-l.errore { background: var(--err); color: #fff; }
-  .segn.liv-errore { background: var(--err-bg); } .segn.liv-forte { background: var(--for-bg); } .segn.liv-vicina { opacity: .8; }
+  .segn.liv-errore { background: var(--err-bg); } .segn.liv-forte { background: var(--for-bg); } .segn.liv-buona { background: var(--buo-bg); } .segn.liv-cartellini { background: var(--cart-bg); } .segn.liv-vicina { opacity: .8; }
   .segn .badge-l { margin: 0 0 4px; }
   .pinr .fonti { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
   .pinr b { font-size: 18px; } .badge-l.buona { background: var(--buo); color: #fff; }
@@ -127,7 +136,7 @@ TEMPLATE = r'''<!DOCTYPE html>
   .h2h { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
   .h2h th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 600; padding: 6px 4px; border-bottom: 1px solid var(--line); }
   .h2h td { padding: 8px 4px; border-bottom: 1px solid var(--line); text-align: left; }
-  .h2h .n { text-align: right; } .h2h .su { color: var(--accent); font-weight: 700; } .h2h .giu { color: #b4532a; font-weight: 700; }
+  .h2h .n { text-align: right; } .h2h .su, .h2h-ris .su { color: var(--accent); font-weight: 700; } .h2h .giu, .h2h-ris .giu { color: var(--muted); font-weight: 700; }
   .h2h-ris { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
   .h2h-ris div { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px; text-align: center; }
   .h2h-ris b { display: block; font-size: 20px; } .h2h-ris span { font-size: 12px; color: var(--muted); }
@@ -191,8 +200,7 @@ TEMPLATE = r'''<!DOCTYPE html>
   .stat.sel { border-color: var(--accent); }
   #box-cart { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 12px; } #box-cart[hidden], .stat .occ[hidden], .mtab .occ[hidden] { display: none; }
   #box-cart h3 { margin: 0 0 8px; font-size: 16px; } #box-cart h3 small { font-weight: 400; color: var(--muted); font-size: 13px; }
-  #box-cart .stat { background: color-mix(in srgb, #6d5ba3 13%, var(--card)); } #box-cart .stat .v { color: color-mix(in srgb, #6d5ba3 72%, var(--ink)); }
-  #box-cart .stat.sel, #box-cart .mtab.sel { border-color: #6d5ba3; } .mtabs.uno { grid-template-columns: 1fr; } .vtag.cartellini { background: #6d5ba3; }
+  .mtabs.uno { grid-template-columns: 1fr; } .vtag.cartellini { background: var(--cart); }
   .stat .v { font-size: 30px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
   .stat .l { font-size: 13px; color: var(--muted); }
   .stat .t { font-size: 11px; color: var(--muted); margin-top: 2px; }
@@ -228,7 +236,7 @@ TEMPLATE = r'''<!DOCTYPE html>
   th { font-size: 12px; color: var(--muted); font-weight: 600; }
   th.grp { text-align: center; border-bottom: none; padding-bottom: 0; }
   .note { font-size: 13px; color: var(--muted); }
-  .warn { color: var(--warn); }
+  .warn { color: var(--ink); }
   .tables { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
   main { overflow-x: clip; }
   .salti { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
@@ -249,7 +257,7 @@ TEMPLATE = r'''<!DOCTYPE html>
           font: inherit; cursor: pointer; min-height: 44px; }
   .segn:hover { background: var(--accent-soft); }
   .segn .g { font-weight: 700; } .segn .s { font-size: 13px; color: var(--muted); }
-  .segn .d { font-weight: 700; color: var(--accent); text-align: right; font-variant-numeric: tabular-nums; }
+  .segn .d { font-weight: 700; color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; }
   .segn .warn { font-size: 12px; }
   .filtri { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 8px; }
   @media (max-width: 680px) { .filtri { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -258,8 +266,8 @@ TEMPLATE = r'''<!DOCTYPE html>
   .lato.dx .book { justify-content: flex-end; }
   .book span, .book a { border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px; color: var(--ink); background: var(--bg); }
   .book span b, .book a b { font-weight: 400; color: var(--muted); font-size: 11px; margin-right: 3px; }
-  .book .ok { color: var(--card); background: var(--accent); border-color: var(--accent); font-weight: 700; }
-  .book .ok b { color: var(--card); }
+  .book .ok { color: #fff; background: var(--for); border-color: var(--for); font-weight: 700; }
+  .book .ok b { color: #fff; }
   .riga-cerca > * { flex: 1 1 180px; }
   @media (max-width: 600px) { .p { display: none; } th, td { padding: 7px 5px; } }
   .scroll { overflow-x: auto; }
@@ -267,13 +275,13 @@ TEMPLATE = r'''<!DOCTYPE html>
   .schede { display: flex; gap: 6px; margin: 0 0 18px; border-bottom: 1px solid var(--line); }
   .scheda { font: inherit; font-weight: 700; background: none; border: none; border-bottom: 3px solid transparent; color: var(--muted); padding: 8px 14px; cursor: pointer; }
   .scheda.on { color: var(--ink); border-bottom-color: var(--accent); }
-  .pos { color: var(--for-t); font-weight: 700; } .neg { color: var(--err-t); font-weight: 700; }
+  .pos { color: var(--win-t); font-weight: 700; } .neg { color: var(--lose-t); font-weight: 700; }
   #c-tab td.liv { font-weight: 700; } #c-tab tr.tot td { border-top: 2px solid var(--line); font-weight: 700; }
   .reg { display: flex; justify-content: space-between; gap: 10px; padding: 10px 2px; border-bottom: 1px solid var(--line); }
   .reg .s { color: var(--muted); font-size: 13px; } .reg .dx { text-align: right; white-space: nowrap; }
   @media (max-width: 600px) { .reg { flex-direction: column; gap: 4px; } .reg .dx { text-align: left; white-space: normal; } #c-tab th, #c-tab td { padding: 7px 4px; font-size: 13px; } }
   .esito { display: inline-block; font-size: 12px; font-weight: 700; border-radius: 6px; padding: 1px 8px; }
-  .esito.vinta { background: var(--for-bg); color: var(--for-t); } .esito.persa { background: var(--err-bg); color: var(--err-t); }
+  .esito.vinta { background: var(--win-bg); color: var(--win-t); } .esito.persa { background: var(--lose-bg); color: var(--lose-t); }
   .esito.attesa, .esito.altro { background: var(--line); color: var(--ink); }
   details.manuale > summary { cursor: pointer; font-weight: 700; font-size: 16px; list-style: none; }
   details.manuale > summary::-webkit-details-marker { display: none; }
@@ -284,6 +292,7 @@ TEMPLATE = r'''<!DOCTYPE html>
   .btn-link { font: inherit; font-size: 14px; font-weight: 600; color: var(--accent); background: none; border: 1px dashed var(--line); border-radius: 8px; padding: 10px; width: 100%; margin-top: 10px; cursor: pointer; }
   .btn-link[hidden] { display: none; }
   .legenda-d { margin-bottom: 12px; }
+  .colori { display: grid; gap: 6px; padding: 6px 0; font-size: 13px; color: var(--muted); } .colori span { display: grid; grid-template-columns: 16px 1fr; gap: 0 8px; } .colori i { width: 14px; height: 14px; border-radius: 4px; margin-top: 2px; grid-row: 1 / 3; } .colori b { color: var(--ink); }
   @media (max-width: 600px) {
     .partita { flex-wrap: wrap; row-gap: 4px; } .partita .nome { flex: 1 1 calc(100% - 60px); }
     .partita .occ { margin: 0 0 0 54px; } .partita .camp { font-size: 12px; }
@@ -294,7 +303,7 @@ TEMPLATE = r'''<!DOCTYPE html>
   .pinr .qq { display: flex; gap: 8px; margin: 4px 0 6px; }
   .pinr .qq > div { flex: 1; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px; }
   .pinr .qq span { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
-  .pinr .qq b { font-size: 18px; } .pinr .qq .gd { border-color: var(--accent); } .pinr .qq .gd b { color: var(--accent); }
+  .pinr .qq b { font-size: 18px; } .pinr .qq .gd { border-color: var(--win); } .pinr .qq .gd b { color: var(--win-t); }
   .pinr .fonti { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font-size: 12px; color: var(--ink); margin-top: 0; }
   .pinr .fonti-t { font-size: 10px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin-right: 2px; }
   .pinr .fonte { border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; font-variant-numeric: tabular-nums; }
@@ -307,11 +316,11 @@ TEMPLATE = r'''<!DOCTYPE html>
   .bk-vis { margin-top: 8px; } .bk-vis .book { margin-top: 3px; } .lato.dx .bk-vis { text-align: right; }
   .bk-vis .fonti-t { font-size: 10px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
   @media (max-width: 600px) { .bk-vis .book { font-size: 12px; } .bk-vis .book span:not(.pin) { padding: 1px 4px; } }
-  .badge-l.tardiva { background: #6b5ca5; color: #fff; }
+  
   .g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   @media (max-width: 680px) { .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .mia-box { margin-top: 6px; } .mia { font: inherit; font-size: 12px; font-weight: 700; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 6px; padding: 3px 8px; cursor: pointer; }
-  .mia.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .mia.on { background: var(--accent); border-color: var(--accent); color: var(--card); }
   .mia-q { width: 64px; font: inherit; font-size: 12px; padding: 2px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); }
   /* Conteggi: filtri a pulsanti e grafici a carosello */
   .f-riga { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0; } .f-riga > .f-nome { font-size: 12px; font-weight: 600; color: var(--muted); width: 74px; flex: none; }
@@ -324,14 +333,17 @@ TEMPLATE = r'''<!DOCTYPE html>
   .car svg { display: block; width: 100%; height: 92px; margin-top: 6px; } .car .vuoto { height: 92px; margin-top: 6px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 13px; color: var(--muted); background: var(--bg); border-radius: 8px; padding: 0 10px; }
   .car .asse { stroke: var(--line); stroke-width: 1; } .car .lin { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
   .car text { font-size: 10px; fill: var(--muted); } .car .pt { fill: transparent; } .car .pt + circle { fill: var(--accent); stroke: var(--card); stroke-width: 2; opacity: 0; } .car .pt:hover + circle, .car .pt + circle.fine { opacity: 1; }
+  .car > div { border-top: 4px solid var(--c, var(--line)); } .car .lin { stroke: var(--c, var(--accent)); } .car .pt + circle { fill: var(--c, var(--accent)); }
+  .car .errore { --c: var(--err); } .car .forte, .car .tutti { --c: var(--for); } .car .buona { --c: var(--buo); } .car .cartellini, .car .tc12, .car .tcart { --c: var(--cart); } .car .doppie, .car .dtest { --c: var(--dop); } .car .t1x2, .car .thcp { --c: var(--accent); }
+  .car .test { border-top-style: dashed; } .car .test .lin { stroke-dasharray: 5 4; }
   @media (max-width: 600px) { .car > div { flex-basis: 78%; } .f-riga > .f-nome { width: 100%; } }
   /* giorni del calendario */
   .giorni { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; }
   .g-btn { font: inherit; font-size: 13px; font-weight: 600; min-height: 40px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line);
            background: var(--bg); color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
   .g-btn small { color: var(--muted); font-weight: 400; } .g-btn.on { background: var(--accent); border-color: var(--accent); color: var(--card); } .g-btn.on small { color: var(--card); }
-  .g-btn i { width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--err); background: var(--card); }
-  .g-btn i.errore { background: var(--err); } .g-btn i.forte { background: var(--for); border-color: var(--for); } .g-btn i.buona { background: var(--buo); border-color: var(--buo); }
+  .g-btn i { width: 9px; height: 9px; border-radius: 50%; }
+  .g-btn i.errore { background: var(--err); } .g-btn i.forte { background: var(--for); } .g-btn i.buona { background: var(--buo); }
   #lista { max-height: max(340px, 60vh); } #lista .giorno { position: sticky; top: 0; background: var(--card); font-size: 13px; color: var(--ink); z-index: 1; }
   /* titolo della partita aperta */
   .testa-p { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
@@ -347,38 +359,38 @@ TEMPLATE = r'''<!DOCTYPE html>
   .gruppo-t.errprova { border-style: solid; border-width: 0 0 2px; border-bottom-style: dashed; }
   .avviso-legate { font-size: 13px; background: var(--lim-bg); color: var(--lim-t); border-radius: 8px; padding: 6px 10px; margin: 0 0 8px; }
   .badge-l.test::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; background: var(--muted); }
-  .badge-l.test.t1x2::before { background: #2a78d6; } .badge-l.test.tc12::before { background: #2f8f83; } .badge-l.test.tcart::before { background: #8b78c9; } .badge-l.test.thcp::before { background: #c77a1e; } .badge-l.test.dtest::before { background: #1f6f78; }
-  .badge-l.test.t1x2 { border-color: #2a78d6; } .badge-l.test.tc12 { border-color: #2f8f83; } .badge-l.test.tcart { border-color: #8b78c9; } .badge-l.test.thcp { border-color: #c77a1e; } .badge-l.test.dtest { border-color: #1f6f78; }
+  .badge-l.test.t1x2::before, .badge-l.test.thcp::before { background: var(--accent); } .badge-l.test.tc12::before, .badge-l.test.tcart::before { background: var(--cart); } .badge-l.test.dtest::before { background: var(--dop); }
+  .badge-l.test.t1x2, .badge-l.test.thcp { border-color: var(--accent); } .badge-l.test.tc12, .badge-l.test.tcart { border-color: var(--cart); } .badge-l.test.dtest { border-color: var(--dop); }
   #c-class { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; } .cl-g .sez-t { margin-top: 8px; }
   .cl-r { display: grid; grid-template-columns: 26px minmax(0, 1fr) 168px; gap: 4px 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
   .cl-n { grid-row: 1; font-size: 15px; } .cl-m { grid-column: 2 / -1; } .cl-m .badge-l { margin: 0; }
   .cl-b { grid-column: 2; position: relative; height: 10px; } .cl-b i { position: absolute; top: 0; height: 10px; border-radius: 0 4px 4px 0; }
   .cl-b i.giu { border-radius: 4px 0 0 4px; } .cl-b i.zero { top: -3px; width: 1px; height: 16px; background: var(--muted); border-radius: 0; opacity: .6; }
-  .cl-b i.bt, .cl-leg i.bt { background: var(--muted); opacity: .45; } .cl-b i.vv, .cl-leg i.vv { background: var(--accent); }
+  .cl-b i.bt, .cl-leg i.bt { background: var(--muted); opacity: .45; } .cl-b i.vv { background: var(--win); } .cl-b i.vv.giu { background: var(--lose); } .cl-leg i.vv { background: linear-gradient(90deg, var(--lose) 50%, var(--win) 50%); }
   .cl-v { font-size: 12px; color: var(--ink); } .cl-leg { display: flex; gap: 16px; font-size: 12px; color: var(--muted); } .cl-leg i { display: inline-block; width: 14px; height: 10px; border-radius: 3px; margin-right: 5px; }
   @media (max-width: 800px) { #c-class { grid-template-columns: minmax(0, 1fr); } .cl-r { grid-template-columns: 26px minmax(0, 1fr) 138px; } }
   .reg.apribile { cursor: pointer; } .reg.apribile:hover { background: var(--bg); } .reg.apribile:focus-visible { outline: 2px solid var(--accent); }
   .vai { font-size: 12px; font-weight: 600; color: var(--accent); }
   a.apri { display: block; width: fit-content; margin: 4px 0 8px auto; padding: 7px 12px; min-height: 36px; box-sizing: border-box; border: 1px solid var(--accent); border-radius: 8px; font-size: 13px; font-weight: 700; color: var(--accent); text-decoration: none; }
-  a.apri:hover { background: var(--accent); color: #fff; } @media (max-width: 600px) { .reg a.apri { margin-left: 0; } }
+  a.apri:hover { background: var(--accent); color: var(--card); } @media (max-width: 600px) { .reg a.apri { margin-left: 0; } }
   /* due gruppi netti: Da giocare (verde pieno) e In test (grigio tratteggiato) */
-  .badge-l.cartellini, .occ.cartellini, .riass .cartellini, .giorni i.cartellini { background: #6d5ba3; color: #fff; }
-  .book a { color: inherit; text-decoration: none; cursor: pointer; } .book a:hover, .book a:focus-visible { outline: 2px solid var(--accent); } .book .pin { border-style: dashed; color: var(--muted); }
+  .badge-l.cartellini, .occ.cartellini, .riass .cartellini, .giorni i.cartellini { background: var(--cart); color: #fff; }
+  .book a:not(.ok) { color: inherit; } .book a { text-decoration: none; cursor: pointer; } .book a:hover, .book a:focus-visible { outline: 2px solid var(--accent); } .book .pin { border-style: dashed; color: var(--muted); }
   .occ.gia { background: transparent !important; color: var(--muted) !important; border: 1px dashed currentColor; }
   @media (max-width: 800px) { #lista { max-height: none; overflow: visible; } #lista .giorno { position: static; } .g-btn.piu { display: block; width: 100%; margin: 10px 0; min-height: 44px; } .book a { padding: 6px 7px !important; } }
-  .badge-l.doppie { background: #1f6f78; color: #fff; } .sez-t.d { background: #1f6f78; color: #fff; }
-  .doppia { border: 1px solid var(--line); border-left: 4px solid #1f6f78; border-radius: 8px; padding: 10px 12px; margin: 10px 0; } .doppia .s, .gamba .s { font-size: 13px; color: var(--muted); font-weight: 400; } .doppia p { margin: 6px 0 0; }
+  .badge-l.doppie { background: var(--dop); color: #fff; } .sez-t.d { background: var(--dop); color: #fff; }
+  .doppia { border: 1px solid var(--line); border-left: 4px solid var(--dop); border-radius: 8px; padding: 10px 12px; margin: 10px 0; } .doppia .s, .gamba .s { font-size: 13px; color: var(--muted); font-weight: 400; } .doppia p { margin: 6px 0 0; }
   .dop-t { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; font-size: 15px; padding-bottom: 4px; }
   .gamba { display: flex; justify-content: space-between; gap: 10px; width: 100%; box-sizing: border-box; padding: 8px 0; border: 0; border-top: 1px solid var(--line); background: none; color: inherit; font: inherit; font-size: 14px; text-align: left; } button.gamba { cursor: pointer; } button.gamba:hover { background: var(--accent-soft); } button.gamba:focus-visible { outline: 2px solid var(--accent); } .gamba > span { flex: 1 1 0; } .gq { flex: none; font-variant-numeric: tabular-nums; }
   .passi { margin: 6px 0; padding-left: 20px; font-size: 14px; line-height: 1.45; } .passi li { margin: 3px 0; } .doppia .coppia { border-top: 1px solid var(--line); padding-top: 6px; } .doppia .mia { min-height: 40px; }
   .reg-d { flex: 1; min-width: 0; } .reg-d .gamba { padding: 5px 0; } .reg-d .badge-l + .gamba { border-top: 0; }
   .badge-l.test { background: transparent; color: var(--muted); border: 1px dashed var(--muted); }
-  .partita.con-cartellini { box-shadow: inset 4px 0 0 #6d5ba3; } .op.cartellini { border-left: 5px solid #6d5ba3; cursor: default; }
-  .riass div.zero.cartellini { background: var(--bg); color: var(--muted); } .riass .doppie:not(.zero) { background: #1f6f78; }
-  .doppia.prova { border-left: 4px dashed #1f6f78; }
+  .partita.con-cartellini { box-shadow: inset 4px 0 0 var(--cart); } .op.cartellini { border-left: 5px solid var(--cart); cursor: default; }
+  .riass div.zero.cartellini { background: var(--bg); color: var(--muted); } .riass .doppie:not(.zero) { background: var(--dop); }
+  .doppia.prova { border-left: 4px dashed var(--dop); }
   .sez-t { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; border-radius: 8px; padding: 10px 12px; margin: 18px 0 4px; font-size: 15px; }
   .sez-t span { grid-column: 1 / -1; font-size: 12px; line-height: 1.4; }
-  .sez-t.g { background: var(--accent); color: #fff; } .sez-t.t { background: var(--bg); border: 1px dashed var(--muted); color: var(--muted); }
+  .sez-t.g { background: var(--for); color: #fff; } .sez-t.t { background: var(--bg); border: 1px dashed var(--muted); color: var(--muted); }
   .metodo { padding: 10px 0; border-bottom: 1px solid var(--line); } .met-t { display: flex; align-items: center; gap: 6px; } .met-t .badge-l { margin: 0; }
   .met-n { margin-left: auto; font-size: 16px; } .met-d { display: block; margin: 5px 0 0; font-size: 13px; line-height: 1.4; color: var(--muted); } .met-d small { font-size: 12px; font-weight: 600; }
   .niente { margin: 8px 0; } .vedi { margin-top: 6px; font-size: 13px; } .vedi summary { cursor: pointer; min-height: 32px; display: flex; align-items: center; color: var(--accent); font-weight: 600; }
@@ -395,7 +407,7 @@ TEMPLATE = r'''<!DOCTYPE html>
     #c-tab td:nth-child(5)::before { content: "Chiuse"; } #c-tab td:nth-child(8)::before { content: "% vinte"; } #c-tab td:nth-child(10)::before { content: "In attesa"; }
     #c-tab td:nth-child(6), #c-tab td:nth-child(7), #c-tab td:nth-child(9) { display: none; }
   }
-  #c-tab tr.sez.g td { background: var(--accent); color: #fff; } #c-tab tr.sez.t td { background: var(--bg); color: var(--muted); }
+  #c-tab tr.sez.g td { background: var(--for); color: #fff; } #c-tab tr.sez.d td { background: var(--dop); color: #fff; } #c-tab tr.sez.t td { background: var(--bg); color: var(--muted); }
 </style>
 </head>
 <body>
@@ -474,7 +486,7 @@ TEMPLATE = r'''<!DOCTYPE html>
 
   <section class="card note">
     <p style="margin:0 0 6px"><strong>Come si usa:</strong> se la quota di un bookmaker è uguale o superiore a "gioca da", secondo il modello c'è valore.</p>
-    <p class="warn" style="margin:0">Nel backtest le quote reali di questo modello sono risultate precise <em>quanto</em> quelle dei bookmaker, non di più. Usalo in prova, senza soldi, e annota le quote trovate.</p>
+    <p style="margin:0">Nel backtest le quote reali di questo modello sono risultate precise <em>quanto</em> quelle dei bookmaker, non di più. Usalo in prova, senza soldi, e annota le quote trovate.</p>
   </section>
   </div>
   <aside class="card lato-segn" id="sez-segn" hidden>
@@ -485,6 +497,14 @@ TEMPLATE = r'''<!DOCTYPE html>
       <div><label for="f-liv">Metodo</label><select id="f-liv"><option value="">Tutti</option><option value="errore">Errori di linea</option><option value="forte">Forti</option><option value="buona">Buone</option><option value="cartellini">Cartellini</option><option value="doppie">Doppie</option></select></div>
     </div>
     <p class="hint" id="info-betaland" style="margin:6px 0"></p>
+    <details class="box"><summary>Colori</summary><div class="colori">
+      <span><i style="background:var(--for)"></i><b>Verde</b> da giocare, quota che conviene, vinta o in guadagno. Più scuro = Forte, più chiaro = Buona</span>
+      <span><i style="background:var(--err)"></i><b>Arancione</b> errore di linea del bookmaker (da giocare)</span>
+      <span><i style="background:var(--cart)"></i><b>Viola</b> tutto quello che riguarda i cartellini</span>
+      <span><i style="background:var(--dop)"></i><b>Petrolio</b> le doppie</span>
+      <span><i style="background:var(--accent)"></i><b>Blu</b> i corner, i pulsanti e i link</span>
+      <span><i style="background:var(--lose)"></i><b>Rosso</b> solo persa o in perdita</span>
+      <span><i style="border:2px dashed var(--muted)"></i><b>Tratteggiato</b> in test, non giocare</span></div></details>
     <details class="box"><summary>Come funziona</summary>
       <p class="hint"><b>1. Quota reale</b> = quota <b>Pinnacle</b> senza margine. Pinnacle quota quasi tutte le partite (93–100% anche nelle leghe minori) ma solo 2–5 linee:
         per le altre linee si usa <b>Pinnacle esteso</b> (dalla sua linea centrale si ricavano i corner attesi secondo Pinnacle). Se Pinnacle non quota la partita, niente segnale.</p>
@@ -715,7 +735,7 @@ function lato(key, latoK, pMod, alLimite, dx) {
     ? `<div class="vtag ${liv}">${NOME_LIV[liv]}${liv === "limite" && daProvare(occ) ? " – da provare" : ""} · gioca ${nomeLato} · <span class="tip" tabindex="0" data-tip="${esc(spiegaPunteggio({...occ, liv}))}">${occ.punteggio}/100 ⓘ</span>
        <br>${BOOK[occ.bookmaker] || occ.bookmaker} ${f2(occ.quota)} · valore +${Math.round((occ.quota / occ.reale - 1) * 100)}% · <b>${puntata({...occ, liv}).nome}</b></div>`
     : liv === "vicina" ? `<div class="vtag vicina">Quasi: serve ${f2(soglia)} · guarda Betaland</div>` : "";
-  return {liv, lato: latoK, html: `<div class="lato ${dx ? "dx" : ""} ${liv ? "sel-" + liv : ""}">${testa}
+  return {liv, lato: latoK, html: `<div class="lato ${dx ? "dx" : ""} ${gioc ? "sel-cartellini" : liv ? "sel-" + liv : ""}">${testa}
     <div class="pinr"><span class="tit">${nomeLato} · probabilità ${Math.round(p * 100)}%</span>
       <div class="qq"><div><span>Quota reale</span><b>${f2(qr)}</b></div><div class="gd"><span>Gioca da</span><b>${soglia < 99 ? f2(soglia) : "–"}</b></div></div>
       <div class="fonti"><span class="fonti-t">Stime <span class="tip" tabindex="0" data-tip="${esc(cart ? tipCart(usataTxt) : tipFonti(usataTxt))}">ⓘ</span></span>${det}</div></div>${books}</div>`};
@@ -929,6 +949,7 @@ function mostraOccPartita() {
 
 function mostraMercato() {
   if (ultimo) mostraAttesiCart();
+  $("sez-mercato").classList.toggle("fam-cart", diCart());
   mostraH2H();
   mostraOccPartita();
   if (typeof leggiFiltri === "function" && $("f-ord")) segnaMercati();
@@ -1538,18 +1559,18 @@ function disegnaConteggi() {
 }
 // filtri a pulsanti dei Conteggi
 const cf = {periodo: "0", mie: "", stato: "", liv: ""};
-function grafico(nome, rr, min, max) {
+function grafico(nome, rr, min, max, cls = "") {
   // una linea: profitto accumulato dopo ogni partita chiusa, in ordine di data
   rr = rr.filter(r => r.stake > 0);
   const ch = rr.filter(r => r.esito === "vinta" || r.esito === "persa").sort((a, b) => a.inizio.localeCompare(b.inizio)), att = rr.filter(r => !r.esito).length;
   const pu = ch.reduce((a, r) => a + r.stake, 0), pr = ch.reduce((a, r) => a + r.profitto, 0);
   const testa = `<div class="cn">${nome}</div><div class="cv ${pr > 0 ? "pos" : pr < 0 ? "neg" : ""}">${ch.length ? piuMeno(pr) + " u" : "–"}</div>
     <div class="cs">${ch.length ? `ROI ${piuMeno(pr / pu * 100, 1)}% · ${ch.length} ${ch.length === 1 ? "chiusa" : "chiuse"}` : "nessuna chiusa"} · ${att} in attesa</div>`;
-  if (!ch.length) return `<div>${testa}<div class="vuoto">Il grafico parte con la prima partita chiusa</div></div>`;
+  if (!ch.length) return `<div class="${cls}">${testa}<div class="vuoto">Il grafico parte con la prima partita chiusa</div></div>`;
   const W = 250, H = 92, x0 = 6, x1 = W - 34, y = v => 8 + (max - v) / (max - min) * (H - 16), x = i => x0 + i / ch.length * (x1 - x0), passo = (x1 - x0) / ch.length;
   let c = 0; const pt = ch.map((r, i) => ({r, c: c += r.profitto, x: x(i + 1)}));
   const tacche = [max, 0, min].filter((v, i) => i === 1 || Math.abs(y(v) - y(0)) > 11);
-  return `<div>${testa}<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${nome.replace("★ ", "")}: ${piuMeno(pr)} stake dopo ${ch.length} partite">
+  return `<div class="${cls}">${testa}<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${nome.replace("★ ", "")}: ${piuMeno(pr)} stake dopo ${ch.length} partite">
     <line class="asse" x1="${x0}" x2="${x1}" y1="${y(0)}" y2="${y(0)}"/>${tacche.map(v => `<text x="${W}" y="${y(v) + 3}" text-anchor="end">${v ? piuMeno(v, 1) : "0"}</text>`).join("")}
     <polyline class="lin" points="${x0},${y(0)} ${pt.map(p => `${p.x.toFixed(1)},${y(p.c).toFixed(1)}`).join(" ")}"/>
     ${pt.map((p, i) => `<rect class="pt tip" x="${(p.x - passo / 2).toFixed(1)}" y="0" width="${passo.toFixed(1)}" height="${H}" data-tip="${esc(`${piuMeno(p.c)} u dopo ${i + 1} ${i ? "partite" : "partita"}\n${new Date(p.r.inizio).toLocaleDateString("it-IT", {day: "2-digit", month: "2-digit"})} · ${p.r.casa} - ${p.r.trasferta}\n${p.r.esito === "vinta" ? "Vinta" : "Persa"} ${piuMeno(p.r.profitto)} u`)}"/><circle class="${i === pt.length - 1 ? "fine" : ""}" cx="${p.x.toFixed(1)}" cy="${y(p.c).toFixed(1)}" r="4" pointer-events="none"/>`).join("")}</svg></div>`;
@@ -1561,7 +1582,7 @@ function disegnaGrafici(el) {
     return hi - lo < 1 ? [Math.min(lo, -0.5), Math.max(hi, 0.5)] : [lo, hi];
   };
   const ll = [...classifica(GIOCO, el), ...classifica(["doppie"], el), ...classifica(TEST, el)].map(r => r.l), per = ll.map(l => el.filter(r => r.livello === l)), [a, b] = estremi(per), gioca = el.filter(r => GIOCO.includes(r.livello));
-  $("c-graf").innerHTML = grafico("✓ Totale da giocare", gioca, ...estremi([gioca])) + ll.map((l, i) => grafico(NOME_REG[l] + (TEST.includes(l) ? " · in test" : ""), per[i], a, b)).join("");
+  $("c-graf").innerHTML = grafico("✓ Totale da giocare", gioca, ...estremi([gioca]), "tutti") + ll.map((l, i) => grafico(NOME_REG[l] + (TEST.includes(l) ? " · in test" : ""), per[i], a, b, CLS_REG[l])).join("");
   frecce();
 }
 function frecce() {
