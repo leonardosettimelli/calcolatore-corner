@@ -1451,6 +1451,32 @@ def diff_pinnacle(linee, mod):
     return [round((tot + d) / 2, 3), round((tot - d) / 2, 3), rc, rt]
 
 
+def diff_1x2(linee, mod):
+    """Attesi casa/ospite che riproducono l'1X2 corner dei bookmaker italiani: dice chi è favorito e di quanto.
+    Nel backtest stima gli handicap meglio dei nostri attesi e scopre i segni + e − scambiati."""
+    lati = next(iter(linee.values()), None) if linee else None
+    if not lati or not mod:
+        return None
+    stime = []
+    for b in set(lati.get("1") or {}) & set(lati.get("2") or {}):
+        q1, q2 = lati["1"][b], lati["2"][b]
+        if b != PIN and q1 > 1 and q2 > 1:
+            stime.append((1 / q1) / (1 / q1 + 1 / q2))
+    if not stime:
+        return None
+    p, (mc_, rc, mt_, rt, _) = sum(stime) / len(stime), mod
+    tot = mc_ + mt_
+    lo, hi = -tot + 1, tot - 1
+    for _ in range(20):
+        d = (lo + hi) / 2
+        r = prob_modello("corner_1x2", 0, (tot + d) / 2, rc, (tot - d) / 2, rt)
+        if r["1"] / (r["1"] + r["2"]) < p:
+            lo = d
+        else:
+            hi = d
+    return (tot + d) / 2, rc, (tot - d) / 2, rt
+
+
 def prob_modello(merc, linea, mc_, rc, mt_, rt):
     """Probabilità del modello per ogni esito della linea."""
     if merc in ("corner", "corner_casa", "corner_ospite"):
@@ -1619,6 +1645,14 @@ def linee_centrali(linee):
     return out
 
 
+def segno_giusto(lati, book, p_12):
+    """Falso se l'handicap del bookmaker è lontano dall'1X2 (es. la favorita con il + invece del −): dato da scartare."""
+    q1, q2 = (lati.get("casa") or {}).get(book), (lati.get("ospite") or {}).get(book)
+    if not q1 or not q2:
+        return False
+    return abs((1 / q1) / (1 / q1 + 1 / q2) - p_12["casa"]) <= 0.15
+
+
 def trova_segnalazioni(prossime, campionati, stato, bc, bt):
     """Un solo metodo: per ogni linea la quota reale unica; si segnala quando un bookmaker
     italiano paga di più (valore) o paga molto più degli altri bookmaker (errore di linea)."""
@@ -1645,6 +1679,7 @@ def trova_segnalazioni(prossime, campionati, stato, bc, bt):
             for m_ in ("corner_hcp", "corner_1x2"):
                 if m_ in p["corner"]:
                     p.setdefault("pin_mu", {})[m_] = pin_diff
+        d12 = diff_1x2(p["corner"].get("corner_1x2"), mod) if p["corner"].get("corner_hcp") else None
         for merc, linee in p["corner"].items():
             centrali = linee_centrali(linee) if merc != "corner_1x2" else {}
             r_m = {"corner": "r_tot", "corner_casa": "r_casa", "corner_ospite": "r_osp"}.get(merc)
@@ -1675,6 +1710,7 @@ def trova_segnalazioni(prossime, campionati, stato, bc, bt):
                     pe = {"over": po_, "under": 1 - po_}
                 elif pin_diff and merc in ("corner_hcp", "corner_1x2"):
                     pe = prob_modello(merc, L, pin_diff[0], pin_diff[2], pin_diff[1], pin_diff[3])
+                p_12 = prob_modello(merc, L, *d12) if merc == "corner_hcp" and d12 else None
                 probs, fonti = quota_reale(lati, p_mod, pe)
                 if not probs:
                     continue
@@ -1710,7 +1746,8 @@ def trova_segnalazioni(prossime, campionati, stato, bc, bt):
                                     "mercato": merc, "linea": linea, "lato": lato, "bookmaker": book,
                                     "quota": q, "reale": round(reale, 3), "prob": round(prob, 3),
                                     "diff": round(q - reale, 3), "fonti": fonti,
-                                    **({"prob_mod": round(p_mod[lato], 4)} if merc == "corner_hcp" and p_mod else {}),
+                                    **({"prob_12": round(p_12[lato], 4), "segno_ok": segno_giusto(lati, book, p_12)}
+                                       if p_12 else {}),
                                     "mod_ok": None if not p_mod or lato not in p_mod else mod_ok,
                                     "pin_ok": None if not pin else pin_ok, "it_ok": None if not cons else it_ok,
                                     "margine": None if marg is None else round(marg, 2),
@@ -1909,20 +1946,20 @@ def annota_candidato(prove, segnalazioni, prossime, ora):
 
 
 def annota_handicap(prove, segnalazioni, prossime, ora):
-    """Regola di Leonardo per gli handicap (25/12/2026): linea ad almeno 1 corner dagli attesi e quota almeno il 15%
-    sopra quella giusta secondo gli attesi, senza che Pinnacle sia contro (quelle contro sono già scartate prima).
-    Backtest: 30 giocate, ROI +31% [-1; +63], CLV +11%; sotto il 15% rende meno di zero. Si annota senza notifica."""
-    for x in sorted(segnalazioni, key=lambda x: -x["quota"] * (x.get("prob_mod") or 0)):
-        if x["mercato"] != "corner_hcp" or (x["margine"] or 0) < 1 or not x.get("prob_mod"):
+    """Regola di Leonardo per gli handicap (25/12/2026): dall'1X2 si capisce chi è favorito e di quanto, e da lì la quota
+    giusta dell'handicap. Si annota (senza notifica) se la quota è almeno il 3% sopra, gli attesi sono a favore, Pinnacle
+    non è contro e il segno + o − è coerente con l'1X2. Backtest: 25 giocate, ROI +32% [+2; +61], ma CLV circa zero."""
+    for x in sorted(segnalazioni, key=lambda x: -x["quota"] * (x.get("prob_12") or 0)):
+        if x["mercato"] != "corner_hcp" or (x["margine"] or 0) <= 0 or not x.get("prob_12") or not x["segno_ok"]:
             continue
         ini = datetime.fromisoformat(x["inizio"].replace("Z", "+00:00"))
-        if ini <= ora or not 0.15 <= x["quota"] * x["prob_mod"] - 1 <= 0.6:
+        if ini <= ora or not 0.03 <= x["quota"] * x["prob_12"] - 1 <= 0.6:
             continue
         p = prossime[x["i"]]
         prove.setdefault("|".join([p["campionato"], p["casa"], p["trasferta"], x["inizio"][:10]]), {
             "campionato": p["campionato"], "casa": p["casa"], "trasferta": p["trasferta"], "inizio": x["inizio"],
             "mercato": x["mercato"], "linea": x["linea"], "lato": x["lato"], "book": x["bookmaker"], "quota": x["quota"],
-            "reale": x["reale"], "prob_mod": x["prob_mod"], "fonti": x["fonti"], "stake": 1,
+            "reale": x["reale"], "prob_12": x["prob_12"], "fonti": x["fonti"], "stake": 1,
             "visto": ora.isoformat(timespec="minutes"), "esito": None})
 
 
