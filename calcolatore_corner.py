@@ -365,7 +365,8 @@ TEMPLATE = r'''<!DOCTYPE html>
   .badge-l.doppie { background: #1f6f78; color: #fff; } .sez-t.d { background: #1f6f78; color: #fff; }
   .doppia { border: 1px solid var(--line); border-left: 4px solid #1f6f78; border-radius: 8px; padding: 10px 12px; margin: 10px 0; } .doppia .s, .gamba .s { font-size: 13px; color: var(--muted); font-weight: 400; } .doppia p { margin: 6px 0 0; }
   .dop-t { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; font-size: 15px; padding-bottom: 4px; }
-  .gamba { display: flex; justify-content: space-between; gap: 10px; width: 100%; box-sizing: border-box; padding: 8px 0; border: 0; border-top: 1px solid var(--line); background: none; color: inherit; font: inherit; font-size: 14px; text-align: left; } button.gamba { cursor: pointer; } button.gamba:hover { background: var(--accent-soft); } button.gamba:focus-visible { outline: 2px solid var(--accent); } .gq { font-variant-numeric: tabular-nums; }
+  .gamba { display: flex; justify-content: space-between; gap: 10px; width: 100%; box-sizing: border-box; padding: 8px 0; border: 0; border-top: 1px solid var(--line); background: none; color: inherit; font: inherit; font-size: 14px; text-align: left; } button.gamba { cursor: pointer; } button.gamba:hover { background: var(--accent-soft); } button.gamba:focus-visible { outline: 2px solid var(--accent); } .gamba > span { flex: 1 1 0; } .gq { flex: none; font-variant-numeric: tabular-nums; }
+  .passi { margin: 6px 0; padding-left: 20px; font-size: 14px; line-height: 1.45; } .passi li { margin: 3px 0; } .doppia .coppia { border-top: 1px solid var(--line); padding-top: 6px; } .doppia .mia { min-height: 40px; }
   .reg-d { flex: 1; min-width: 0; } .reg-d .gamba { padding: 5px 0; } .reg-d .badge-l + .gamba { border-top: 0; }
   .badge-l.test { background: transparent; color: var(--muted); border: 1px dashed var(--muted); }
   .partita.con-cartellini { box-shadow: inset 4px 0 0 #6d5ba3; } .op.cartellini { border-left: 5px solid #6d5ba3; cursor: default; }
@@ -1225,12 +1226,39 @@ const nomeGamba = g => `${esc(etichetta(g, g))} · ${NOME_M[g.mercato]}${SQ_M[g.
 // una riga per ognuna delle due giocate; toccandola si apre la partita
 const righeGambe = (r, link) => r.gambe.map((g, n) => {
   const i = indicePartita(g), d = new Date(g.inizio), vai = !r.esito && i >= 0 && d > Date.now(), segno = {vinta: "✓ ", persa: "✗ ", rimborsata: "↺ "}[g.esito] || "";
-  const t = `<span><b>${segno}${nomeGamba(g)}</b><br><span class="s">${d.toLocaleDateString("it-IT", {day: "2-digit", month: "2-digit"})} ${d.toLocaleTimeString("it-IT", {hour: "2-digit", minute: "2-digit"})} · ${esc(g.casa)} - ${esc(g.trasferta)}</span></span><b class="gq">${f2(g.quota)}</b>`;
+  const t = `<span><b>${segno}${nomeGamba(g)}</b><br><span class="s">${d.toLocaleDateString("it-IT", {day: "2-digit", month: "2-digit"})} ${d.toLocaleTimeString("it-IT", {hour: "2-digit", minute: "2-digit"})} · ${esc(g.casa)} - ${esc(g.trasferta)}${link && g.minima ? ` · <b>gioca da ${f2(g.minima)}</b>` : ""}</span></span><b class="gq">${f2(g.quota)}</b>`;
   return (vai ? `<button class="gamba" data-i="${i}" data-mk="${g.mercato}" data-key="${esc(g.linea)}">${t}</button>` : `<div class="gamba">${t}</div>`) + (link && vai ? apriBook(i, g.mercato, g.linea, g.lato, r.book) : "");
 }).join("");
 const euroStake = u => { let e = NaN; try { e = parseFloat(String(localStorage.getItem("stake-euro") || "").replace(",", ".")); } catch (x) {} return e > 0 ? ` = ${(u * e).toFixed(2).replace(".", ",").replace(",00", "")} €` : ""; };
-const cartaDoppia = r => `<div class="doppia"><div class="dop-t"><span><b>Quota ${f2(r.quota)}</b> · ${BOOK[r.book] || esc(r.book)}</span><span class="stake">1/10 di stake${euroStake(r.stake)}</span></div>${righeGambe(r, true)}
-  <p class="s">Giocala solo se la quota totale è almeno <b>${f2(r.minima)}</b></p></div>`;
+const bottoneGiocate = xx => { const fatte = xx.every(x => mie[x.k]); return `<button class="mia ${fatte ? "on" : ""}" data-kk="${esc(JSON.stringify(xx.map(x => x.k)))}">${fatte ? "✓ Giocata" : "Segna come giocata"}</button>`; };
+// Le doppie uscite insieme (stesso giorno, bookmaker e aggiornamento). Se sono tutte le coppie possibili tra 3 o più segnali
+// diventano UNA schedina a sistema: le coppie le fa il bookmaker e non si può sbagliare. Altrimenti una schedina per doppia.
+function gruppiDoppie(dop) {
+  const m = new Map();
+  for (const r of dop) { const k = [r.giorno, r.book, r.visto].join("|"); if (!m.has(k)) m.set(k, []); m.get(k).push(r); }
+  return [...m.values()].map(xx => {
+    const gambe = new Map(xx.flatMap(x => x.gambe).map(g => [g.ref || [g.casa, g.trasferta, g.mercato, g.linea, g.lato].join("|"), g])), n = gambe.size;
+    return {xx, r: xx[0], n, sistema: n >= 3 && xx.length === n * (n - 1) / 2 ? [...gambe.values()].sort((a, b) => a.inizio.localeCompare(b.inizio)) : null};
+  });
+}
+const passi = pp => `<ol class="passi">${pp.map(p => `<li>${p}</li>`).join("")}</ol>`;
+function cartaGruppo({xx, r, n, sistema}, num) {
+  const book = BOOK[r.book] || esc(r.book), [, me, gi] = r.giorno.split("-"), quando = `${GIORNI[new Date(r.giorno + "T12:00").getDay()].slice(0, 3)} ${+gi}/${+me}`;
+  if (sistema) return `<div class="doppia"><div class="dop-t"><span><b>Schedina ${num}</b> · ${book} · ${quando}</span><span class="stake">1/10 di stake a doppia${euroStake(r.stake)}</span></div>
+    ${passi([`Metti <b>tutti e ${n}</b> questi segnali nella <b>stessa schedina</b>.`])}${righeGambe({...r, gambe: sistema}, true)}
+    ${passi([`Scegli <b>Sistema → Doppie (2 su ${n})</b>: sono ${xx.length} doppie, le crea il bookmaker da solo.`, `Punta <b>1/10 di stake${euroStake(r.stake)} a doppia</b>, in tutto <b>${numIt(r.stake * xx.length, 1)} stake${euroStake(r.stake * xx.length)}</b>.`, `Se una quota è sotto "gioca da", togli quel segnale: con 2 rimasti fai una doppia normale.`]).replace("<ol", `<ol start="2"`)}
+    ${bottoneGiocate(xx)}<details class="vedi"><summary>Il tuo bookmaker non fa il sistema? Vedi le ${xx.length} doppie una per una</summary>${xx.map((x, i) => `<p class="s coppia"><b>Doppia ${i + 1}</b> · quota ${f2(x.quota)}<br>${x.gambe.map(g => `${nomeGamba(g)} (${esc(g.casa)} - ${esc(g.trasferta)})`).join("<br>+ ")}</p>`).join("")}</details></div>`;
+  return xx.map((x, i) => `<div class="doppia"><div class="dop-t"><span><b>Schedina ${num + i}</b> · ${book} · ${quando} · quota <b>${f2(x.quota)}</b></span><span class="stake">1/10 di stake${euroStake(x.stake)}</span></div>
+    ${passi([`Metti <b>solo questi 2</b> segnali nella stessa schedina, tipo <b>Doppia</b>.`])}${righeGambe(x, true)}
+    ${passi([`Punta <b>1/10 di stake${euroStake(x.stake)}</b>, solo se la quota totale è almeno <b>${f2(x.minima)}</b>.`]).replace("<ol", `<ol start="2"`)}${bottoneGiocate([x])}</div>`).join("");
+}
+function disegnaDoppie(dop) {
+  const buone = dop.filter(r => r.ok !== false || mie[r.k]), via = dop.filter(r => !buone.includes(r));
+  let num = 1, html = "";
+  for (const g of gruppiDoppie(buone)) { html += cartaGruppo(g, num); num += g.sistema ? 1 : g.xx.length; }
+  if (num > 2) html = `<p class="hint">Fai <b>${num - 1} schedine separate</b>, una per riquadro: non mischiare i segnali di riquadri diversi.</p>` + html;
+  return html + (via.length ? `<p class="hint">${via.length === 1 ? "Una doppia non è più da giocare" : `${via.length} doppie non sono più da giocare`}: la quota è scesa. ${via.length === 1 ? "Resta" : "Restano"} solo nei Conteggi.</p>` : "");
+}
 function disegnaSegnalazioni() {
   DIFF = parseFloat($("f-diff").value); EV = parseFloat($("f-ev").value) / 100;
   const f = leggiFiltri(), el = occasioni();
@@ -1277,8 +1305,9 @@ function disegnaSegnalazioni() {
   const dop = REG.filter(r => r.livello === "doppie" && !r.esito && new Date(r.inizio) > Date.now()).filter(r => (!f.cerca || `${r.casa} ${r.trasferta}`.toLowerCase().includes(f.cerca)) && (!f.book || r.book === f.book)
     && (!f.camp || r.gambe.some(g => g.campionato === f.camp)) && (!f.lato || r.gambe.some(g => g.lato === f.lato)) && (!f.merc || r.gambe.some(g => f.merc === "cart" ? g.mercato.startsWith("cart") : g.mercato === f.merc)) && (f.qmin === null || r.quota >= f.qmin) && (f.qmax === null || r.quota <= f.qmax))
     .sort((a, b) => a.inizio.localeCompare(b.inizio) || a.book.localeCompare(b.book) || b.quota / b.reale - a.quota / a.reale);
-  if (dop.length) $("n-segn").textContent += ` · ${dop.length} ${dop.length === 1 ? "doppia" : "doppie"}`;
-  const blocco = testa("d", dop.length) + `<div class="metodo doppie"><p class="met-d">${COSA.doppie}<br><small>${NOTA.doppie}</small></p>${dop.map(cartaDoppia).join("") || `<p class="hint niente">Nessuna doppia adesso: servono almeno 2 segnali da giocare, di partite diverse, nello stesso giorno e sullo stesso bookmaker.</p>`}</div>`;
+  const nDop = dop.filter(r => r.ok !== false).length;
+  if (nDop) $("n-segn").textContent += ` · ${nDop} ${nDop === 1 ? "doppia" : "doppie"}`;
+  const blocco = testa("d", nDop) + `<div class="metodo doppie"><p class="met-d">${COSA.doppie}<br><small>${NOTA.doppie}</small></p>${disegnaDoppie(dop) || `<p class="hint niente">Nessuna doppia adesso: servono almeno 2 segnali da giocare, di partite diverse, nello stesso giorno e sullo stesso bookmaker.</p>`}</div>`;
   if (f.liv === "doppie") html = blocco;
   else if (!f.liv) { const t = html.indexOf(`<div class="sez-t t">`); html = html.slice(0, t) + blocco + html.slice(t); }
   $("lista-segn").innerHTML = html;
@@ -1306,6 +1335,8 @@ function avviaSegnalazioni() {
     disegnaSegnalazioni();
   });
   $("lista-segn").addEventListener("click", e => {
+    const mb = e.target.closest(".mia[data-kk]");
+    if (mb) { const kk = JSON.parse(mb.dataset.kk), tutte = kk.every(k => mie[k]); for (const k of kk) if (tutte) delete mie[k]; else mie[k] = mie[k] || {q: REG.find(x => x.k === k).quota}; salvaMie(); disegnaSegnalazioni(); return; }
     const gb = e.target.closest("button.gamba"); if (gb) { scegli(+gb.dataset.i, M_DA_CHIAVE[gb.dataset.mk]); return; }
     if (e.target.closest(".tip")) return;   // tocco sull'info: mostra la spiegazione, non apre la partita
     const b = e.target.closest(".segn"); if (!b) return;
@@ -2177,6 +2208,9 @@ def aggiorna_doppie(prossime, ora):
             x["clv"] = round(x["quota"] / x["pin_ch"] - 1, 4)
         for g, v in zip(x["gambe"], vv):
             g["esito"] = v.get("esito")
+        # adesso le due quote ci sono ancora e sono abbastanza alte?
+        pp = [indice.get(partita(g)) for g in x["gambe"]]
+        x["ok"] = all(v and p and gamba_ora(dict(v, book=x["book"]), p, ora) for v, p in zip(vv, pp))
         es = [g["esito"] for g in x["gambe"]]
         if "persa" in es:
             x.update(esito="persa", profitto=-x["stake"])
@@ -2196,16 +2230,30 @@ def aggiorna_doppie(prossime, ora):
     return sorted(doppie.values(), key=lambda x: x["inizio"], reverse=True)
 
 
+def schedina_unica(xx):
+    """Le singole da mettere in un'unica schedina a sistema, se le doppie sono tutte le coppie possibili tra 3 o più; o None."""
+    gambe = {g["ref"]: g for x in xx for g in x["gambe"]}
+    n = len(gambe)
+    return sorted(gambe.values(), key=lambda g: g["inizio"]) if n >= 3 and len(xx) == n * (n - 1) // 2 else None
+
+
 def testo_doppie(xx):
-    """Un solo messaggio con tutte le doppie nuove dello stesso giorno e bookmaker."""
+    """Un solo messaggio che dice esattamente come giocare le doppie nuove dello stesso giorno e bookmaker."""
     virg = lambda n: f"{n:.2f}".replace(".", ",")
-    giorno = "/".join(reversed(xx[0]["giorno"][5:].split("-")))
+    giorno, book = "/".join(reversed(xx[0]["giorno"][5:].split("-"))), BOOK_NOME.get(xx[0]["book"], xx[0]["book"])
     nome = lambda g: testo_notifica({**g, "livello": "buona", "book": "", "reale": g["giusta"], "stake": 0})[0].split(" · ", 1)[1]
-    n = len(xx)
-    titolo = f"DOPPIE · {n} su {BOOK_NOME.get(xx[0]['book'], xx[0]['book'])} per il {giorno}"
-    righe = [f"{i}) {virg(x['quota'])} (gioca da {virg(x['minima'])})\n" + "\n".join(
-        f"   {nome(g)} ({g['casa']} - {g['trasferta']}) @ {virg(g['quota'])}" for g in x["gambe"]) for i, x in enumerate(xx, 1)]
-    return titolo, "1/10 di stake l'una (2 € se il tuo stake è 20 €), in più rispetto alle singole\n" + "\n".join(righe)
+    riga = lambda g: f"{nome(g)} ({g['casa']} - {g['trasferta']}) @ {virg(g['quota'])}, gioca da {virg(g['minima'])}"
+    n, tutte = len(xx), schedina_unica(xx)
+    if tutte:
+        m = len(tutte)
+        return f"DOPPIE · 1 schedina su {book} per il {giorno}", (
+            f"Metti nella STESSA schedina questi {m} segnali:\n" + "\n".join(f"{i}) {riga(g)}" for i, g in enumerate(tutte, 1))
+            + f"\nPoi scegli SISTEMA > DOPPIE (2 su {m}): sono {n} doppie da 1/10 di stake l'una. Con stake da 20 €: 2 € a doppia, {2 * n} € in tutto."
+            + "\nSe una quota è scesa sotto \"gioca da\", toglila dalla schedina.")
+    righe = [f"Schedina {i}, quota {virg(x['quota'])}:\n" + "\n".join(f"  + {riga(g)}" for g in x["gambe"]) for i, x in enumerate(xx, 1)]
+    return f"DOPPIE · {n} {'schedina' if n == 1 else 'schedine'} su {book} per il {giorno}", (
+        ("Metti questi 2 segnali nella stessa schedina" if n == 1 else f"Fai {n} schedine separate, ognuna con questi 2 segnali")
+        + ", tipo DOPPIA, 1/10 di stake (2 € se il tuo stake è 20 €):\n" + "\n".join(righe))
 
 
 def invia_doppie(prossime=()):
