@@ -1890,6 +1890,23 @@ def invia_notifiche(registro=()):
     print(f"Notifiche inviate: {inviate} ({len(NOTIFICHE)} segnali)")
 
 
+def annota_candidato(prove, segnalazioni, prossime, ora):
+    """Metodo candidato per l'1X2 corner, scelto il 25/12/2026 confrontando circa 1.700 varianti: ultime 24 ore,
+    quota fino a 2,5, linea oltre 0,5 dagli attesi, Pinnacle esteso, valore 3-40%. Nel backtest 73 giocate, ROI +21%
+    [+1; +41], ma scelto a posteriori: qui si annota la prima quota di ogni partita, senza notifica, per verificarlo."""
+    for x in sorted(segnalazioni, key=lambda x: -x["quota"] / x["reale"]):
+        if x["mercato"] != "corner_1x2" or x["fonti"] not in ("P", "PE") or (x["margine"] or 0) <= 0.5:
+            continue
+        ore = (datetime.fromisoformat(x["inizio"].replace("Z", "+00:00")) - ora).total_seconds() / 3600
+        if not 0 < ore <= 24 or x["quota"] > 2.5 or not 0.03 <= x["quota"] / x["reale"] - 1 <= 0.4:
+            continue
+        p = prossime[x["i"]]
+        prove.setdefault("|".join([p["campionato"], p["casa"], p["trasferta"], x["inizio"][:10]]), {
+            "campionato": p["campionato"], "casa": p["casa"], "trasferta": p["trasferta"], "inizio": x["inizio"],
+            "mercato": x["mercato"], "linea": x["linea"], "lato": x["lato"], "book": x["bookmaker"], "quota": x["quota"],
+            "reale": x["reale"], "stake": 1, "visto": ora.isoformat(timespec="minutes"), "esito": None})
+
+
 def aggiorna_registro(segnalazioni, prossime, partite, ora):
     reg = {"voci": {}}
     if os.path.exists(FILE_REG):
@@ -1944,6 +1961,8 @@ def aggiorna_registro(segnalazioni, prossime, partite, ora):
             nuovi += 1
         if liv in LIVELLI_NOTIFICA and x["mercato"] not in MERCATI_IN_PROVA:
             NOTIFICHE.append(voci[k])
+    prove = reg.setdefault("candidato_1x2", {})
+    annota_candidato(prove, segnalazioni, prossime, ora)
     # 2) CLV: ultima quota reale di Pinnacle prima della partita (≈ chiusura), confrontata con la quota segnalata
     indice = {"|".join([p["campionato"], p["casa"], p["trasferta"], p["inizio"][:10]]): p for p in prossime}
     for k, v in voci.items():
@@ -1970,7 +1989,7 @@ def aggiorna_registro(segnalazioni, prossime, partite, ora):
     par = partite.dropna(subset=["corner_c", "corner_t"]).copy()
     par["giorno"] = pd.to_datetime(par["data"]).dt.date
     chiusi = 0
-    for v in voci.values():
+    for v in [*voci.values(), *prove.values()]:
         if v["esito"] is not None:
             continue
         ini = datetime.fromisoformat(v["inizio"].replace("Z", "+00:00"))
@@ -1991,7 +2010,8 @@ def aggiorna_registro(segnalazioni, prossime, partite, ora):
     os.makedirs(os.path.dirname(FILE_REG), exist_ok=True)
     with open(FILE_REG, "w") as f:
         json.dump(reg, f, ensure_ascii=False, indent=0)
-    print(f"Registro conteggi: {len(voci)} segnali ({nuovi} nuovi, {saliti} saliti di livello, {chiusi} chiusi ora)")
+    print(f"Registro conteggi: {len(voci)} segnali ({nuovi} nuovi, {saliti} saliti di livello, {chiusi} chiusi ora), "
+          f"candidato 1X2: {len(prove)}")
     return sorted(voci.values(), key=lambda v: v["inizio"], reverse=True)
 
 
