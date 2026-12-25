@@ -1,5 +1,6 @@
 """
-CARTELLINI (giallo 1, rosso 2): giocate in prova, annotate nei Conteggi senza notifica.
+CARTELLINI (giallo 1, rosso 2): tra le giocate vere dal 25/12/2026, con notifica e ¼ di stake.
+Le quote alte (3-5) restano in test: annotate, senza notifica.
 
 Metodo (backtest 25/12/2026, 1.454 partite del 2026): Snai e Goldbet aggiornano in ritardo rispetto a Pinnacle.
 Nelle ultime 24 ore, per ogni partita, la quota tra 1,60 e 3,00 col vantaggio più alto: almeno l'8% sopra quella giusta
@@ -22,7 +23,9 @@ FILE_REG = "storico/registro.json"
 DISPERSIONE = {"cart": 16.8, "cart_casa": 22.9, "cart_ospite": 32.3}
 ORE, VALORE_MIN, VALORE_MAX, DIFF_MIN = 24, 0.08, 0.40, 0.10
 QUOTE = (1.60, 3.0)          # le giocate vere e proprie
-QUOTE_ALTE = (3.0, 5.0)      # solo per confronto
+QUOTE_ALTE = (3.0, 5.0)      # in test
+STAKE = 0.25
+NUOVE = []                   # giocate nuove di questo giro: calcolatore_corner.py ne manda la notifica
 
 
 def p_over(L, mu, r):
@@ -132,6 +135,16 @@ def d_accordo(attesi, merc, linea, lato, quota):
     return quota * (po if lato == "over" else 1 - po) >= 1
 
 
+def prob_ora(cart, merc, linea, lato):
+    """Probabilità di Pinnacle adesso per una giocata già annotata, o None."""
+    linee = (cart or {}).get(merc) or {}
+    po = pinnacle(linee.get(linea) or {})
+    if po is None:
+        mu = attesi_pinnacle(linee, DISPERSIONE[merc])
+        po = p_over(float(linea), mu, DISPERSIONE[merc]) if mu else None
+    return None if po is None else po if lato == "over" else 1 - po
+
+
 def migliore(cart, quote=QUOTE):
     """La giocata col vantaggio più alto della partita, o None."""
     scelta = None
@@ -166,6 +179,7 @@ def aggiorna(prossime, partite, ora):
         with open(FILE_REG) as f:
             reg = json.load(f)
     voci, nuove = reg.setdefault("cartellini", {}), 0
+    NUOVE.clear()
     modello = Attesi(partite) if any(p.get("cart") for p in prossime) else None
     for p in prossime:
         ini = datetime.fromisoformat(p["inizio"].replace("Z", "+00:00"))
@@ -176,7 +190,13 @@ def aggiorna(prossime, partite, ora):
             v["alta"] = v["quota"] > QUOTE[1]
         if v and "accordo" not in v and att:
             v.update(accordo=d_accordo(att, v["mercato"], v["linea"], v["lato"], v["quota"]), attesi=round(att[v["mercato"]], 2))
-        if (v and not v["alta"]) or not timedelta(0) < ini - ora <= timedelta(hours=ORE):
+        futura = ini > ora
+        if v and futura and v["esito"] is None:    # quota Pinnacle di adesso sulla stessa linea: l'ultima vale come chiusura (CLV)
+            q = prob_ora(p.get("cart"), v["mercato"], v["linea"], v["lato"])
+            if q:
+                v.update(pin_ch=round(1 / q, 3), clv=round(v["quota"] * q - 1, 4))
+        # quelle senza stake sono di prima delle notifiche: se la quota c'è ancora si riannotano e si avvisa
+        if (v and not v["alta"] and "stake" in v) or not timedelta(0) < ini - ora <= timedelta(hours=ORE):
             continue
         s = migliore(p.get("cart"))
         if not s and not v:
@@ -187,8 +207,12 @@ def aggiorna(prossime, partite, ora):
                 s.update(attesi=round(att[s["mercato"]], 2),
                          accordo=d_accordo(att, s["mercato"], s["linea"], s["lato"], s["quota"]))
             voci[k] = {"campionato": p["campionato"], "casa": p["casa"], "trasferta": p["trasferta"], "inizio": p["inizio"],
-                       **s, "visto": ora.isoformat(timespec="minutes"), "esito": None}
+                       **s, "stake": STAKE, "visto": ora.isoformat(timespec="minutes"), "esito": None}
             nuove += 1
+            if not s["alta"]:
+                NUOVE.append(dict(voci[k], livello="cartellini"))
+    for v in voci.values():
+        v.setdefault("stake", STAKE)
     par = partite.dropna(subset=["punti_cart_c", "punti_cart_t"])
     giorno = pd.to_datetime(par["data"]).dt.date
     for v in voci.values():
@@ -202,12 +226,13 @@ def aggiorna(prossime, partite, ora):
             c, t = int(r.iloc[0].punti_cart_c), int(r.iloc[0].punti_cart_t)
             tot = {"cart": c + t, "cart_casa": c, "cart_ospite": t}[v["mercato"]]
             vinta = (tot > float(v["linea"])) == (v["lato"] == "over")
-            v.update(esito="vinta" if vinta else "persa", cartellini=[c, t], profitto=round(v["quota"] - 1, 3) if vinta else -1)
+            v.update(esito="vinta" if vinta else "persa", cartellini=[c, t], 
+                     profitto=round(v["stake"] * (v["quota"] - 1), 3) if vinta else -v["stake"])
         elif (ora - ini).days > 14:
             v.update(esito="non trovata", profitto=0)
     os.makedirs(os.path.dirname(FILE_REG), exist_ok=True)
     with open(FILE_REG, "w") as f:
         json.dump(reg, f, ensure_ascii=False, indent=0)
     n = sum(bool(p.get("cart")) for p in prossime)
-    print(f"Cartellini in prova: quote per {n} partite, {len(voci)} giocate annotate ({nuove} nuove)")
+    print(f"Cartellini: quote per {n} partite, {len(voci)} annotate ({nuove} nuove, {len(NUOVE)} da giocare)")
     return sorted(voci.values(), key=lambda v: v["inizio"], reverse=True)
