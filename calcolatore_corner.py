@@ -343,6 +343,31 @@ TEMPLATE = r'''<!DOCTYPE html>
   .riass div { border: 1px solid transparent; } .riass div.zero { background: var(--bg); color: var(--muted); border-color: var(--line); }
   .gruppo-t.errprova { border-style: solid; border-width: 0 0 2px; border-bottom-style: dashed; }
   .avviso-legate { font-size: 13px; background: var(--lim-bg); color: var(--lim-t); border-radius: 8px; padding: 6px 10px; margin: 0 0 8px; }
+  /* due gruppi netti: Da giocare (verde pieno) e In test (grigio tratteggiato) */
+  .badge-l.cartellini, .occ.cartellini, .riass .cartellini, .giorni i.cartellini { background: #6d5ba3; color: #fff; }
+  .badge-l.test { background: transparent; color: var(--muted); border: 1px dashed var(--muted); }
+  .partita.con-cartellini { box-shadow: inset 4px 0 0 #6d5ba3; } .op.cartellini { border-left: 5px solid #6d5ba3; cursor: default; }
+  .riass div.zero.cartellini { background: var(--bg); color: var(--muted); }
+  .sez-t { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; border-radius: 8px; padding: 10px 12px; margin: 18px 0 4px; font-size: 15px; }
+  .sez-t span { grid-column: 1 / -1; font-size: 12px; line-height: 1.4; }
+  .sez-t.g { background: var(--accent); color: #fff; } .sez-t.t { background: var(--bg); border: 1px dashed var(--muted); color: var(--muted); }
+  .metodo { padding: 10px 0; border-bottom: 1px solid var(--line); } .met-t { display: flex; align-items: center; gap: 6px; } .met-t .badge-l { margin: 0; }
+  .met-n { margin-left: auto; font-size: 16px; } .met-d { display: block; margin: 5px 0 0; font-size: 13px; line-height: 1.4; color: var(--muted); } .met-d small { font-size: 12px; font-weight: 600; }
+  .niente { margin: 8px 0; } .vedi { margin-top: 6px; font-size: 13px; } .vedi summary { cursor: pointer; min-height: 32px; display: flex; align-items: center; color: var(--accent); font-weight: 600; }
+  .segn.liv-t1x2, .segn.liv-tcart, .segn.liv-thcp { opacity: .8; }
+  .lato-segn #lista-segn { max-height: none; overflow: visible; border-top: 0; }
+  #c-tab .met-d { white-space: normal; min-width: 210px; max-width: 330px; font-weight: 400; } #c-tab tr.met td { vertical-align: top; }
+  #c-tab tr.sez td { text-align: left; white-space: normal; padding: 10px 12px; border-radius: 8px; } #c-tab tr.sez span { font-size: 12px; margin-left: 6px; }
+  @media (max-width: 700px) {   /* telefono: ogni metodo è un riquadro, niente scorrimento di lato */
+    #c-tab, #c-tab tbody, #c-tab tr.sez, #c-tab tr.sez td { display: block; } #c-tab tr:first-child { display: none; } #c-tab tr.sez { margin-top: 12px; } #c-tab tr.sez span { display: block; margin: 2px 0 0; }
+    #c-tab tr.met, #c-tab tr.tot { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 8px; padding: 10px 2px; border-bottom: 1px solid var(--line); }
+    #c-tab tr.met td, #c-tab tr.tot td { border: 0; padding: 0; text-align: left; } #c-tab td.liv { grid-column: 1 / -1; } #c-tab .met-d { max-width: none; }
+    #c-tab td:nth-child(n+2)::before { display: block; font-size: 11px; font-weight: 400; color: var(--muted); }
+    #c-tab td:nth-child(2)::before { content: "Profitto"; } #c-tab td:nth-child(3)::before { content: "ROI"; } #c-tab td:nth-child(4)::before { content: "CLV medio"; }
+    #c-tab td:nth-child(5)::before { content: "Chiuse"; } #c-tab td:nth-child(8)::before { content: "% vinte"; } #c-tab td:nth-child(10)::before { content: "In attesa"; }
+    #c-tab td:nth-child(6), #c-tab td:nth-child(7), #c-tab td:nth-child(9) { display: none; }
+  }
+  #c-tab tr.sez.g td { background: var(--accent); color: #fff; } #c-tab tr.sez.t td { background: var(--bg); color: var(--muted); }
 </style>
 </head>
 <body>
@@ -359,7 +384,7 @@ TEMPLATE = r'''<!DOCTYPE html>
       <div><label for="cerca">Cerca squadra</label><input id="cerca" placeholder="es. Inter"></div>
       <div><label for="filtro">Campionato</label><select id="filtro"><option value="">Tutti</option></select></div>
     </div>
-    <label class="chk" style="margin:8px 0"><input type="checkbox" id="solo-occ"> Solo partite con occasioni (errori, Forti, Buone)</label>
+    <label class="chk" style="margin:8px 0"><input type="checkbox" id="solo-occ"> Solo partite con giocate da fare</label>
     <div class="giorni" id="giorni" role="group" aria-label="Scegli il giorno"></div>
     <div class="prossime" id="lista"></div>
   </section>
@@ -415,29 +440,21 @@ TEMPLATE = r'''<!DOCTYPE html>
   </section>
   </div>
   <aside class="card lato-segn" id="sez-segn" hidden>
-    <h2 style="margin:0 0 4px">Occasioni <small id="n-segn"></small></h2>
+    <h2 style="margin:0 0 4px">Segnalazioni <small id="n-segn"></small></h2>
     <div class="riass" id="riass"></div>
     <div class="grid filtri" style="margin:6px 0">
       <div><label for="f-cerca">Cerca squadra</label><input id="f-cerca" placeholder="es. Inter"></div>
-      <div><label for="f-liv">Livello</label><select id="f-liv"><option value="">Tutti</option><option value="errore">Solo errori di linea confermati</option><option value="errprova">Solo errori in prova</option>
-        <option value="forte">Solo forti</option><option value="buona">Solo buone</option><option value="limite">Solo al limite</option><option value="prova">Solo "da provare"</option></select></div>
+      <div><label for="f-liv">Metodo</label><select id="f-liv"><option value="">Tutti</option><option value="errore">Errori di linea</option><option value="forte">Forti</option><option value="buona">Buone</option><option value="cartellini">Cartellini</option></select></div>
     </div>
     <p class="hint" id="info-betaland" style="margin:6px 0"></p>
     <details class="box"><summary>Come funziona</summary>
       <p class="hint"><b>1. Quota reale</b> = quota <b>Pinnacle</b> senza margine. Pinnacle quota quasi tutte le partite (93–100% anche nelle leghe minori) ma solo 2–5 linee:
-        per le altre linee si usa <b>Pinnacle esteso</b> (dalla sua linea centrale si ricavano i corner attesi secondo Pinnacle). Solo se Pinnacle non quota la partita: bookmaker italiani + modello ("Al limite").</p>
+        per le altre linee si usa <b>Pinnacle esteso</b> (dalla sua linea centrale si ricavano i corner attesi secondo Pinnacle). Se Pinnacle non quota la partita, niente segnale.</p>
       <p class="hint"><b>Dal backtest</b> (quote all'apertura, senza vantaggio dal futuro): linea Pinnacle con valore ≥ 12% e attesi a favore → ROI +32%; linea oltre 0,5 corner dagli attesi → ROI +26% (Pinnacle) e +17% (Pinnacle esteso);
         attesi contro → ROI ~0. A 6 ore dalla partita il valore sparisce: <b>gioca appena escono le quote</b>.</p>
       <p class="hint"><b>2. Vantaggio</b>: la quota del bookmaker supera la reale di almeno +0,10 (e del valore % scelto). Le linee con gli <b>attesi contro</b> sono scartate.</p>
-      <p class="hint"><b>3. Livello</b>:<br>
-        <b>Errore di linea</b>: il bookmaker mette la sua linea centrale ad almeno 1 corner dagli attesi (es. attesi 4,6 e lui quota 3,5 come linea "pari"), oppure paga almeno il 12% più di tutti gli altri.
-        È <b>confermato</b> (★) se rispetta anche le regole di una Forte o di una Buona, quindi con Pinnacle a favore: nel backtest ROI +36% su 115 giocate, contro +4% degli altri errori e −4% senza Pinnacle.
-        Gli altri sono <b>"errori in prova"</b>: ¼ di stake e nessuna notifica.<br>
-        <b>★ Forte</b>: Pinnacle quota la linea, valore ≥ 12% e attesi a favore (scontri diretti non contro).<br>
-        <b>Buona</b>: linea oltre 0,5 corner dagli attesi, con Pinnacle o Pinnacle esteso.<br>
-        <b>Al limite</b>: il resto (anche le partite che Pinnacle non quota). Quelle senza Pinnacle ma con linea oltre 0,5 dagli attesi sono segnate <b>"da provare"</b> (¼ di stake, solo in prova).<br>
-        A meno di 8 ore dalla partita il livello scende di uno.</p>
-      <p class="hint"><b>4. Stake</b>: cresce con il vantaggio (criterio di Kelly) ed è ridotto per livello: Forte 100%, Buona 75%, Al limite 50%; errore confermato 100%, errore in prova 25%. Il ridotto è anche il massimo (Buona al massimo ¾, errore in prova al massimo ¼). Una giocata Forte con valore +10% a 1,90 vale uno <b>stake intero</b>.</p>
+      <p class="hint"><b>3. Metodo</b>: ogni giocata finisce in uno dei metodi "Da giocare", spiegati uno per uno qui sotto. Chi non rispetta le regole non viene mostrato. A meno di 8 ore dalla partita i segnali corner spariscono: nel backtest tardi non rendono.</p>
+      <p class="hint"><b>4. Stake</b>: cresce con il vantaggio (criterio di Kelly) fino al massimo del metodo: Errore di linea e Forte 1 stake, Buona ¾, Cartellini sempre ¼.</p>
       <p class="hint">Il <b>punteggio</b> serve solo per ordinare la lista. Passa il mouse (o tocca) sui simboli <b>ⓘ</b> per il dettaglio.</p>
     </details>
     <details class="box" id="box-filtri"><summary>Filtri</summary>
@@ -456,7 +473,7 @@ TEMPLATE = r'''<!DOCTYPE html>
       <div><label for="f-qmax">Quota max</label><input id="f-qmax" inputmode="decimal" placeholder="es. 2.40"></div>
       <div><label for="f-merc">Mercato</label><select id="f-merc"><option value="">Tutti</option>
         <option value="corner">Corner totali</option><option value="corner_casa">Corner casa</option><option value="corner_ospite">Corner ospite</option>
-        <option value="corner_1x2">1X2 corner</option><option value="corner_hcp">Handicap corner</option></select></div>
+        <option value="cart">Cartellini</option></select></div>
       <div><label for="f-lato">Over / Under</label><select id="f-lato"><option value="">Entrambi</option>
         <option value="over">Solo Over</option><option value="under">Solo Under</option></select></div>
       <div><label for="f-book">Bookmaker</label><select id="f-book"><option value="">Tutti</option>
@@ -476,9 +493,9 @@ TEMPLATE = r'''<!DOCTYPE html>
 
   <div id="vista-conteggi" hidden>
   <section class="card">
-    <h2>Bilancio dei segnali</h2>
+    <h2>Bilancio per metodo</h2>
     <details class="box"><summary>Come funziona il bilancio</summary>
-    <p class="hint" style="margin:6px 0 4px">Ogni segnale (Errori di linea confermati o in prova, Forti, Buone, Al limite) viene annotato da solo la prima volta che compare, con il bookmaker che paga di più in quel momento e lo stake consigliato. Se poi sale di livello, conta il livello più alto. Le <b>Tardive</b> sono Forti o Buone comparse a meno di 8 ore dalla partita: sono contate a parte, con ¼ di stake e senza notifica, solo per vedere se rendono. Dopo la partita il risultato arriva dai dati football-data, di solito entro 1-3 giorni. I profitti sono in stake (u): 1 u = stake intero.<br>
+    <p class="hint" style="margin:6px 0 4px"><b>Da giocare</b>: i metodi buoni, quelli che ti mandano la notifica. <b>In test</b>: promettenti ma da verificare, si contano con ¼ di stake finto e non si giocano. Ogni segnale viene annotato da solo la prima volta che compare, con il bookmaker che paga di più. I metodi scartati perché non rendono (Al limite, errori non confermati, segnali a meno di 8 ore) non ci sono più. Dopo la partita il risultato arriva di solito entro 1-3 giorni. I profitti sono in stake (u): 1 u = stake intero.<br>
       <b>CLV</b>: quanto la quota segnalata batte l'ultima quota reale di Pinnacle prima della partita. Se in media è sopra zero, il metodo trova valore vero, anche quando il ROI è ancora ballerino. Segna con <b>✓ Giocata</b> quello che giochi davvero (e la quota presa): con "Solo le mie giocate" vedi il tuo bilancio reale. Le giocate segnate restano salvate su questo dispositivo.</p>
     </details>
     <div class="f-riga" role="group" aria-label="Periodo"><span class="f-nome">Periodo</span><span class="giorni" id="cf-periodo" style="margin:0"></span></div>
@@ -498,12 +515,6 @@ TEMPLATE = r'''<!DOCTYPE html>
     <div class="car-t"><h2>Andamento per metodo</h2><span><button id="car-su" aria-label="Grafici precedenti">←</button><button id="car-giu" aria-label="Grafici successivi">→</button></span></div>
     <p class="hint" style="margin:4px 0 0">Profitto accumulato in stake (u), una partita chiusa dopo l'altra. I metodi hanno tutti la stessa scala; il totale ha la sua. Tocca un punto per il dettaglio.</p>
     <div class="car" id="c-graf" tabindex="0" role="group" aria-label="Grafici per metodo, scorri di lato"></div>
-  </section>
-  <section class="card"><h2>Cartellini in prova</h2>
-    <p class="hint" style="margin:0 0 8px">Non sono da giocare: servono a verificare il metodo: quota tra 1,60 e 3,00, almeno l'8% sopra quella giusta di Pinnacle, nelle ultime 24 ore (1 stake ciascuna, giallo 1 e rosso 2). Nessuna notifica.</p>
-    <div id="cart-tot"></div>
-    <p class="hint" id="cart-no" style="margin:4px 0 0"></p>
-    <details style="margin-top:8px"><summary>Vedi le giocate annotate</summary><div id="cart-lista" style="margin-top:8px"></div></details>
   </section>
   <section class="card">
     <h2>Tutti i segnali <small id="c-n"></small></h2>
@@ -565,7 +576,7 @@ const PIN = "pinnacle+30";
 const CHIAVE_M = {tot: "corner", casa: "corner_casa", osp: "corner_ospite", "1x2": "corner_1x2", hcp: "corner_hcp"};
 const LIVELLI = ["", "vicina", "limite", "errprova", "buona", "forte", "errore"];
 const LIMITE = 0.5;    // linea entro 0,5 corner dagli attesi = al limite (backtest: 0,5 meglio di 0,7)
-const NOME_LIV = {errore: "★ Errore di linea", errprova: "Errore in prova", forte: "★ Forte", buona: "Buona", limite: "Al limite", vicina: "Da controllare"};
+const NOME_LIV = {cartellini: "Cartellini", errore: "★ Errore di linea", errprova: "Errore in prova", forte: "★ Forte", buona: "Buona", limite: "Al limite", vicina: "Da controllare"};
 function lineaDati(key) {
   return attuale === null ? null : DATI.prossime[attuale].corner?.[CHIAVE_M[mercato]]?.[key] || null;
 }
@@ -619,7 +630,7 @@ function lato(key, latoK, pMod, alLimite, dx) {
     const f = leggiFiltri(), merc = CHIAVE_M[mercato];
     for (const x of DATI.segnalazioni || []) {
       if (x.i !== attuale || x.mercato !== merc || x.linea !== key || x.lato !== latoK) continue;
-      const l = livello(x, f);
+      const l = visibile(x, f);
       if (ORDINE_LIV[l] > ORDINE_LIV[liv] || (l === liv && occ && x.quota > occ.quota)) { liv = l; occ = x; }
     }
   }
@@ -779,8 +790,8 @@ function segnaMercati() {
   const f = leggiFiltri(), per = {};
   if (attuale !== null) for (const x of DATI.segnalazioni || []) {
     if (x.i !== attuale) continue;
-    const liv = livello(x, f);
-    if (!liv || liv === "vicina" || (liv === "limite" && !f.lim)) continue;
+    const liv = visibile(x, f);
+    if (!liv || liv === "vicina") continue;
     const m = M_DA_CHIAVE[x.mercato];
     per[m] = per[m] || {liv: "", linee: new Set()};
     per[m].linee.add(`${x.linea}|${x.lato}`); per[m].liv = piu(per[m].liv, liv);
@@ -796,17 +807,20 @@ function mostraOccPartita() {
   // in cima al mercato: tutte le occasioni della partita aperta, toccale per andare alla linea
   const box = $("occ-partita");
   if (attuale === null || typeof occasioniTutte !== "function" || !$("f-ord")) { box.hidden = true; return; }
-  const el = occasioniTutte().filter(x => x.i === attuale && x.liv !== "limite")
+  const el = occasioniTutte().filter(x => x.i === attuale)
     .sort((a, b) => ORDINE_LIV[b.liv] - ORDINE_LIV[a.liv] || b.punteggio - a.punteggio);
-  const lim = occasioniTutte().filter(x => x.i === attuale && x.liv === "limite").length;
+  const cart = cartAperti().filter(x => x.i === attuale);
   box.hidden = false;
+  const boxCart = cart.map(x => `<div class="op cartellini"><span class="badge-l cartellini">Cartellini</span>
+      <span><span class="g">${esc(etichetta(x, x))} · ${NOME_M[x.mercato]}</span><br><span class="s">giusta ${f2(x.reale)} · gioca da ${f2(minCart(x))} in su</span></span>
+      <span class="q">${BOOK[x.book] || esc(x.book)} ${f2(x.quota)}<br><span class="stake">¼ di stake</span></span></div>`).join("");
   if (!el.length) {
-    box.innerHTML = `<h3>Occasioni in questa partita</h3><p class="hint" style="margin:0">Nessun errore confermato, forte o buona in questa partita${lim ? ` (${lim} al limite)` : ""}.</p>`;
+    box.innerHTML = `<h3>Da giocare in questa partita</h3>` + (boxCart || `<p class="hint" style="margin:0">Niente da giocare in questa partita.</p>`);
     return;
   }
   const p = DATI.prossime[attuale], merc = CHIAVE_M[mercato];
   const legate = el.filter(x => ["errore", "forte", "buona"].includes(x.liv)).length;
-  box.innerHTML = `<h3>Occasioni in questa partita · ${el.length}${lim ? ` <small>(+${lim} al limite)</small>` : ""}</h3>`
+  box.innerHTML = `<h3>Da giocare in questa partita · ${el.length + cart.length}</h3>`
     + (legate >= 2 ? `<p class="avviso-legate">⚠ ${legate} linee della stessa partita sono legate tra loro (se esce una, spesso esce anche l'altra): <b>in tutto non superare 1½ stake</b>. Gioca prima la migliore.</p>` : "")
     + el.map((x, k) => {
     const squadra = x.mercato === "corner_casa" ? ` ${p.casa}` : x.mercato === "corner_ospite" ? ` ${p.trasferta}` : "";
@@ -816,8 +830,8 @@ function mostraOccPartita() {
         <span class="s">reale ${f2(x.reale)} · valore +${Math.round((x.quota / x.reale - 1) * 100)}%${x.margine != null ? ` · ${x.margine > 0 ? "+" : ""}${f2(x.margine)} corner dagli attesi` : ""}</span></span>
       <span class="q">${BOOK[x.bookmaker] || esc(x.bookmaker)} ${f2(x.quota)}<br><span class="stake">${puntata(x).nome}</span></span>
     </button>`;
-  }).join("");
-  box.querySelectorAll(".op").forEach(b => b.addEventListener("click", () => {
+  }).join("") + boxCart;
+  box.querySelectorAll("button.op").forEach(b => b.addEventListener("click", () => {
     const x = el[+b.dataset.k];
     mercato = M_DA_CHIAVE[x.mercato]; mostraMercato();
     const riga = document.querySelector(`#righe .linea[data-key="${x.linea}"]`);
@@ -835,12 +849,10 @@ function mostraMercato() {
     <p class="hint" style="margin:6px 0 8px">Per ogni esito: la <b>quota reale</b> (Pinnacle senza margine; se manca, bookmaker italiani + modello), la probabilità che esca e il <b>"gioca da"</b>. Apri <b>Bookmaker</b> per vedere Snai, Eurobet, Goldbet e Betaland: in verde quelle sopra "gioca da". La barra mostra le probabilità.</p>
     <div class="legenda">
     <span><span class="badge-l errore">★ Errore di linea</span> linea del bookmaker spostata di almeno 1 corner dagli attesi, o quota molto più alta degli altri, e in più rispetta le regole di una Forte o Buona</span>
-    <span><span class="badge-l errprova">Errore in prova</span> stesso sbaglio, ma senza quella conferma: ¼ di stake</span>
     <span><span class="badge-l forte">★ Forte</span> Pinnacle quota la linea, valore ≥ 12% e attesi a favore</span>
     <span><span class="badge-l buona">Buona</span> linea oltre 0,5 corner dagli attesi (Pinnacle o Pinnacle esteso)</span>
-    <span><span class="badge-l limite">Al limite</span> il resto, o partita che Pinnacle non quota</span>
-    <span><span class="badge-l vicina">Da controllare</span> sopra la quota reale ma sotto il vantaggio minimo: guarda Betaland</span>
-    <span>A meno di 8 ore dalla partita il livello scende di uno. Il <b>riquadro colorato</b> è il lato da giocare.</span></div></details>`;
+    <span><span class="badge-l vicina">Da controllare</span> non da giocare: il vantaggio è troppo piccolo</span>
+    <span>A meno di 8 ore dalla partita i segnali corner spariscono (nel backtest tardi non rendono). Il <b>riquadro colorato</b> è il lato da giocare.</span></div></details>`;
   if (mercato === "1x2" || mercato === "hcp") {
     $("titolo-mercato").innerHTML = mercato === "1x2" ? `1X2 corner <small>· ${esc($("casa").value)} ${f2(u.muC)} - ${f2(u.muT)} ${esc($("osp").value)}</small>`
       : `Handicap corner <small>· differenza attesa ${(u.muC - u.muT > 0 ? "+" : "") + f2(u.muC - u.muT)} per ${esc($("casa").value)}</small>`;
@@ -903,10 +915,9 @@ function testaPartita() {
 function disegnaLista() {
   const testo = $("cerca").value.trim().toLowerCase(), camp = $("filtro").value;
   const migliore = {};
-  for (const x of segnCorrenti) {
-    // da giocare (errori confermati, Forti, Buone) o, in tratteggio, errori in prova: il numero conta solo il gruppo mostrato
-    const gioca = ["errore", "forte", "buona"].includes(x.liv);
-    if (!gioca && x.liv !== "errprova") continue;
+  for (const x of segnCorrenti.concat(cartAperti())) {
+    const gioca = GIOCO.includes(x.liv);
+    if (!gioca) continue;
     let m = migliore[x.i];
     if (m && m.gioca && !gioca) continue;
     if (!m || (gioca && !m.gioca)) m = migliore[x.i] = {liv: "", n: 0, gioca};
@@ -941,7 +952,8 @@ function disegnaLista() {
   $("lista").innerHTML = html || `<p class="hint">Nessuna partita trovata.</p>`;
 }
 const NOME_M = {corner: "Corner totali", corner_casa: "Corner casa", corner_ospite: "Corner ospite",
-                corner_1x2: "1X2 corner (non verificato)", corner_hcp: "Handicap corner (non verificato)"};
+                corner_1x2: "1X2 corner", corner_hcp: "Handicap corner",
+                cart: "Cartellini totali", cart_casa: "Cartellini casa", cart_ospite: "Cartellini ospite"};
 const M_DA_CHIAVE = {corner: "tot", corner_casa: "casa", corner_ospite: "osp", corner_1x2: "1x2", corner_hcp: "hcp"};
 function etichetta(x, p) {
   const sg = h => (h > 0 ? "+" : "") + String(h).replace(".", ",");
@@ -1057,7 +1069,10 @@ function perche(x) {
   return [fonte, x.margine == null ? "" : `margine ${sg(x.margine)} corner`, v(x.pin_ok, "Pinnacle"), v(x.it_ok, "book"),
           v(x.mod_ok, "modello"), x.h2h_n ? `scontri ${x.h2h_si}/${x.h2h_n}` : "", `punteggio ${x.punteggio}`].filter(Boolean).join(" · ");
 }
-const ORDINE_LIV = {errore: 5, forte: 4, buona: 3, errprova: 2.5, limite: 2, vicina: 1, "": 0};
+// Solo i metodi buoni finiscono in pagina. Al limite, errori in prova e tardive (ROI vicino a zero nel backtest) restano
+// nel registro ma non si mostrano: "se non sono buone, non sono buone".
+const visibile = (x, f) => { const l = livello(x, f); return l === "vicina" ? l : GIOCO.includes(l) && oreAlla(x) >= ORE_TARDI ? l : ""; };
+const ORDINE_LIV = {errore: 5, forte: 4, buona: 3, cartellini: 2.8, errprova: 2.5, limite: 2, vicina: 1, "": 0};
 function occasioni() {
   // una riga per linea ed esito: il bookmaker migliore, con gli altri che hanno valore
   const f = leggiFiltri(), gruppi = new Map();
@@ -1067,8 +1082,8 @@ function occasioni() {
     if (conLinea(x.mercato) && x.dist > f.dist + 1e-9) continue;
     if (f.book && x.bookmaker !== f.book) continue;
     if (!f.anom && x.quota / x.reale - 1 > 0.4) continue;
-    const liv = livello(x, f);
-    if (!liv || (liv === "vicina" && !f.vic) || (liv === "limite" && !f.lim) || (f.liv && (f.liv === "prova" ? !(liv === "limite" && daProvare(x)) : liv !== f.liv))) continue;
+    const liv = visibile(x, f);
+    if (!liv || liv === "vicina" || (f.liv && liv !== f.liv)) continue;
     if (liv !== "vicina" && ((f.qmin !== null && x.quota < f.qmin) || (f.qmax !== null && x.quota > f.qmax))) continue;
     const k = `${x.i}|${x.mercato}|${x.linea}|${x.lato}`, g = gruppi.get(k);
     const voce = {...x, liv, altri: []};
@@ -1103,20 +1118,46 @@ const SPIEGA_LIV = {
   prova: "AL LIMITE – DA PROVARE\nPinnacle non quota la partita, ma la linea è a più di 0,5 corner dagli attesi, a favore.\n\n• Cosa fare: solo in prova\n• Stake: ¼\n• Notifica: no\n• Backtest: positivo, ma su meno di 20 giocate: troppo poche",
   tardiva: "TARDIVA\nSarebbe Forte, Buona o un errore confermato, ma è comparsa a meno di 8 ore dalla partita.\n\n• Cosa fare: serve solo per vedere se rende\n• Stake: ¼\n• Notifica: no\n• Backtest: a 6 ore dalla partita le giocate perdevano",
   vicina: "DA CONTROLLARE\nLa quota è sopra quella reale, ma il vantaggio è troppo piccolo.\n\n• Cosa fare: non giocarla così. Guarda se un altro bookmaker paga almeno la quota indicata\n• Stake: nessuno\n• Notifica: no"};
-const infoLiv = l => `<span class="tip info-l" tabindex="0" aria-label="Cosa significa" data-tip="${esc(SPIEGA_LIV[l])}">ⓘ</span>`;
-const NOME_LIV_L = {errore: "★ Errore di linea", errprova: "Errore in prova", forte: "★ Forte", buona: "Buona", limite: "Al limite", vicina: "Da controllare"};
+const infoLiv = l => SPIEGA_LIV[l] ? `<span class="tip info-l" tabindex="0" aria-label="Dettagli" data-tip="${esc(SPIEGA_LIV[l])}">ⓘ</span>` : "";
+// L'elenco dei metodi, dal più solido al meno: usato in Home e nei Conteggi
+const GIOCO = ["errore", "forte", "buona", "cartellini"], TEST = ["t1x2", "tcart", "thcp"], LIV_REG = [...GIOCO, ...TEST, "tolta"];
+const NOME_REG = {errore: "★ Errore di linea", forte: "★ Forte", buona: "Buona", cartellini: "Cartellini", t1x2: "1X2 corner", tcart: "Cartellini quota alta", thcp: "Handicap corner", tolta: "Metodi tolti"};
+const CLS_REG = {errore: "errore", forte: "forte", buona: "buona", cartellini: "cartellini", t1x2: "test", tcart: "test", thcp: "test", tolta: "test"};
+const COSA = {
+  errore: "Il bookmaker ha sbagliato la linea dei corner, o paga molto più degli altri, e Pinnacle lo conferma.",
+  forte: "Pinnacle quota la stessa linea corner e il bookmaker paga almeno il 12% più del giusto.",
+  buona: "Vantaggio più piccolo, ma la linea corner è lontana dai corner attesi, a nostro favore.",
+  cartellini: "Quota tra 1,60 e 3,00 pagata almeno l'8% più del giusto secondo Pinnacle, nelle ultime 24 ore.",
+  t1x2: "Chi batte più corner, quota fino a 2,50, nelle ultime 24 ore.",
+  tcart: "Stesso metodo dei Cartellini, ma con quote da 3 a 5: si vince di rado, con lunghe serie negative.",
+  thcp: "Handicap ricavato da chi è favorito nell'1X2 corner. Il meno convincente dei tre.",
+  tolta: "Giocate che avevi segnato con metodi che ora non si usano più."};
+const NOTA = {errore: "fino a 1 stake · backtest +36% su 115", forte: "fino a 1 stake · backtest +32%", buona: "fino a ¾ · backtest +17/+26%",
+  cartellini: "sempre ¼, è nuovo · backtest +24% su 221", t1x2: "backtest +21% su 73", tcart: "backtest +13% su 242", thcp: "backtest su 26 giocate: troppo poche", tolta: ""};
+const TITOLO = {g: "✓ DA GIOCARE", t: "⏳ IN TEST · NON GIOCARE"};
+const SOTTO = {g: "Metodi buoni: ti arriva la notifica. Dall'alto il più solido.", t: "Da verificare: nessuna notifica. Dopo 50 giocate chiuse si decide se promuoverli o toglierli."};
+const minCart = x => Math.max(x.reale + 0.10, x.reale * 1.08);
+// Registro unico della pagina: corner, cartellini e metodi in test. I test valgono tutti ¼ di stake, così si confrontano.
+const REG = (() => {
+  if (!DATI) return [];
+  const quarto = (r, livello, k) => ({...r, livello, k, stake: 0.25, profitto: r.esito === "vinta" ? 0.25 * (r.quota - 1) : r.esito === "persa" ? -0.25 : 0});
+  return [...(DATI.registro || []).map(r => ({...r, livello: GIOCO.includes(r.livello) && !IN_PROVA.includes(r.mercato) ? r.livello : "tolta"})),
+    ...(DATI.cartellini || []).map(r => quarto(r, (r.alta ?? r.quota > 3) ? "tcart" : "cartellini", ["cart", r.campionato, r.casa, r.trasferta, r.inizio.slice(0, 10)].join("|"))),
+    ...(DATI.prove || []).map(r => quarto(r, r.mercato === "corner_1x2" ? "t1x2" : "thcp", ["test", r.mercato, r.campionato, r.casa, r.trasferta, r.inizio.slice(0, 10)].join("|")))];
+})();
+const aperte = l => REG.filter(r => r.livello === l && !r.esito && new Date(r.inizio) > Date.now()).sort((a, b) => a.inizio.localeCompare(b.inizio))
+  .map(r => ({...r, liv: l, i: DATI.prossime.findIndex(p => p.campionato === r.campionato && p.casa === r.casa && p.trasferta === r.trasferta && p.inizio.slice(0, 10) === r.inizio.slice(0, 10))}));
+const cartAperti = () => aperte("cartellini");
 function disegnaSegnalazioni() {
   DIFF = parseFloat($("f-diff").value); EV = parseFloat($("f-ev").value) / 100;
   const f = leggiFiltri(), el = occasioni();
-  $("n-segn").textContent = `· ${el.filter(x => ["errore", "forte", "buona"].includes(x.liv)).length} da giocare`;
-  $("riep-segn").textContent = el.length ? "" : "Nessuna occasione con questi filtri.";
-  const nForti = el.filter(x => ["errore", "forte", "buona"].includes(x.liv)).length;
-  if (el.length && !nForti) $("riep-segn").textContent = "Nessun errore confermato, forte o buona al momento: guarda i gruppi qui sotto.";
-  const GRUPPI = [["errore", "★ Errori di linea confermati", true], ["forte", "★ Forti", true], ["buona", "Buone", true],
-                  ["errprova", "Errori in prova (senza conferma)", false],
-                  ["limite", "Al limite (valore ma dati deboli)", false], ["vicina", "Da controllare su Betaland", false]];
-  const conta = l => el.filter(x => x.liv === l).length;
-  $("riass").innerHTML = ["errore", "forte", "buona", "limite"].map(l => `<div class="${l} ${conta(l) ? "" : "zero"}"><b>${conta(l)}</b>${{errore: "errori", forte: "forti", buona: "buone", limite: "al limite"}[l]} ${infoLiv(l)}</div>`).join("");
+  const filtra = r => (!f.liv || r.liv === f.liv) && (!f.cerca || `${r.casa} ${r.trasferta}`.toLowerCase().includes(f.cerca)) && (!f.camp || r.campionato === f.camp)
+    && (!f.book || r.book === f.book) && (!f.lato || r.lato === f.lato) && (!f.merc || (f.merc === "cart" ? r.mercato.startsWith("cart") : r.mercato === f.merc)) && (f.qmin === null || r.quota >= f.qmin) && (f.qmax === null || r.quota <= f.qmax);
+  const cart = cartAperti().filter(filtra), conta = l => l === "cartellini" ? cart.length : el.filter(x => x.liv === l).length;
+  const nGioca = el.length + cart.length;
+  $("n-segn").textContent = `· ${nGioca} da giocare`;
+  $("riep-segn").textContent = "";
+  $("riass").innerHTML = GIOCO.map(l => `<div class="${l} ${conta(l) ? "" : "zero"}"><b>${conta(l)}</b>${{errore: "errori", forte: "forti", buona: "buone", cartellini: "cartellini"}[l]}</div>`).join("");
   const voce = (x, k) => {
     const d = new Date(x.inizio), p = DATI.prossime[x.i];
     const quando = `${GIORNI[d.getDay()].slice(0, 3)} ${d.getDate()}/${d.getMonth() + 1} ${d.toLocaleTimeString("it-IT", {hour: "2-digit", minute: "2-digit"})}`;
@@ -1135,13 +1176,20 @@ function disegnaSegnalazioni() {
       ${destra}
     </button>`;
   };
-  let html = "";
-  for (const [l, titolo, aperto] of GRUPPI) {
-    const g = el.map((x, k) => [x, k]).filter(([x]) => x.liv === l);
-    if (!g.length) continue;
-    const corpo = g.map(([x, k]) => voce(x, k)).join("");
-    html += aperto ? `<div class="gruppo"><div class="gruppo-t ${l}"><span>${titolo} ${infoLiv(l)}</span><span>${g.length}</span></div>${corpo}</div>`
-                   : `<details class="gruppo"><summary class="gruppo-t ${l}"><span>▸ ${titolo} ${infoLiv(l)}</span><span>${g.length}</span></summary>${corpo}</details>`;
+  // riga di una giocata letta dal registro (cartellini e metodi in test)
+  const voceReg = r => { const d = new Date(r.inizio), sq = r.mercato === "cart_casa" ? ` (${r.casa})` : r.mercato === "cart_ospite" ? ` (${r.trasferta})` : "";
+    return `<button class="segn liv-${r.liv}" data-i="${r.i}" data-mk="${r.mercato}"><span><span class="g">${esc(etichetta(r, r))} · ${NOME_M[r.mercato]}${esc(sq)}</span><br>
+      <span class="s">${GIORNI[d.getDay()].slice(0, 3)} ${d.getDate()}/${d.getMonth() + 1} ${d.toLocaleTimeString("it-IT", {hour: "2-digit", minute: "2-digit"})} · ${esc(r.casa)} - ${esc(r.trasferta)}</span><br>
+      <span class="s">giusta ${f2(r.reale)}${r.attesi != null ? ` · attesi ${f2(r.attesi)}` : ""}${r.liv === "cartellini" ? ` · <b>gioca da ${f2(minCart(r))} in su</b>` : ""}</span></span>
+      <span class="d">${BOOK[r.book] || esc(r.book)} ${f2(r.quota)}${r.liv === "cartellini" ? `<br><span class="stake">¼ di stake</span>` : ""}</span></button>`; };
+  const metodo = (l, n, corpo) => `<div class="metodo ${CLS_REG[l]}"><div class="met-t"><span class="badge-l ${CLS_REG[l]}">${NOME_REG[l]}</span> ${infoLiv(l)}<b class="met-n">${n}</b></div>
+    <p class="met-d">${COSA[l]}<br><small>${NOTA[l]}</small></p>${corpo}</div>`;
+  const testa = (g, n) => `<div class="sez-t ${g}"><b>${TITOLO[g]}</b><b>${n}</b><span>${SOTTO[g]}</span></div>`;
+  let html = testa("g", nGioca) + (nGioca ? "" : `<p class="hint niente">Niente da giocare adesso. Appena esce una giocata ti arriva la notifica.</p>`)
+    + GIOCO.map(l => metodo(l, conta(l), l === "cartellini" ? cart.map(voceReg).join("") : el.map((x, k) => [x, k]).filter(([x]) => x.liv === l).map(([x, k]) => voce(x, k)).join(""))).join("");
+  if (!f.liv) {
+    const prove = TEST.map(l => [l, aperte(l).filter(filtra)]);
+    html += testa("t", prove.reduce((a, [, g]) => a + g.length, 0)) + prove.map(([l, g]) => metodo(l, g.length, g.length ? `<details class="vedi"><summary>Vedi le giocate in test</summary>${g.map(voceReg).join("")}</details>` : "")).join("");
   }
   $("lista-segn").innerHTML = html;
   vistaCorrente = el;
@@ -1151,17 +1199,17 @@ function disegnaSegnalazioni() {
 }
 let segnCorrenti = [], vistaCorrente = [];
 function avviaSegnalazioni() {
-  if (!(DATI.segnalazioni || []).length) return;
+  if (!(DATI.segnalazioni || []).length && !REG.length) return;
   $("sez-segn").hidden = false;
   if (DATI.betaland) {
     const d = new Date(DATI.betaland);
     $("info-betaland").innerHTML = `Quote Betaland lette alle <b>${d.toLocaleTimeString("it-IT", {hour: "2-digit", minute: "2-digit"})}</b> del ${d.getDate()}/${d.getMonth() + 1}: ricontrolla la quota prima di giocare.`;
   } else $("info-betaland").textContent = "Quote Betaland non disponibili: lancia betaland.py sul Mac.";
-  const camps = [...new Set(DATI.segnalazioni.map(x => x.campionato))].sort();
+  const camps = [...new Set([...DATI.segnalazioni, ...REG].map(x => x.campionato))].sort();
   $("f-camp").innerHTML += camps.map(c => `<option>${esc(c)}</option>`).join("");
   try {
     const salvati = JSON.parse(localStorage.getItem("filtri-corner-3") || "{}");
-    for (const id of FILTRI) if (salvati[id] !== undefined) { if (CHECK.includes(id)) $(id).checked = salvati[id]; else $(id).value = salvati[id]; }
+    for (const id of FILTRI) if (salvati[id] !== undefined) { if (CHECK.includes(id)) $(id).checked = salvati[id]; else { $(id).value = salvati[id]; if ($(id).tagName === "SELECT" && $(id).selectedIndex < 0) $(id).selectedIndex = 0; } }
   } catch (e) {}
   for (const id of FILTRI) $(id).addEventListener(id.startsWith("f-q") || id === "f-cerca" ? "input" : "change", () => {
     try { localStorage.setItem("filtri-corner-3", JSON.stringify(Object.fromEntries(FILTRI.map(i => [i, CHECK.includes(i) ? $(i).checked : $(i).value])))); } catch (e) {}
@@ -1170,6 +1218,7 @@ function avviaSegnalazioni() {
   $("lista-segn").addEventListener("click", e => {
     if (e.target.closest(".tip")) return;   // tocco sull'info: mostra la spiegazione, non apre la partita
     const b = e.target.closest(".segn"); if (!b) return;
+    if (b.dataset.i) { if (+b.dataset.i >= 0) scegli(+b.dataset.i, M_DA_CHIAVE[b.dataset.mk]); return; }
     const x = vistaCorrente[+b.dataset.k]; scegli(x.i, M_DA_CHIAVE[x.mercato]);
   });
   disegnaSegnalazioni();
@@ -1217,19 +1266,16 @@ function avvio() {
   calcola();
 }
 // ---- Conteggi: bilancio automatico dei segnali (registro salvato dal workflow) ----
-const LIV_REG = ["errore", "forte", "buona", "errprova", "limite", "prova", "tardiva"];
-const NOME_REG = {errore: "★ Errori confermati", errprova: "Errori in prova", forte: "★ Forti", buona: "Buone", limite: "Al limite", prova: "Al limite – da provare", tardiva: "Tardive (< 8 ore)"};
-const CLS_REG = {errore: "errore", errprova: "errprova", forte: "forte", buona: "buona", limite: "limite", prova: "limite", tardiva: "tardiva"};
 function vista(v) {
   $("vista-home").hidden = v !== "home"; $("vista-conteggi").hidden = v !== "conteggi";
   document.querySelectorAll(".scheda").forEach(b => b.classList.toggle("on", b.dataset.v === v));
-  if (v === "conteggi") { disegnaConteggi(); disegnaCartellini(); }
+  if (v === "conteggi") disegnaConteggi();
   try { localStorage.setItem("vista-corner", v); } catch (e) {}
 }
 const numIt = (n, d = 2) => n.toFixed(d).replace(".", ",");
 const piuMeno = (n, d = 2) => (n > 0 ? "+" : n < 0 ? "−" : "") + numIt(Math.abs(n), d);
 function disegnaConteggi() {
-  const reg = DATI.registro || [], gg = +cf.periodo;
+  const reg = REG.filter(r => r.livello !== "tolta" || mie[r.k]), gg = +cf.periodo;
   const euro = parseFloat(String($("c-euro").value).replace(",", "."));
   const eur = u => euro > 0 ? `<br><small>${piuMeno(u * euro, 0)} €</small>` : "";
   const da = gg ? Date.now() - gg * 864e5 : 0;
@@ -1251,9 +1297,13 @@ function disegnaConteggi() {
       <td>${ch.length}</td><td>${v}</td><td>${ch.length - v}</td>
       <td>${ch.length ? Math.round(v / ch.length * 100) + "%" : "–"}</td><td>${numIt(pu)} u</td><td>${att}</td></tr>`;
   };
-  $("c-tab").innerHTML = `<tr><th>Livello</th><th>Profitto</th><th>ROI</th><th>CLV medio</th><th>Chiuse</th><th>Vinte</th><th>Perse</th><th>% vinte</th><th>Puntato</th><th>In attesa</th></tr>`
-    + LIV_REG.map(l => riga(`<span class="badge-l ${CLS_REG[l]}" style="margin:0">${NOME_REG[l]}</span> ${infoLiv(l)}`, "", el.filter(r => r.livello === l))).join("")
-    + riga("Totale", "tot", el);
+  const di = ll => el.filter(r => ll.includes(r.livello)), usati = LIV_REG.filter(l => l !== "tolta" || di([l]).length);
+  const nomeRiga = l => `<span class="badge-l ${CLS_REG[l]}" style="margin:0">${NOME_REG[l]}</span> ${infoLiv(l)}<span class="met-d">${COSA[l]}<br><small>${NOTA[l]}</small></span>`;
+  const testata = g => `<tr class="sez ${g}"><td colspan="10"><b>${TITOLO[g]}</b> <span>${SOTTO[g]}</span></td></tr>`;
+  $("c-tab").innerHTML = `<tr><th>Metodo</th><th>Profitto</th><th>ROI</th><th>CLV medio</th><th>Chiuse</th><th>Vinte</th><th>Perse</th><th>% vinte</th><th>Puntato</th><th>In attesa</th></tr>`
+    + testata("g") + GIOCO.map(l => riga(nomeRiga(l), "met", di([l]))).join("") + riga("Totale da giocare", "tot", di(GIOCO))
+    + testata("t") + TEST.map(l => riga(nomeRiga(l), "met", di([l]))).join("")
+    + (usati.includes("tolta") ? riga(nomeRiga("tolta"), "met", di(["tolta"])) : "");
   disegnaGrafici(el);
   const chips = (id, voci) => $("cf-" + id).innerHTML = voci.map(([v, nome, n]) => `<button class="g-btn ${cf[id] === v ? "on" : ""}" aria-pressed="${cf[id] === v}" data-f="${id}" data-v="${v}">${nome}${n == null ? "" : ` <small>${n}</small>`}</button>`).join("");
   chips("periodo", [["0", "Da sempre"], ["7", "Ultimi 7 giorni"], ["30", "Ultimi 30 giorni"]]);
@@ -1262,44 +1312,33 @@ function disegnaConteggi() {
   $("cf-altri").textContent = altri ? `Altri filtri (${altri} attivi)`.replace("(1 attivi)", "(1 attivo)") : "Altri filtri";
   const testo = $("c-cerca").value.trim().toLowerCase();
   $("cf-azzera").hidden = !(altri || gg || cf.mie || cf.stato || cf.liv || testo);
+  const nelMetodo = r => !cf.liv || (cf.liv === "g" ? GIOCO.includes(r.livello) : cf.liv === "t" ? TEST.includes(r.livello) : r.livello === cf.liv);
   const st = r => !r.esito ? "attesa" : r.esito;
   const cercati = el.filter(r => !testo || `${r.casa} ${r.trasferta}`.toLowerCase().includes(testo));
-  const perStato = cercati.filter(r => !cf.stato || st(r) === cf.stato), perLiv = cercati.filter(r => !cf.liv || r.livello === cf.liv);
+  const perStato = cercati.filter(r => !cf.stato || st(r) === cf.stato), perLiv = cercati.filter(r => nelMetodo(r));
   chips("stato", [["", "Tutti", perLiv.length], ...[["attesa", "In attesa"], ["vinta", "Vinte"], ["persa", "Perse"]].map(([v, n]) => [v, n, perLiv.filter(r => st(r) === v).length])]);
-  chips("liv", [["", "Tutti", perStato.length], ...LIV_REG.map(l => [l, NOME_REG[l].replace("<", "&lt;"), perStato.filter(r => r.livello === l).length]).filter(x => x[2] || x[0] === cf.liv)]);
-  const lista = perStato.filter(r => !cf.liv || r.livello === cf.liv), ord = $("c-ord").value;
+  chips("liv", [["", "Tutti", perStato.length], ["g", "✓ Da giocare", perStato.filter(r => GIOCO.includes(r.livello)).length], ["t", "⏳ In test", perStato.filter(r => TEST.includes(r.livello)).length], ...LIV_REG.map(l => [l, NOME_REG[l], perStato.filter(r => r.livello === l).length]).filter(x => x[2] || x[0] === cf.liv)]);
+  const lista = perStato.filter(r => nelMetodo(r)), ord = $("c-ord").value;
   if (ord) lista.sort((a, b) => (ord === "metodo" ? LIV_REG.indexOf(a.livello) - LIV_REG.indexOf(b.livello) : 0) || a.inizio.localeCompare(b.inizio));
   else lista.sort((a, b) => b.inizio.localeCompare(a.inizio));
   $("c-n").textContent = `· ${lista.length}`;
   if (!reg.length) { $("c-lista").innerHTML = `<p class="hint">Ancora nessun segnale annotato: il registro parte dal prossimo aggiornamento del sito.</p>`; return; }
   $("c-lista").innerHTML = lista.map(r => {
     const d = new Date(r.inizio), p = {casa: r.casa, trasferta: r.trasferta};
-    const squadra = r.mercato === "corner_casa" ? " " + r.casa : r.mercato === "corner_ospite" ? " " + r.trasferta : "";
+    const squadra = r.mercato === "corner_casa" || r.mercato === "cart_casa" ? " " + r.casa : r.mercato === "corner_ospite" || r.mercato === "cart_ospite" ? " " + r.trasferta : "";
     const es = !r.esito ? `<span class="esito attesa">In attesa</span>`
       : r.esito === "vinta" || r.esito === "persa" ? `<span class="esito ${r.esito}">${r.esito === "vinta" ? "Vinta" : "Persa"} ${piuMeno(r.profitto)} u</span>`
       : `<span class="esito altro">${r.esito === "rimborsata" ? "Rimborsata" : "Risultato non trovato"}</span>`;
-    return `<div class="reg"><div><span class="badge-l ${CLS_REG[r.livello]}" style="margin:0 0 4px">${NOME_REG[r.livello]}</span>${r.prima ? ` <small class="s">(prima ${NOME_REG[r.prima]})</small>` : ""}<br>
+    return `<div class="reg"><div><span class="badge-l ${CLS_REG[r.livello]}" style="margin:0 0 4px">${NOME_REG[r.livello]}</span>${TEST.includes(r.livello) ? ` <small class="s">in test, non giocare</small>` : ""}<br>
       <b>${esc(etichetta(r, p))} · ${NOME_M[r.mercato]}${esc(squadra)}</b><br>
       <span class="s">${d.toLocaleDateString("it-IT", {day: "2-digit", month: "2-digit"})} ${d.toLocaleTimeString("it-IT", {hour: "2-digit", minute: "2-digit"})} · ${esc(r.casa)} - ${esc(r.trasferta)} · ${esc(r.campionato)}</span></div>
-      <div class="dx">${es}<br><span class="s">${BOOK[r.book] || r.book} @ <b>${f2(r.quota)}</b> · ${r.stake ? NOME_STAKE[r.stake] || numIt(r.stake) + " u" : "<b>non giocata</b>: oltre 1½ stake sulla partita"}</span>${r.corner ? `<br><span class="s">corner ${r.corner[0]}-${r.corner[1]}</span>` : ""}
+      <div class="dx">${es}<br><span class="s">${BOOK[r.book] || r.book} @ <b>${f2(r.quota)}</b> · ${r.stake ? NOME_STAKE[r.stake] || numIt(r.stake) + " u" : "<b>non giocata</b>: oltre 1½ stake sulla partita"}</span>${r.corner ? `<br><span class="s">corner ${r.corner[0]}-${r.corner[1]}</span>` : ""}${r.cartellini ? `<br><span class="s">cartellini ${r.cartellini[0]}-${r.cartellini[1]}</span>` : ""}
         ${r.clv != null ? `<br><span class="s ${r.clv > 0 ? "pos" : "neg"}">CLV ${piuMeno(r.clv * 100, 1)}%</span> <span class="s">(Pinnacle ${f2(r.pin_ch)})</span>` : ""}
         <div class="mia-box">${mie[r.k] ? `<button class="mia on" data-k="${esc(r.k)}">✓ Giocata</button> a <input class="mia-q" data-k="${esc(r.k)}" inputmode="decimal" value="${String(mie[r.k].q).replace(".", ",")}">`
-          : `<button class="mia" data-k="${esc(r.k)}">Segna come giocata</button>`}</div></div></div>`;
+          : TEST.includes(r.livello) ? "" : `<button class="mia" data-k="${esc(r.k)}">Segna come giocata</button>`}</div></div></div>`;
   }).join("") || `<p class="hint">Nessun segnale con questi filtri.</p>`;
 }
 // filtri a pulsanti dei Conteggi
-function disegnaCartellini() {
-  const tutte = DATI.cartellini || [], alta = r => r.alta ?? r.quota > 3, v = tutte.filter(r => !alta(r)), no = tutte.filter(alta), ch = v.filter(r => r.esito === "vinta" || r.esito === "persa"), pr = ch.reduce((a, r) => a + r.profitto, 0), vi = ch.filter(r => r.esito === "vinta").length;
-  const nome = {cart: "totali", cart_casa: "casa", cart_ospite: "ospite"};
-  $("cart-tot").innerHTML = ch.length ? `<b class="${pr > 0 ? "pos" : pr < 0 ? "neg" : ""}">${piuMeno(pr)} u</b> · ROI ${piuMeno(pr / ch.length * 100, 1)}% · ${vi} vinte su ${ch.length} · ${v.length - ch.length} in attesa` : v.length ? `${v.length} in attesa, nessuna chiusa` : "Ancora nessuna giocata annotata.";
-  const nc = no.filter(r => r.esito === "vinta" || r.esito === "persa"), np = nc.reduce((a, r) => a + r.profitto, 0);
-  $("cart-no").textContent = no.length ? `Per confronto, quote alte (da 3 a 5): ${no.length}${nc.length ? `, ROI ${piuMeno(np / nc.length * 100, 1)}% su ${nc.length} chiuse` : ""}.` : "";
-  $("cart-lista").innerHTML = v.map(r => { const d = new Date(r.inizio); return `<div class="reg"><div>
-    <b>${r.lato === "over" ? "Over" : "Under"} ${String(r.linea).replace(".", ",")} · Cartellini ${nome[r.mercato]}${r.mercato === "cart_casa" ? " " + esc(r.casa) : r.mercato === "cart_ospite" ? " " + esc(r.trasferta) : ""}</b><br>
-    <span class="s">${d.toLocaleDateString("it-IT", {day: "2-digit", month: "2-digit"})} ${d.toLocaleTimeString("it-IT", {hour: "2-digit", minute: "2-digit"})} · ${esc(r.casa)} - ${esc(r.trasferta)} · ${esc(r.campionato)}</span></div>
-    <div class="dx"><span class="esito ${r.esito === "vinta" || r.esito === "persa" ? r.esito : r.esito ? "altro" : "attesa"}">${r.esito === "vinta" ? "Vinta" : r.esito === "persa" ? "Persa" : r.esito ? "Risultato non trovato" : "In attesa"}${r.esito === "vinta" || r.esito === "persa" ? " " + piuMeno(r.profitto) + " u" : ""}</span><br>
-    <span class="s">${BOOK[r.book] || esc(r.book)} @ <b>${f2(r.quota)}</b> · giusta ${f2(r.reale)}${r.attesi != null ? ` · attesi ${f2(r.attesi)}${r.accordo == null ? "" : r.accordo ? " (d'accordo)" : " (contrari)"}` : ""}${r.cartellini ? ` · finiti ${r.cartellini[0]}-${r.cartellini[1]}` : ""}</span></div></div>`; }).join("");
-}
 const cf = {periodo: "0", mie: "", stato: "", liv: ""};
 function grafico(nome, rr, min, max) {
   // una linea: profitto accumulato dopo ogni partita chiusa, in ordine di data
@@ -1323,8 +1362,8 @@ function disegnaGrafici(el) {
     for (const g of gruppi) { let c = 0; g.filter(r => r.stake > 0 && (r.esito === "vinta" || r.esito === "persa")).sort((a, b) => a.inizio.localeCompare(b.inizio)).forEach(r => { c += r.profitto; lo = Math.min(lo, c); hi = Math.max(hi, c); }); }
     return hi - lo < 1 ? [Math.min(lo, -0.5), Math.max(hi, 0.5)] : [lo, hi];
   };
-  const per = LIV_REG.map(l => el.filter(r => r.livello === l)), [a, b] = estremi(per);
-  $("c-graf").innerHTML = LIV_REG.map((l, i) => grafico(NOME_REG[l].replace("<", "&lt;"), per[i], a, b)).join("") + grafico("Totale", el, ...estremi([el]));
+  const ll = [...GIOCO, ...TEST], per = ll.map(l => el.filter(r => r.livello === l)), [a, b] = estremi(per), gioca = el.filter(r => GIOCO.includes(r.livello));
+  $("c-graf").innerHTML = grafico("✓ Totale da giocare", gioca, ...estremi([gioca])) + ll.map((l, i) => grafico(NOME_REG[l] + (TEST.includes(l) ? " · in test" : ""), per[i], a, b)).join("");
   frecce();
 }
 function frecce() {
@@ -1342,7 +1381,7 @@ function conMiaQuota(r) {
 function avviaConteggi() {
   $("c-lista").addEventListener("click", e => {
     const b = e.target.closest(".mia"); if (!b) return;
-    const k = b.dataset.k, r = (DATI.registro || []).find(x => x.k === k);
+    const k = b.dataset.k, r = REG.find(x => x.k === k);
     if (mie[k]) delete mie[k]; else mie[k] = {q: r ? r.quota : 0};
     salvaMie(); disegnaConteggi();
   });
@@ -1353,7 +1392,7 @@ function avviaConteggi() {
   });
   document.querySelectorAll(".scheda").forEach(b => b.addEventListener("click", () => vista(b.dataset.v)));
   try { $("c-euro").value = localStorage.getItem("stake-euro") || ""; } catch (e) {}
-  const reg = DATI.registro || [], scelte = (id, campo, nome) => $(id).innerHTML = `<option value="">Tutti</option>` + [...new Set(reg.map(r => r[campo]))].sort().map(v => `<option value="${esc(v)}">${esc(nome(v))}</option>`).join("");
+  const reg = REG.filter(r => r.livello !== "tolta"), scelte = (id, campo, nome) => $(id).innerHTML = `<option value="">Tutti</option>` + [...new Set(reg.map(r => r[campo]))].sort().map(v => `<option value="${esc(v)}">${esc(nome(v))}</option>`).join("");
   scelte("c-book", "book", v => BOOK[v] || v); scelte("c-camp", "campionato", v => v); scelte("c-merc", "mercato", v => NOME_M[v] || v);
   $("vista-conteggi").addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (!b) return; const f = b.dataset.f, v = b.dataset.v; cf[f] = v; disegnaConteggi(); const n = [...document.querySelectorAll(`#cf-${f} .g-btn`)].find(x => x.dataset.v === v); if (n) n.focus({preventScroll: true}); });
   $("cf-azzera").addEventListener("click", () => { Object.assign(cf, {periodo: "0", mie: "", stato: "", liv: ""}); for (const id of ["c-stake", "c-book", "c-camp", "c-merc", "c-cerca"]) $(id).value = ""; disegnaConteggi(); });
@@ -1789,7 +1828,7 @@ def trova_segnalazioni(prossime, campionati, stato, bc, bt):
 FILE_REG = "storico/registro.json"
 LIMITE_M = 0.5
 ORE_TARDI = 8
-RANGO_REG = {"limite": 1, "prova": 2, "errprova": 2.3, "tardiva": 2.5, "buona": 3, "forte": 4, "errore": 5}
+RANGO_REG = {"cartellini": 2.8, "limite": 1, "prova": 2, "errprova": 2.3, "tardiva": 2.5, "buona": 3, "forte": 4, "errore": 5}
 GIOCABILI = ("errore", "forte", "buona")
 MAX_PARTITA = 1.5     # stake massimo in tutto sulla stessa partita (linee legate tra loro)
 FATT_REG = {"errore": 1.0, "errprova": 0.25, "forte": 1.0, "buona": 0.75, "limite": 0.5, "prova": 0.25, "tardiva": 0.25}
@@ -1867,7 +1906,8 @@ LIVELLI_NOTIFICA = ("errore", "forte", "buona")
 MERCATI_IN_PROVA = ("corner_hcp", "corner_1x2")
 NOTIFICHE = []
 SITO = "https://leonardosettimelli.github.io/calcolatore-corner/"
-NOME_NOT = {"forte": "★ FORTE", "buona": "BUONA", "errore": "★ ERRORE DI LINEA", "errprova": "ERRORE IN PROVA", "limite": "AL LIMITE", "prova": "DA PROVARE"}
+PROVE = []            # giocate in test su 1X2 e handicap, per la pagina
+NOME_NOT = {"cartellini": "CARTELLINI", "forte": "★ FORTE", "buona": "BUONA", "errore": "★ ERRORE DI LINEA", "errprova": "ERRORE IN PROVA", "limite": "AL LIMITE", "prova": "DA PROVARE"}
 STAKE_NOT = {1.0: "stake intero", 0.75: "¾ di stake", 0.5: "½ stake", 0.25: "¼ di stake", 0.0: "oltre 1½ stake sulla partita: non giocarla"}
 
 
@@ -1882,7 +1922,8 @@ def testo_notifica(v, altre=()):
         h = L if v["lato"] == "casa" else -L
         giocata = f"{v['casa'] if v['lato'] == 'casa' else v['trasferta']} {h:+g} corner".replace(".", ",")
     else:
-        chi = {"corner": "corner totali", "corner_casa": f"corner {v['casa']}", "corner_ospite": f"corner {v['trasferta']}"}
+        chi = {"corner": "corner totali", "corner_casa": f"corner {v['casa']}", "corner_ospite": f"corner {v['trasferta']}",
+               "cart": "cartellini totali", "cart_casa": f"cartellini {v['casa']}", "cart_ospite": f"cartellini {v['trasferta']}"}
         giocata = f"{v['lato'].capitalize()} {v['linea'].replace('.', ',')} {chi[v['mercato']]}"
     ini = datetime.fromisoformat(v["inizio"].replace("Z", "+00:00")).astimezone(ZoneInfo("Europe/Rome"))
     giorni = ["lun", "mar", "mer", "gio", "ven", "sab", "dom"]
@@ -1891,7 +1932,11 @@ def testo_notifica(v, altre=()):
     corpo = (f"{v['casa']} - {v['trasferta']} ({v['campionato']}), {giorni[ini.weekday()]} {ini:%d/%m %H:%M}\n"
              f"{book} {virg(v['quota'])} (reale {virg(v['reale'])}) · {STAKE_NOT.get(v['stake'], v['stake'])}")
     if v["stake"] > 0:   # sotto questa quota il vantaggio minimo non c'è più: stessa regola di "Gioca da" in pagina
-        corpo += f"\nGioca solo da {virg(max(v['reale'] + 0.10, v['reale'] * 1.03))} in su"
+        cart = v["mercato"].startswith("cart")
+        corpo += f"\nGioca solo da {virg(max(v['reale'] + 0.10, v['reale'] * (1.08 if cart else 1.03)))} in su"
+        if cart:
+            corpo += ("\nMercato: U/O PUNTI CARTELLINI (rosso = 2), non quello \"max 2 per giocatore\"" if v["book"] == "snai.it"
+                      else "\nControlla nel regolamento che il rosso valga 2")
     if altre:
         corpo += "\nStessa partita, linee legate (in tutto max 1½ stake):"
         for w in altre:
@@ -1923,7 +1968,7 @@ def invia_notifiche(registro=()):
     # un solo messaggio per partita: la linea migliore nel titolo, le altre sotto
     gruppi = {}
     for v in sorted(NOTIFICHE, key=lambda v: (-RANGO_REG.get(v["livello"], 0), v["inizio"])):
-        gruppi.setdefault((v["campionato"], v["casa"], v["trasferta"], v["inizio"]), []).append(v)
+        gruppi.setdefault((v["campionato"], v["casa"], v["trasferta"], v["inizio"], v["mercato"].startswith("cart")), []).append(v)
     inviate = 0
     for v, *altre in list(gruppi.values())[:15]:
         titolo, corpo = testo_notifica(v, altre)
@@ -2041,11 +2086,12 @@ def aggiorna_registro(segnalazioni, prossime, partite, ora):
     annota_handicap(prove_h, segnalazioni, prossime, ora)
     # 2) CLV: ultima quota reale di Pinnacle prima della partita (≈ chiusura), confrontata con la quota segnalata
     indice = {"|".join([p["campionato"], p["casa"], p["trasferta"], p["inizio"][:10]]): p for p in prossime}
-    for k, v in voci.items():
+    in_test = {f"{v['mercato']}|{k}": (k, v) for d in (prove, prove_h) for k, v in d.items()}
+    for k, (partita, v) in {**{k: (k.rsplit("|", 3)[0], v) for k, v in voci.items()}, **in_test}.items():
         v["k"] = k
         if v["esito"] is not None or datetime.fromisoformat(v["inizio"].replace("Z", "+00:00")) <= ora:
             continue
-        p = indice.get(k.rsplit("|", 3)[0])
+        p = indice.get(partita)
         if not p:
             continue
         lati = ((p.get("corner") or {}).get(v["mercato"]) or {}).get(v["linea"]) or {}
@@ -2083,6 +2129,7 @@ def aggiorna_registro(segnalazioni, prossime, partite, ora):
             chiusi += 1
         elif (ora - ini).days > 14:
             v["esito"], v["profitto"] = "non trovata", 0
+    PROVE[:] = [*prove.values(), *prove_h.values()]
     os.makedirs(os.path.dirname(FILE_REG), exist_ok=True)
     with open(FILE_REG, "w") as f:
         json.dump(reg, f, ensure_ascii=False, indent=0)
@@ -2142,9 +2189,10 @@ def main():
     except Exception as e:  # il registro non deve mai bloccare il sito
         print(f"ATTENZIONE registro conteggi non aggiornato: {type(e).__name__}: {e}")
         registro = []
-    try:      # cartellini: in prova, solo annotati (vedi cartellini.py)
+    try:      # cartellini: giocate vere con ¼ di stake (vedi cartellini.py)
         import cartellini
         cart = cartellini.aggiorna(prossime, partite, datetime.now(timezone.utc))
+        NOTIFICHE.extend(cartellini.NUOVE)
     except Exception as e:
         print(f"ATTENZIONE cartellini non aggiornati: {type(e).__name__}: {e}")
         cart = []
@@ -2155,7 +2203,7 @@ def main():
     except Exception as e:
         print(f"ATTENZIONE notifiche: {type(e).__name__}: {e}")
     dati = {"bc": list(map(float, bc)), "bt": list(map(float, bt)), "campionati": campionati,
-            "segnalazioni": segnalazioni, "betaland": betaland, "registro": registro, "cartellini": cart,
+            "segnalazioni": segnalazioni, "betaland": betaland, "registro": registro, "cartellini": cart, "prove": PROVE,
             "aggiornato": datetime.now(ZoneInfo("Europe/Rome")).strftime("%d/%m/%Y %H:%M"),
             "prossime": prossime}
 
