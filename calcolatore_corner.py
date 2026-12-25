@@ -45,8 +45,8 @@ TEMPLATE = r'''<!DOCTYPE html>
          font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
   main { max-width: 1400px; margin: 0 auto; padding: 28px 20px 60px; }
   .layout { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 16px; align-items: start; }
-  .lato-segn { position: sticky; top: 12px; max-height: calc(100vh - 24px); display: flex; flex-direction: column; margin: 0; }
-  .lato-segn .prossime { overflow-y: auto; flex: 1; max-height: none; }
+  /* alta quanto il suo contenuto: scorre insieme alla pagina, senza restare incollata né uscire dal riquadro */
+  .lato-segn { margin: 0; align-self: start; min-width: 0; }
   .filtri { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
   .mtabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
   .mtab { display: flex; flex-direction: column; gap: 2px; align-items: center; padding: 10px 6px; border-radius: 10px;
@@ -171,8 +171,7 @@ TEMPLATE = r'''<!DOCTYPE html>
   .book .no { opacity: .55; }
   @media (max-width: 1000px) {
     .layout { grid-template-columns: minmax(0, 1fr); }
-    .lato-segn { position: static; max-height: none; order: -1; }
-    .lato-segn .prossime { max-height: 60vh; }
+    .lato-segn { order: -1; align-self: stretch; }
   }
   h1 { font-size: 24px; margin: 0 0 4px; letter-spacing: -0.01em; }
   .sub { color: var(--muted); margin: 0 0 22px; }
