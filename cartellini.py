@@ -25,6 +25,7 @@ ORE, VALORE_MIN, VALORE_MAX, DIFF_MIN = 24, 0.08, 0.40, 0.10
 QUOTE = (1.60, 3.0)          # le giocate vere e proprie
 QUOTE_ALTE = (3.0, 5.0)      # in test
 STAKE = 0.25
+PROVE_1X2 = []               # 1X2 cartellini in test, per la pagina
 NUOVE = []                   # giocate nuove di questo giro: calcolatore_corner.py ne manda la notifica
 
 
@@ -172,6 +173,41 @@ def migliore(cart, quote=QUOTE):
     return scelta
 
 
+def pinnacle_1x2(lati):
+    """Probabilità 1, X, 2 di Pinnacle senza margine (metodo della potenza), o None."""
+    qq = {s: (lati.get(s) or {}).get(PIN) for s in ("1", "X", "2")}
+    if not all(q and q > 1 for q in qq.values()):
+        return None
+    lo, hi = 0.5, 3.0
+    for _ in range(40):
+        m = (lo + hi) / 2
+        lo, hi = (m, hi) if sum(q ** -m for q in qq.values()) > 1 else (lo, m)
+    return {s: q ** -lo for s, q in qq.items()}
+
+
+def annota_1x2(voci, prossime, ora):
+    """1X2 cartellini (chi ne prende di più), in test senza notifica: stessa regola dei Cartellini, solo segni 1 e 2.
+    Backtest 25/12/2026: 37 giocate, 57% vinte, +30% prudente [-6; +66]. Con soglie più basse o quote più alte perde."""
+    for p in prossime:
+        lati = ((p.get("cart") or {}).get("cart_1x2") or {}).get("0.0") or {}
+        pin = pinnacle_1x2(lati)
+        ini = datetime.fromisoformat(p["inizio"].replace("Z", "+00:00"))
+        if not pin or ini <= ora:
+            continue
+        k = "|".join([p["campionato"], p["casa"], p["trasferta"], p["inizio"][:10]])
+        if k not in voci and ini - ora <= timedelta(hours=ORE):
+            scelte = [(q * pin[s] - 1, s, b, q) for s in ("1", "2") for b, q in (lati.get(s) or {}).items()
+                      if b != PIN and QUOTE[0] <= q <= QUOTE[1] and VALORE_MIN <= q * pin[s] - 1 <= VALORE_MAX]
+            if scelte:
+                val, s, b, q = max(scelte)
+                voci[k] = {"campionato": p["campionato"], "casa": p["casa"], "trasferta": p["trasferta"], "inizio": p["inizio"],
+                           "mercato": "cart_1x2", "linea": "0.0", "lato": s, "book": b, "quota": q, "reale": round(1 / pin[s], 3),
+                           "valore": round(val, 4), "fonti": "P", "stake": STAKE, "visto": ora.isoformat(timespec="minutes"), "esito": None}
+        v = voci.get(k)
+        if v and v["esito"] is None:
+            v.update(pin_ch=round(1 / pin[v["lato"]], 3), clv=round(v["quota"] * pin[v["lato"]] - 1, 4))
+
+
 def aggiorna(prossime, partite, ora):
     """Annota le giocate nuove, chiude quelle finite e restituisce l'elenco per la pagina."""
     reg = {}
@@ -211,11 +247,13 @@ def aggiorna(prossime, partite, ora):
             nuove += 1
             if not s["alta"]:
                 NUOVE.append(dict(voci[k], livello="cartellini"))
+    segni = reg.setdefault("cart_1x2", {})
+    annota_1x2(segni, prossime, ora)
     for v in voci.values():
         v.setdefault("stake", STAKE)
     par = partite.dropna(subset=["punti_cart_c", "punti_cart_t"])
     giorno = pd.to_datetime(par["data"]).dt.date
-    for v in voci.values():
+    for v in [*voci.values(), *segni.values()]:
         ini = datetime.fromisoformat(v["inizio"].replace("Z", "+00:00"))
         if v["esito"] is not None or ora - ini < timedelta(hours=3):
             continue
@@ -224,8 +262,11 @@ def aggiorna(prossime, partite, ora):
                 & (giorno >= g - timedelta(days=1)) & (giorno <= g + timedelta(days=1))]
         if len(r):
             c, t = int(r.iloc[0].punti_cart_c), int(r.iloc[0].punti_cart_t)
-            tot = {"cart": c + t, "cart_casa": c, "cart_ospite": t}[v["mercato"]]
-            vinta = (tot > float(v["linea"])) == (v["lato"] == "over")
+            if v["mercato"] == "cart_1x2":
+                vinta = v["lato"] == ("1" if c > t else "2" if t > c else "X")
+            else:
+                tot = {"cart": c + t, "cart_casa": c, "cart_ospite": t}[v["mercato"]]
+                vinta = (tot > float(v["linea"])) == (v["lato"] == "over")
             v.update(esito="vinta" if vinta else "persa", cartellini=[c, t], 
                      profitto=round(v["stake"] * (v["quota"] - 1), 3) if vinta else -v["stake"])
         elif (ora - ini).days > 14:
@@ -233,6 +274,8 @@ def aggiorna(prossime, partite, ora):
     os.makedirs(os.path.dirname(FILE_REG), exist_ok=True)
     with open(FILE_REG, "w") as f:
         json.dump(reg, f, ensure_ascii=False, indent=0)
+    PROVE_1X2[:] = segni.values()
     n = sum(bool(p.get("cart")) for p in prossime)
-    print(f"Cartellini: quote per {n} partite, {len(voci)} annotate ({nuove} nuove, {len(NUOVE)} da giocare)")
+    n12 = sum(pinnacle_1x2(((p.get("cart") or {}).get("cart_1x2") or {}).get("0.0") or {}) is not None for p in prossime)
+    print(f"Cartellini: quote per {n} partite, {len(voci)} annotate ({nuove} nuove, {len(NUOVE)} da giocare); 1X2 cartellini: {n12} partite con Pinnacle, {len(segni)} in test")
     return sorted(voci.values(), key=lambda v: v["inizio"], reverse=True)
