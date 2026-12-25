@@ -253,8 +253,8 @@ TEMPLATE = r'''<!DOCTYPE html>
   .badge { font-size: 12px; font-weight: 700; color: var(--card); background: var(--accent); border-radius: 999px; padding: 2px 8px; }
   .book { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; font-size: 13px; font-variant-numeric: tabular-nums; }
   .lato.dx .book { justify-content: flex-end; }
-  .book span { border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px; color: var(--ink); background: var(--bg); }
-  .book span b { font-weight: 400; color: var(--muted); font-size: 11px; margin-right: 3px; }
+  .book span, .book a { border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px; color: var(--ink); background: var(--bg); }
+  .book span b, .book a b { font-weight: 400; color: var(--muted); font-size: 11px; margin-right: 3px; }
   .book .ok { color: var(--card); background: var(--accent); border-color: var(--accent); font-weight: 700; }
   .book .ok b { color: var(--card); }
   .riga-cerca > * { flex: 1 1 180px; }
@@ -303,7 +303,7 @@ TEMPLATE = r'''<!DOCTYPE html>
   @media (max-width: 600px) { .pinr .qq { gap: 4px; } .pinr .qq > div { padding: 3px 5px; } .pinr .qq span { font-size: 9px; } .pinr .fonte { font-size: 11px; padding: 1px 4px; } }
   .bk-vis { margin-top: 8px; } .bk-vis .book { margin-top: 3px; } .lato.dx .bk-vis { text-align: right; }
   .bk-vis .fonti-t { font-size: 10px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
-  @media (max-width: 600px) { .bk-vis .book { font-size: 12px; } .bk-vis .book span { padding: 1px 4px; } }
+  @media (max-width: 600px) { .bk-vis .book { font-size: 12px; } .bk-vis .book span:not(.pin) { padding: 1px 4px; } }
   .badge-l.tardiva { background: #6b5ca5; color: #fff; }
   .g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   @media (max-width: 680px) { .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -344,8 +344,8 @@ TEMPLATE = r'''<!DOCTYPE html>
   .gruppo-t.errprova { border-style: solid; border-width: 0 0 2px; border-bottom-style: dashed; }
   .avviso-legate { font-size: 13px; background: var(--lim-bg); color: var(--lim-t); border-radius: 8px; padding: 6px 10px; margin: 0 0 8px; }
   .badge-l.test::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; background: var(--muted); }
-  .badge-l.test.t1x2::before { background: #2a78d6; } .badge-l.test.tcart::before { background: #8b78c9; } .badge-l.test.thcp::before { background: #c77a1e; }
-  .badge-l.test.t1x2 { border-color: #2a78d6; } .badge-l.test.tcart { border-color: #8b78c9; } .badge-l.test.thcp { border-color: #c77a1e; }
+  .badge-l.test.t1x2::before { background: #2a78d6; } .badge-l.test.tc12::before { background: #2f8f83; } .badge-l.test.tcart::before { background: #8b78c9; } .badge-l.test.thcp::before { background: #c77a1e; }
+  .badge-l.test.t1x2 { border-color: #2a78d6; } .badge-l.test.tc12 { border-color: #2f8f83; } .badge-l.test.tcart { border-color: #8b78c9; } .badge-l.test.thcp { border-color: #c77a1e; }
   #c-class { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; } .cl-g .sez-t { margin-top: 8px; }
   .cl-r { display: grid; grid-template-columns: 26px minmax(0, 1fr) 168px; gap: 4px 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
   .cl-n { grid-row: 1; font-size: 15px; } .cl-m { grid-column: 2 / -1; } .cl-m .badge-l { margin: 0; }
@@ -360,6 +360,14 @@ TEMPLATE = r'''<!DOCTYPE html>
   a.apri:hover { background: var(--accent); color: #fff; } @media (max-width: 600px) { .reg a.apri { margin-left: 0; } }
   /* due gruppi netti: Da giocare (verde pieno) e In test (grigio tratteggiato) */
   .badge-l.cartellini, .occ.cartellini, .riass .cartellini, .giorni i.cartellini { background: #6d5ba3; color: #fff; }
+  .book a { color: inherit; text-decoration: none; cursor: pointer; } .book a:hover, .book a:focus-visible { outline: 2px solid var(--accent); } .book .pin { border-style: dashed; color: var(--muted); }
+  .occ.gia { background: transparent !important; color: var(--muted) !important; border: 1px dashed currentColor; }
+  @media (max-width: 800px) { #lista { max-height: none; overflow: visible; } #lista .giorno { position: static; } .g-btn.piu { display: block; width: 100%; margin: 10px 0; min-height: 44px; } .book a { padding: 6px 7px !important; } }
+  .badge-l.doppie { background: #1f6f78; color: #fff; } .sez-t.d { background: #1f6f78; color: #fff; }
+  .doppia { border: 1px solid var(--line); border-left: 4px solid #1f6f78; border-radius: 8px; padding: 10px 12px; margin: 10px 0; } .doppia .s, .gamba .s { font-size: 13px; color: var(--muted); font-weight: 400; } .doppia p { margin: 6px 0 0; }
+  .dop-t { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; font-size: 15px; padding-bottom: 4px; }
+  .gamba { display: flex; justify-content: space-between; gap: 10px; width: 100%; box-sizing: border-box; padding: 8px 0; border: 0; border-top: 1px solid var(--line); background: none; color: inherit; font: inherit; font-size: 14px; text-align: left; } button.gamba { cursor: pointer; } button.gamba:hover { background: var(--accent-soft); } button.gamba:focus-visible { outline: 2px solid var(--accent); } .gq { font-variant-numeric: tabular-nums; }
+  .reg-d { flex: 1; min-width: 0; } .reg-d .gamba { padding: 5px 0; } .reg-d .badge-l + .gamba { border-top: 0; }
   .badge-l.test { background: transparent; color: var(--muted); border: 1px dashed var(--muted); }
   .partita.con-cartellini { box-shadow: inset 4px 0 0 #6d5ba3; } .op.cartellini { border-left: 5px solid #6d5ba3; cursor: default; }
   .riass div.zero.cartellini { background: var(--bg); color: var(--muted); }
@@ -369,7 +377,7 @@ TEMPLATE = r'''<!DOCTYPE html>
   .metodo { padding: 10px 0; border-bottom: 1px solid var(--line); } .met-t { display: flex; align-items: center; gap: 6px; } .met-t .badge-l { margin: 0; }
   .met-n { margin-left: auto; font-size: 16px; } .met-d { display: block; margin: 5px 0 0; font-size: 13px; line-height: 1.4; color: var(--muted); } .met-d small { font-size: 12px; font-weight: 600; }
   .niente { margin: 8px 0; } .vedi { margin-top: 6px; font-size: 13px; } .vedi summary { cursor: pointer; min-height: 32px; display: flex; align-items: center; color: var(--accent); font-weight: 600; }
-  .segn.liv-t1x2, .segn.liv-tcart, .segn.liv-thcp { opacity: .8; }
+  .segn.liv-t1x2, .segn.liv-tc12, .segn.liv-tcart, .segn.liv-thcp { opacity: .8; }
   .lato-segn #lista-segn { max-height: none; overflow: visible; border-top: 0; }
   #c-tab .met-d { white-space: normal; min-width: 210px; max-width: 330px; font-weight: 400; } #c-tab tr.met td { vertical-align: top; }
   #c-tab tr.sez td { text-align: left; white-space: normal; padding: 10px 12px; border-radius: 8px; } #c-tab tr.sez span { font-size: 12px; margin-left: 6px; }
@@ -459,7 +467,7 @@ TEMPLATE = r'''<!DOCTYPE html>
     <div class="riass" id="riass"></div>
     <div class="grid filtri" style="margin:6px 0">
       <div><label for="f-cerca">Cerca squadra</label><input id="f-cerca" placeholder="es. Inter"></div>
-      <div><label for="f-liv">Metodo</label><select id="f-liv"><option value="">Tutti</option><option value="errore">Errori di linea</option><option value="forte">Forti</option><option value="buona">Buone</option><option value="cartellini">Cartellini</option></select></div>
+      <div><label for="f-liv">Metodo</label><select id="f-liv"><option value="">Tutti</option><option value="errore">Errori di linea</option><option value="forte">Forti</option><option value="buona">Buone</option><option value="cartellini">Cartellini</option><option value="doppie">Doppie</option></select></div>
     </div>
     <p class="hint" id="info-betaland" style="margin:6px 0"></p>
     <details class="box"><summary>Come funziona</summary>
@@ -526,7 +534,7 @@ TEMPLATE = r'''<!DOCTYPE html>
       <div><label for="c-book">Bookmaker</label><select id="c-book"></select></div>
       <div><label for="c-camp">Campionato</label><select id="c-camp"></select></div>
       <div><label for="c-merc">Mercato</label><select id="c-merc"></select></div>
-      <div><label for="c-stake">Stake</label><select id="c-stake"><option value="">Tutti</option><option value="1">Stake intero</option><option value="0.75">¾ di stake</option><option value="0.5">½ stake</option><option value="0.25">¼ di stake</option></select></div>
+      <div><label for="c-stake">Stake</label><select id="c-stake"><option value="">Tutti</option><option value="1">Stake intero</option><option value="0.75">¾ di stake</option><option value="0.5">½ stake</option><option value="0.25">¼ di stake</option><option value="0.1">1/10 di stake (doppie)</option></select></div>
       <div><label for="c-euro">Valore di 1 stake (€)</label><input id="c-euro" inputmode="decimal" placeholder="facoltativo"></div>
     </div></details>
     <button class="f-azz" id="cf-azzera" hidden>Azzera filtri</button>
@@ -661,8 +669,10 @@ function lato(key, latoK, pMod, alLimite, dx) {
                ["Italiani", R.fonti.italiani, !conPin], ["Modello", R.fonti.modello, !conPin]]
     .map(([n, f, usata]) => `<span class="fonte ${!f ? "no" : usata ? "usata" : ""}"><i>${n}</i>${f && f[latoK] ? f2(1 / f[latoK]) : "–"}</span>`).join("");
   const usataTxt = conPin ? (R.fonti.esteso ? "Pinnacle esteso" : "Pinnacle") : "60% Italiani + 40% Modello";
-  const chips = Object.keys(BOOK).map(b => q[b] ? `<span class="${q[b] >= soglia ? "ok" : ""}"><b>${BOOK[b]}</b>${f2(q[b])}${q[b] >= soglia ? " ✓" : ""}</span>`
-                                                : `<span class="no"><b>${BOOK[b]}</b>–</span>`).join("");
+  const chips = Object.keys(BOOK).map(b => { if (!q[b]) return `<span class="no"><b>${BOOK[b]}</b>–</span>`;
+    const u = linkBook(attuale, CHIAVE_M[mercato], key, latoK, b), t = `<b>${BOOK[b]}</b>${f2(q[b])}${q[b] >= soglia ? " ✓" : ""}`, c = q[b] >= soglia ? "ok" : "";
+    return u ? `<a class="${c}" href="${esc(u)}" target="_blank" rel="noopener noreferrer" title="${DI_CAMPIONATO.test(u) ? "Apre il campionato su " : "Apre la partita su "}${BOOK[b]}">${t} ↗</a>` : `<span class="${c}">${t}</span>`; }).join("")
+    + (q[PIN] > 1 ? `<span class="pin tip" tabindex="0" data-tip="Quota di Pinnacle col suo margine, solo per confronto.\nNessun link: dall'Italia il sito di Pinnacle non si apre."><b>Pinnacle</b>${f2(q[PIN])}</span>` : "");
   const sommario = best ? `Bookmaker · migliore <span class="${q[best] >= soglia ? "ok" : ""}">${BOOK[best]} ${f2(q[best])}${q[best] >= soglia ? " ✓" : ""}</span>`
                         : "Bookmaker · nessuna quota";
   // quote dei bookmaker italiani sempre in vista: in verde quelle da "gioca da" in su
@@ -926,7 +936,7 @@ function calcola() {
 }
 
 const GIORNI = ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"];
-let giornoSel = "";
+let giornoSel = "", listaIntera = false;
 function testaPartita() {
   const p = attuale === null ? null : DATI.prossime[attuale];
   $("tp-nome").textContent = p ? p.nome : `${$("casa").value} - ${$("osp").value}`;
@@ -944,15 +954,21 @@ function disegnaLista() {
     if (!m || (gioca && !m.gioca)) m = migliore[x.i] = {liv: "", n: 0, gioca};
     m.n++; if (ORDINE_LIV[x.liv] > ORDINE_LIV[m.liv]) m.liv = x.liv;
   }
+  // giocata già notificata ma con la quota ora sparita o scesa: la partita resta segnata, in chiaro
+  for (const l of GIOCO) for (const r of aperte(l)) {
+    if (r.i < 0 || !r.stake || migliore[r.i]?.gioca) continue;
+    const m = migliore[r.i] = migliore[r.i] || {liv: "", n: 0, gioca: false, gia: true};
+    m.n++; if (ORDINE_LIV[l] > ORDINE_LIV[m.liv]) m.liv = l;
+  }
   const solo = $("solo-occ") && $("solo-occ").checked;
-  const tutti = DATI.prossime.filter(p => (!solo || migliore[DATI.prossime.indexOf(p)]) && (!camp || p.campionato === camp) &&
+  const tutti = DATI.prossime.filter(p => (!solo || migliore[DATI.prossime.indexOf(p)]?.gioca) && (!camp || p.campionato === camp) &&
     (!testo || p.nome.toLowerCase().includes(testo) || p.casa.toLowerCase().includes(testo) || p.trasferta.toLowerCase().includes(testo)));
   // un pulsante per giorno, con quante partite ha e un pallino se c'è un'occasione
   const giorni = new Map();
   for (const p of tutti) {
     const d = new Date(p.inizio), k = d.toDateString(), m = migliore[DATI.prossime.indexOf(p)];
     const g = giorni.get(k) || {nome: `${GIORNI[d.getDay()].slice(0, 3)} ${d.getDate()}/${d.getMonth() + 1}`, n: 0, liv: ""};
-    g.n++; if (m && ORDINE_LIV[m.liv] > ORDINE_LIV[g.liv]) g.liv = m.liv;
+    g.n++; if (m && !m.gia && ORDINE_LIV[m.liv] > ORDINE_LIV[g.liv]) g.liv = m.liv;
     giorni.set(k, g);
   }
   if (!giorni.has(giornoSel)) giornoSel = "";
@@ -960,25 +976,27 @@ function disegnaLista() {
   $("giorni").innerHTML = giorni.size > 1 ? btn("", "Tutti", tutti.length, "") + [...giorni].map(([k, g]) => btn(k, g.nome[0].toUpperCase() + g.nome.slice(1), g.n, g.liv)).join("") : "";
   const el = tutti.filter(p => !giornoSel || new Date(p.inizio).toDateString() === giornoSel);
   let html = "", ultimo = "";
-  el.forEach(p => {
+  const MAX_TEL = 8, corta = matchMedia("(max-width: 800px)").matches && !listaIntera && el.length > MAX_TEL + 2;
+  (corta ? el.slice(0, MAX_TEL) : el).forEach(p => {
     const d = new Date(p.inizio);
     const g = `${GIORNI[d.getDay()]} ${d.getDate()}/${d.getMonth() + 1}`;
     if (g !== ultimo) { html += `<div class="giorno">${g}</div>`; ultimo = g; }
     const ora = d.toLocaleTimeString("it-IT", {hour: "2-digit", minute: "2-digit"});
     const idx = DATI.prossime.indexOf(p), m = migliore[idx];
-    const tag = m ? `<span class="occ ${m.liv}">${NOME_LIV[m.liv]}${m.n > 1 ? ` · ${m.n}` : ""}</span>` : "";
-    html += `<button class="partita ${m ? "con-" + m.liv : ""} ${idx === attuale ? "sel" : ""}" data-i="${idx}"><span class="ora">${ora}</span>
+    const tag = m?.gia ? `<span class="occ gia ${m.liv}" title="Già segnalata: ora la quota non c'è più o è scesa">${NOME_LIV[m.liv]} · già segnalata</span>` : m ? `<span class="occ ${m.liv}">${NOME_LIV[m.liv]}${m.n > 1 ? ` · ${m.n}` : ""}</span>` : "";
+    html += `<button class="partita ${m && !m.gia ? "con-" + m.liv : ""} ${idx === attuale ? "sel" : ""}" data-i="${idx}"><span class="ora">${ora}</span>
       <span class="nome">${esc(p.nome)}</span>${tag}<span class="camp">${esc(p.campionato)}</span></button>`;
   });
+  if (corta) html += `<button class="g-btn piu" id="lista-piu">Mostra tutte le ${el.length} partite</button>`;
   $("lista").innerHTML = html || `<p class="hint">Nessuna partita trovata.</p>`;
 }
 const NOME_M = {corner: "Corner totali", corner_casa: "Corner casa", corner_ospite: "Corner ospite",
                 corner_1x2: "1X2 corner", corner_hcp: "Handicap corner",
-                cart: "Cartellini totali", cart_casa: "Cartellini casa", cart_ospite: "Cartellini ospite"};
+                cart: "Cartellini totali", cart_casa: "Cartellini casa", cart_ospite: "Cartellini ospite", cart_1x2: "1X2 cartellini"};
 const M_DA_CHIAVE = {corner: "tot", corner_casa: "casa", corner_ospite: "osp", corner_1x2: "1x2", corner_hcp: "hcp"};
 function etichetta(x, p) {
   const sg = h => (h > 0 ? "+" : "") + String(h).replace(".", ",");
-  if (x.mercato === "corner_1x2") return `${x.lato} · ${x.lato === "1" ? p.casa + " più corner" : x.lato === "2" ? p.trasferta + " più corner" : "stesso numero di corner"}`;
+  if (x.mercato === "corner_1x2" || x.mercato === "cart_1x2") { const c = x.mercato === "cart_1x2" ? "cartellini" : "corner"; return `${x.lato} · ${x.lato === "1" ? p.casa + " più " + c : x.lato === "2" ? p.trasferta + " più " + c : "stesso numero di " + c}`; }
   if (x.mercato === "corner_hcp") { const h = parseFloat(x.linea); return x.lato === "casa" ? `${p.casa} ${sg(h)} corner` : `${p.trasferta} ${sg(-h)} corner`; }
   return `${x.lato === "over" ? "Over" : "Under"} ${x.linea.replace(".", ",")}`;
 }
@@ -1028,7 +1046,7 @@ function livello(x, f) {
 // (valore +10% a quota 1,90 = 1 stake intero), ridotto per livello e arrotondato a ¼ di stake.
 const FATTORE_LIV = {errore: 1, errprova: 0.25, forte: 1, buona: 0.75, limite: 0.5, vicina: 0};
 const KELLY_TIPO = (0.10) / (1.90 - 1);
-const NOME_STAKE = {1: "Stake intero", 0.75: "¾ di stake", 0.5: "½ stake", 0.25: "¼ di stake"};
+const NOME_STAKE = {1: "Stake intero", 0.75: "¾ di stake", 0.5: "½ stake", 0.25: "¼ di stake", 0.1: "1/10 di stake"};
 function puntata(x) {
   const k = (x.prob * x.quota - 1) / (x.quota - 1);
   if (!(k > 0)) return {u: 0, nome: "", kelly: 0};
@@ -1123,10 +1141,10 @@ function occasioni() {
 }
 function occasioniTutte() {
   // per calendario e pulsanti dei mercati: tutte le occasioni giocabili, senza ricerca né filtro livello
-  const salva = [$("f-cerca").value, $("f-liv").value];
-  $("f-cerca").value = ""; $("f-liv").value = "";
+  const campi = ["f-cerca", "f-liv", "f-merc", "f-lato", "f-book", "f-camp", "f-qmin", "f-qmax"], salva = campi.map(id => $(id).value);
+  campi.forEach(id => $(id).value = "");
   const el = occasioni().filter(x => x.liv !== "vicina");
-  $("f-cerca").value = salva[0]; $("f-liv").value = salva[1];
+  campi.forEach((id, n) => $(id).value = salva[n]);
   return el;
 }
 // spiegazione breve di ogni tipo di occasione, mostrata dal simbolo ⓘ
@@ -1141,22 +1159,24 @@ const SPIEGA_LIV = {
   vicina: "DA CONTROLLARE\nLa quota è sopra quella reale, ma il vantaggio è troppo piccolo.\n\n• Cosa fare: non giocarla così. Guarda se un altro bookmaker paga almeno la quota indicata\n• Stake: nessuno\n• Notifica: no"};
 const infoLiv = l => SPIEGA_LIV[l] ? `<span class="tip info-l" tabindex="0" aria-label="Dettagli" data-tip="${esc(SPIEGA_LIV[l])}">ⓘ</span>` : "";
 // L'elenco dei metodi, dal più solido al meno: usato in Home e nei Conteggi
-const GIOCO = ["errore", "forte", "buona", "cartellini"], TEST = ["t1x2", "tcart", "thcp"], LIV_REG = [...GIOCO, ...TEST, "tolta"];
-const NOME_REG = {errore: "★ Errore di linea", forte: "★ Forte", buona: "Buona", cartellini: "Cartellini", t1x2: "1X2 corner", tcart: "Cartellini quota alta", thcp: "Handicap corner", tolta: "Metodi tolti"};
-const CLS_REG = {errore: "errore", forte: "forte", buona: "buona", cartellini: "cartellini", t1x2: "test t1x2", tcart: "test tcart", thcp: "test thcp", tolta: "test"};
+const GIOCO = ["errore", "forte", "buona", "cartellini"], TEST = ["t1x2", "tc12", "tcart", "thcp"], LIV_REG = [...GIOCO, "doppie", ...TEST, "tolta"];
+const NOME_REG = {errore: "★ Errore di linea", forte: "★ Forte", buona: "Buona", cartellini: "Cartellini", doppie: "Doppie", t1x2: "1X2 corner", tc12: "1X2 cartellini", tcart: "Cartellini quota alta", thcp: "Handicap corner", tolta: "Metodi tolti"};
+const CLS_REG = {errore: "errore", forte: "forte", buona: "buona", cartellini: "cartellini", doppie: "doppie", t1x2: "test t1x2", tc12: "test tc12", tcart: "test tcart", thcp: "test thcp", tolta: "test"};
 const COSA = {
   errore: "Il bookmaker ha sbagliato la linea dei corner, o paga molto più degli altri, e Pinnacle lo conferma.",
   forte: "Pinnacle quota la stessa linea corner e il bookmaker paga almeno il 12% più del giusto.",
   buona: "Vantaggio più piccolo, ma la linea corner è lontana dai corner attesi, a nostro favore.",
   cartellini: "Quota tra 1,60 e 3,00 pagata almeno l'8% più del giusto secondo Pinnacle, nelle ultime 24 ore.",
+  doppie: "Due segnali da giocare messi insieme: partite diverse, stesso giorno, stesso bookmaker. In più rispetto alle singole.",
   t1x2: "Chi batte più corner, quota fino a 2,50, nelle ultime 24 ore.",
+  tc12: "Chi prende più cartellini: stessa regola dei Cartellini, quota da 1,60 a 3,00, nelle ultime 24 ore.",
   tcart: "Stesso metodo dei Cartellini, ma con quote da 3 a 5: si vince di rado, con lunghe serie negative.",
   thcp: "Handicap ricavato da chi è favorito nell'1X2 corner. Il meno convincente dei tre.",
   tolta: "Giocate che avevi segnato con metodi che ora non si usano più."};
 const NOTA = {errore: "fino a 1 stake · backtest +36% su 115", forte: "fino a 1 stake · backtest +32%", buona: "fino a ¾ · backtest +17/+26%",
-  cartellini: "sempre ¼, è nuovo · backtest +24% su 221", t1x2: "backtest +21% su 73", tcart: "backtest +13% su 242", thcp: "backtest su 26 giocate: troppo poche", tolta: ""};
-const ROI_BT = {errore: 36, forte: 32, cartellini: 24, buona: 17, t1x2: 21, tcart: 13, thcp: null};   // null = troppo poche giocate
-const BT_TXT = {buona: "da +17% a +26%", thcp: "troppo poche giocate"};
+  cartellini: "sempre ¼, è nuovo · backtest +24% su 221", doppie: "sempre 1/10 di stake · backtest +61% su 343, realistico +17% · se ne vincono circa 3 su 10", t1x2: "backtest +21% su 73", tc12: "backtest +30%, ma su sole 37 giocate", tcart: "backtest +13% su 242", thcp: "backtest su 26 giocate: troppo poche", tolta: ""};
+const ROI_BT = {errore: 36, forte: 32, cartellini: 24, buona: 17, doppie: 61, t1x2: 21, tc12: null, tcart: 13, thcp: null};   // null = troppo poche giocate
+const BT_TXT = {tc12: "+30% ma su 37: poche", buona: "da +17% a +26%", thcp: "troppo poche giocate"};
 const MIN_VIVO = 30;
 function resa(l, el) {
   const ch = el.filter(r => r.livello === l && r.stake > 0 && (r.esito === "vinta" || r.esito === "persa")), pu = ch.reduce((a, r) => a + r.stake, 0), pr = ch.reduce((a, r) => a + r.profitto, 0);
@@ -1168,13 +1188,13 @@ function disegnaClassifica(el) {
   const lo = -20, hi = 40, x = v => (Math.min(hi, Math.max(lo, v)) - lo) / (hi - lo) * 100, z = x(0);
   const barra = (v, c) => v == null ? `<div class="cl-b"><i class="zero" style="left:${z}%"></i></div>` : `<div class="cl-b"><i class="zero" style="left:${z}%"></i><i class="${c} ${v < 0 ? "giu" : ""}" style="left:${Math.min(z, x(v))}%;width:${Math.max(Math.abs(x(v) - z), .8)}%"></i></div>`;
   const pc = v => piuMeno(v, 0) + "%";
-  $("c-class").innerHTML = ["g", "t"].map(g => `<div class="cl-g"><div class="sez-t ${g}"><b>${TITOLO[g]}</b></div>` + classifica(g === "g" ? GIOCO : TEST, el).map((r, i) => `<div class="cl-r"><b class="cl-n">${i + 1}°</b>
+  $("c-class").innerHTML = ["g", "t", "d"].map(g => `<div class="cl-g"><div class="sez-t ${g}"><b>${TITOLO[g]}</b></div>` + classifica(g === "g" ? GIOCO : g === "d" ? ["doppie"] : TEST, el).map((r, i) => `<div class="cl-r"><b class="cl-n">${g === "d" ? "✕2" : i + 1 + "°"}</b>
       <div class="cl-m"><span class="badge-l ${CLS_REG[r.l]}">${NOME_REG[r.l]}</span></div>
       ${barra(r.bt, "bt")}<span class="cl-v">${BT_TXT[r.l] || (r.bt == null ? "–" : pc(r.bt))}</span>
       ${barra(r.vivo, "vv")}<span class="cl-v">${r.n ? `<b>${pc(r.vivo)}</b> su ${r.n} · ${piuMeno(r.pr)} u` : "ancora nessuna chiusa"}</span></div>`).join("") + "</div>").join("");
 }
-const TITOLO = {g: "✓ DA GIOCARE", t: "⏳ IN TEST · NON GIOCARE"};
-const SOTTO = {g: "Metodi buoni: ti arriva la notifica. Dall'alto il più solido.", t: "Da verificare: nessuna notifica. Dopo 50 giocate chiuse si decide se promuoverli o toglierli."};
+const TITOLO = {g: "✓ DA GIOCARE", d: "✕2 DOPPIE · CONTATE A PARTE", t: "⏳ IN TEST · NON GIOCARE"};
+const SOTTO = {d: "Le combina il sito con i segnali da giocare. Un decimo di stake l'una, senza togliere niente alle singole.", g: "Metodi buoni: ti arriva la notifica. Dall'alto il più solido.", t: "Da verificare: nessuna notifica. Dopo 50 giocate chiuse si decide se promuoverli o toglierli."};
 const minCart = x => Math.max(x.reale + 0.10, x.reale * 1.08);
 // Registro unico della pagina: corner, cartellini e metodi in test. I test valgono tutti ¼ di stake, così si confrontano.
 const REG = (() => {
@@ -1182,18 +1202,35 @@ const REG = (() => {
   const quarto = (r, livello, k) => ({...r, livello, k, stake: 0.25, profitto: r.esito === "vinta" ? 0.25 * (r.quota - 1) : r.esito === "persa" ? -0.25 : 0});
   return [...(DATI.registro || []).map(r => ({...r, livello: GIOCO.includes(r.livello) && !IN_PROVA.includes(r.mercato) ? r.livello : "tolta"})),
     ...(DATI.cartellini || []).map(r => quarto(r, (r.alta ?? r.quota > 3) ? "tcart" : "cartellini", ["cart", r.campionato, r.casa, r.trasferta, r.inizio.slice(0, 10)].join("|"))),
-    ...(DATI.prove || []).map(r => quarto(r, r.mercato === "corner_1x2" ? "t1x2" : "thcp", ["test", r.mercato, r.campionato, r.casa, r.trasferta, r.inizio.slice(0, 10)].join("|")))];
+    ...(DATI.prove || []).map(r => quarto(r, {corner_1x2: "t1x2", cart_1x2: "tc12"}[r.mercato] || "thcp", ["test", r.mercato, r.campionato, r.casa, r.trasferta, r.inizio.slice(0, 10)].join("|"))),
+    // le due partite della doppia fanno da "casa" e "trasferta", così ricerca e grafici funzionano come per le singole
+    ...(DATI.doppie || []).map(r => ({...r, livello: "doppie", casa: `${r.gambe[0].casa} - ${r.gambe[0].trasferta}`, trasferta: `${r.gambe[1].casa} - ${r.gambe[1].trasferta}`, campionato: "", mercato: "", linea: "", lato: ""}))];
 })();
 const indicePartita = r => DATI.prossime.findIndex(p => p.campionato === r.campionato && p.casa === r.casa && p.trasferta === r.trasferta && p.inizio.slice(0, 10) === r.inizio.slice(0, 10));
 // link al bookmaker: carrello già pronto se il bookmaker lo offre, altrimenti la pagina della partita
+const DI_CAMPIONATO = /\/(campionato_|quote\/)/;
+function linkBook(i, mercato, linea, lato, book) {
+  const p = i === null ? null : DATI.prossime[i], u = p && (p.slip?.[`${mercato}|${linea}|${lato}|${book}`] || p.link?.[book]);
+  return u && /^https:\/\//.test(u) ? u : "";
+}
 function apriBook(i, mercato, linea, lato, book) {
-  const p = DATI.prossime[i]; if (!p) return "";
-  const sl = p.slip?.[`${mercato}|${linea}|${lato}|${book}`], u = sl || p.link?.[book];
-  return u && /^https:\/\//.test(u) ? `<a class="apri" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${sl ? "Scommessa su" : "Apri"} ${BOOK[book] || esc(book)}${book === "betaland.it" ? " (campionato)" : ""} ↗</a>` : "";
+  const u = linkBook(i, mercato, linea, lato, book), sl = DATI.prossime[i]?.slip?.[`${mercato}|${linea}|${lato}|${book}`];
+  return u ? `<a class="apri" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${sl ? "Scommessa su" : "Apri"} ${BOOK[book] || esc(book)}${!sl && DI_CAMPIONATO.test(u) ? " (campionato)" : ""} ↗</a>` : "";
 }
 const aperte = l => REG.filter(r => r.livello === l && !r.esito && new Date(r.inizio) > Date.now()).sort((a, b) => a.inizio.localeCompare(b.inizio))
   .map(r => ({...r, liv: l, i: indicePartita(r)}));
 const cartAperti = () => aperte("cartellini");
+const SQ_M = {corner_casa: "casa", cart_casa: "casa", corner_ospite: "trasferta", cart_ospite: "trasferta"};
+const nomeGamba = g => `${esc(etichetta(g, g))} · ${NOME_M[g.mercato]}${SQ_M[g.mercato] ? " " + esc(g[SQ_M[g.mercato]]) : ""}`;
+// una riga per ognuna delle due giocate; toccandola si apre la partita
+const righeGambe = (r, link) => r.gambe.map((g, n) => {
+  const i = indicePartita(g), d = new Date(g.inizio), vai = !r.esito && i >= 0 && d > Date.now(), segno = {vinta: "✓ ", persa: "✗ ", rimborsata: "↺ "}[g.esito] || "";
+  const t = `<span><b>${segno}${nomeGamba(g)}</b><br><span class="s">${d.toLocaleDateString("it-IT", {day: "2-digit", month: "2-digit"})} ${d.toLocaleTimeString("it-IT", {hour: "2-digit", minute: "2-digit"})} · ${esc(g.casa)} - ${esc(g.trasferta)}</span></span><b class="gq">${f2(g.quota)}</b>`;
+  return (vai ? `<button class="gamba" data-i="${i}" data-mk="${g.mercato}" data-key="${esc(g.linea)}">${t}</button>` : `<div class="gamba">${t}</div>`) + (link && vai ? apriBook(i, g.mercato, g.linea, g.lato, r.book) : "");
+}).join("");
+const euroStake = u => { let e = NaN; try { e = parseFloat(String(localStorage.getItem("stake-euro") || "").replace(",", ".")); } catch (x) {} return e > 0 ? ` = ${(u * e).toFixed(2).replace(".", ",").replace(",00", "")} €` : ""; };
+const cartaDoppia = r => `<div class="doppia"><div class="dop-t"><span><b>Quota ${f2(r.quota)}</b> · ${BOOK[r.book] || esc(r.book)}</span><span class="stake">1/10 di stake${euroStake(r.stake)}</span></div>${righeGambe(r, true)}
+  <p class="s">Giocala solo se la quota totale è almeno <b>${f2(r.minima)}</b></p></div>`;
 function disegnaSegnalazioni() {
   DIFF = parseFloat($("f-diff").value); EV = parseFloat($("f-ev").value) / 100;
   const f = leggiFiltri(), el = occasioni();
@@ -1237,6 +1274,13 @@ function disegnaSegnalazioni() {
     const prove = TEST.map(l => [l, aperte(l).filter(filtra)]);
     html += testa("t", prove.reduce((a, [, g]) => a + g.length, 0)) + prove.map(([l, g]) => metodo(l, g.length, g.length ? `<details class="vedi"><summary>Vedi le giocate in test</summary>${g.map(voceReg).join("")}</details>` : "")).join("");
   }
+  const dop = REG.filter(r => r.livello === "doppie" && !r.esito && new Date(r.inizio) > Date.now()).filter(r => (!f.cerca || `${r.casa} ${r.trasferta}`.toLowerCase().includes(f.cerca)) && (!f.book || r.book === f.book)
+    && (!f.camp || r.gambe.some(g => g.campionato === f.camp)) && (!f.lato || r.gambe.some(g => g.lato === f.lato)) && (!f.merc || r.gambe.some(g => f.merc === "cart" ? g.mercato.startsWith("cart") : g.mercato === f.merc)) && (f.qmin === null || r.quota >= f.qmin) && (f.qmax === null || r.quota <= f.qmax))
+    .sort((a, b) => a.inizio.localeCompare(b.inizio) || a.book.localeCompare(b.book) || b.quota / b.reale - a.quota / a.reale);
+  if (dop.length) $("n-segn").textContent += ` · ${dop.length} ${dop.length === 1 ? "doppia" : "doppie"}`;
+  const blocco = testa("d", dop.length) + `<div class="metodo doppie"><p class="met-d">${COSA.doppie}<br><small>${NOTA.doppie}</small></p>${dop.map(cartaDoppia).join("") || `<p class="hint niente">Nessuna doppia adesso: servono almeno 2 segnali da giocare, di partite diverse, nello stesso giorno e sullo stesso bookmaker.</p>`}</div>`;
+  if (f.liv === "doppie") html = blocco;
+  else if (!f.liv) { const t = html.indexOf(`<div class="sez-t t">`); html = html.slice(0, t) + blocco + html.slice(t); }
   $("lista-segn").innerHTML = html;
   vistaCorrente = el;
   segnCorrenti = occasioniTutte();
@@ -1262,6 +1306,7 @@ function avviaSegnalazioni() {
     disegnaSegnalazioni();
   });
   $("lista-segn").addEventListener("click", e => {
+    const gb = e.target.closest("button.gamba"); if (gb) { scegli(+gb.dataset.i, M_DA_CHIAVE[gb.dataset.mk]); return; }
     if (e.target.closest(".tip")) return;   // tocco sull'info: mostra la spiegazione, non apre la partita
     const b = e.target.closest(".segn"); if (!b) return;
     if (b.dataset.i) { if (+b.dataset.i >= 0) scegli(+b.dataset.i, M_DA_CHIAVE[b.dataset.mk]); return; }
@@ -1300,11 +1345,11 @@ function avvio() {
     $("cerca").addEventListener("input", disegnaLista);
     $("filtro").addEventListener("change", disegnaLista);
     $("solo-occ").addEventListener("change", disegnaLista);
-    $("giorni").addEventListener("click", e => { const b = e.target.closest(".g-btn"); if (!b) return; giornoSel = b.dataset.g; disegnaLista(); $("lista").scrollTop = 0; });
+    $("giorni").addEventListener("click", e => { const b = e.target.closest(".g-btn"); if (!b) return; giornoSel = b.dataset.g; listaIntera = false; disegnaLista(); $("lista").scrollTop = 0; });
     $("tp-torna").addEventListener("click", () => $("sez-prossime").scrollIntoView({behavior: "smooth", block: "start"}));
     $("col-main").classList.add("vuota");   // niente numeri finché non si sceglie una partita
     $("manuale").addEventListener("toggle", () => { if ($("manuale").open) $("col-main").classList.remove("vuota"); });
-    $("lista").addEventListener("click", e => { const b = e.target.closest(".partita"); if (b) scegli(+b.dataset.i); });
+    $("lista").addEventListener("click", e => { if (e.target.id === "lista-piu") { listaIntera = true; disegnaLista(); return; } const b = e.target.closest(".partita"); if (b) scegli(+b.dataset.i); });
     disegnaLista();
     avviaSegnalazioni();
   }
@@ -1327,7 +1372,7 @@ function disegnaConteggi() {
   const da = gg ? Date.now() - gg * 864e5 : 0;
   const fst = $("c-stake").value;
   const soloMie = cf.mie === "mie", fb = $("c-book").value, fc = $("c-camp").value, fm = $("c-merc").value;
-  const el = reg.filter(r => (!gg || new Date(r.inizio).getTime() >= da) && (!fst || Math.abs(r.stake - +fst) < 1e-9) && (!fb || r.book === fb) && (!fc || r.campionato === fc) && (!fm || r.mercato === fm))
+  const el = reg.filter(r => (!gg || new Date(r.inizio).getTime() >= da) && (!fst || Math.abs(r.stake - +fst) < 1e-9) && (!fb || r.book === fb) && (!fc || r.campionato === fc || (r.gambe || []).some(g => g.campionato === fc)) && (!fm || r.mercato === fm || (r.gambe || []).some(g => g.mercato === fm)))
     .filter(r => !soloMie || mie[r.k]).map(r => soloMie ? conMiaQuota(r) : r);
   const riga = (nome, cls, rr) => {
     rr = rr.filter(r => r.stake > 0);   // le linee oltre il limite della partita non contano
@@ -1348,6 +1393,7 @@ function disegnaConteggi() {
   const testata = g => `<tr class="sez ${g}"><td colspan="10"><b>${TITOLO[g]}</b> <span>${SOTTO[g].replace("Dall'alto il più solido.", "Dall'alto quello che rende di più.")}</span></td></tr>`;
   $("c-tab").innerHTML = `<tr><th>Metodo</th><th>Profitto</th><th>ROI</th><th>CLV medio</th><th>Chiuse</th><th>Vinte</th><th>Perse</th><th>% vinte</th><th>Puntato</th><th>In attesa</th></tr>`
     + testata("g") + classifica(GIOCO, el).map(({l}) => riga(nomeRiga(l), "met", di([l]))).join("") + riga("Totale da giocare", "tot", di(GIOCO))
+    + testata("d") + riga(nomeRiga("doppie"), "met", di(["doppie"]))
     + testata("t") + classifica(TEST, el).map(({l}) => riga(nomeRiga(l), "met", di([l]))).join("")
     + (usati.includes("tolta") ? riga(nomeRiga("tolta"), "met", di(["tolta"])) : "");
   disegnaClassifica(el);
@@ -1371,11 +1417,15 @@ function disegnaConteggi() {
   $("c-n").textContent = `· ${lista.length}`;
   if (!reg.length) { $("c-lista").innerHTML = `<p class="hint">Ancora nessun segnale annotato: il registro parte dal prossimo aggiornamento del sito.</p>`; return; }
   $("c-lista").innerHTML = lista.map(r => {
-    const d = new Date(r.inizio), p = {casa: r.casa, trasferta: r.trasferta}, i = r.esito || d <= Date.now() ? -1 : indicePartita(r);
+    const doppia = r.livello === "doppie";
+    const d = new Date(r.inizio), p = {casa: r.casa, trasferta: r.trasferta}, i = doppia || r.esito || d <= Date.now() ? -1 : indicePartita(r);
     const squadra = r.mercato === "corner_casa" || r.mercato === "cart_casa" ? " " + r.casa : r.mercato === "corner_ospite" || r.mercato === "cart_ospite" ? " " + r.trasferta : "";
     const es = !r.esito ? `<span class="esito attesa">In attesa</span>`
       : r.esito === "vinta" || r.esito === "persa" ? `<span class="esito ${r.esito}">${r.esito === "vinta" ? "Vinta" : "Persa"} ${piuMeno(r.profitto)} u</span>`
       : `<span class="esito altro">${r.esito === "rimborsata" ? "Rimborsata" : "Risultato non trovato"}</span>`;
+    if (doppia) return `<div class="reg"><div class="reg-d"><span class="badge-l doppie" style="margin:0 0 4px">Doppia</span>${righeGambe(r)}</div>
+      <div class="dx">${es}<br><span class="s">${BOOK[r.book] || r.book} @ <b>${f2(r.quota)}</b> · ${NOME_STAKE[r.stake]}</span>${r.pagata && r.pagata !== r.quota ? `<br><span class="s">una rimborsata: pagata ${f2(r.pagata)}</span>` : ""}
+        ${r.clv != null ? `<br><span class="s ${r.clv > 0 ? "pos" : "neg"}">CLV ${piuMeno(r.clv * 100, 1)}%</span>` : ""}<div class="mia-box">${mie[r.k] ? `<button class="mia on" data-k="${esc(r.k)}">✓ Giocata</button> a <input class="mia-q" data-k="${esc(r.k)}" inputmode="decimal" value="${String(mie[r.k].q).replace(".", ",")}">` : `<button class="mia" data-k="${esc(r.k)}">Segna come giocata</button>`}</div></div></div>`;
     return `<div class="reg ${i >= 0 ? "apribile" : ""}" ${i >= 0 ? `data-i="${i}" data-mk="${r.mercato}" data-key="${esc(r.linea)}" role="link" tabindex="0" aria-label="Apri ${esc(r.casa)} - ${esc(r.trasferta)}"` : ""}><div><span class="badge-l ${CLS_REG[r.livello]}" style="margin:0 0 4px">${NOME_REG[r.livello]}</span>${TEST.includes(r.livello) ? ` <small class="s">in test, non giocare</small>` : ""}<br>
       <b>${esc(etichetta(r, p))} · ${NOME_M[r.mercato]}${esc(squadra)}</b><br>
       <span class="s">${d.toLocaleDateString("it-IT", {day: "2-digit", month: "2-digit"})} ${d.toLocaleTimeString("it-IT", {hour: "2-digit", minute: "2-digit"})} · ${esc(r.casa)} - ${esc(r.trasferta)} · ${esc(r.campionato)}</span>${i >= 0 ? `<br><span class="vai">Vedi la partita ›</span>` : ""}</div>
@@ -1409,7 +1459,7 @@ function disegnaGrafici(el) {
     for (const g of gruppi) { let c = 0; g.filter(r => r.stake > 0 && (r.esito === "vinta" || r.esito === "persa")).sort((a, b) => a.inizio.localeCompare(b.inizio)).forEach(r => { c += r.profitto; lo = Math.min(lo, c); hi = Math.max(hi, c); }); }
     return hi - lo < 1 ? [Math.min(lo, -0.5), Math.max(hi, 0.5)] : [lo, hi];
   };
-  const ll = [...classifica(GIOCO, el), ...classifica(TEST, el)].map(r => r.l), per = ll.map(l => el.filter(r => r.livello === l)), [a, b] = estremi(per), gioca = el.filter(r => GIOCO.includes(r.livello));
+  const ll = [...classifica(GIOCO, el), ...classifica(["doppie"], el), ...classifica(TEST, el)].map(r => r.l), per = ll.map(l => el.filter(r => r.livello === l)), [a, b] = estremi(per), gioca = el.filter(r => GIOCO.includes(r.livello));
   $("c-graf").innerHTML = grafico("✓ Totale da giocare", gioca, ...estremi([gioca])) + ll.map((l, i) => grafico(NOME_REG[l] + (TEST.includes(l) ? " · in test" : ""), per[i], a, b)).join("");
   frecce();
 }
@@ -1422,12 +1472,12 @@ const salvaMie = () => { try { localStorage.setItem("giocate-corner", JSON.strin
 function conMiaQuota(r) {
   // la stessa giocata, ma con la quota presa davvero
   const q = mie[r.k].q, e = r.esito;
-  const profitto = e === "vinta" ? r.stake * (q - 1) : e === "persa" ? -r.stake : 0;
+  const profitto = e === "vinta" ? r.stake * (q * (r.pagata ? r.pagata / r.quota : 1) - 1) : e === "persa" ? -r.stake : 0;
   return {...r, quota: q, profitto, clv: r.pin_ch ? q / r.pin_ch - 1 : null};
 }
 function apriPartita(e) {
   // clic su un segnale ancora aperto: porta alla partita in Home, sul mercato e sulla linea giusta
-  const b = e.target.closest(".reg.apribile"); if (!b || e.target.closest("a, button, input, .tip")) return;
+  const b = e.target.closest(".reg.apribile, button.gamba"); if (!b || (!b.matches(".gamba") && e.target.closest("a, button, input, .tip"))) return;
   vista("home"); scegli(+b.dataset.i, M_DA_CHIAVE[b.dataset.mk]);
   const riga = M_DA_CHIAVE[b.dataset.mk] && document.querySelector(`#righe .linea[data-key="${b.dataset.key}"]`);
   if (riga) riga.classList.add("lampo");
@@ -1448,7 +1498,7 @@ function avviaConteggi() {
   });
   document.querySelectorAll(".scheda").forEach(b => b.addEventListener("click", () => vista(b.dataset.v)));
   try { $("c-euro").value = localStorage.getItem("stake-euro") || ""; } catch (e) {}
-  const reg = REG.filter(r => r.livello !== "tolta"), scelte = (id, campo, nome) => $(id).innerHTML = `<option value="">Tutti</option>` + [...new Set(reg.map(r => r[campo]))].sort().map(v => `<option value="${esc(v)}">${esc(nome(v))}</option>`).join("");
+  const reg = REG.filter(r => r.livello !== "tolta" && r.livello !== "doppie"), scelte = (id, campo, nome) => $(id).innerHTML = `<option value="">Tutti</option>` + [...new Set(reg.map(r => r[campo]))].sort().map(v => `<option value="${esc(v)}">${esc(nome(v))}</option>`).join("");
   scelte("c-book", "book", v => BOOK[v] || v); scelte("c-camp", "campionato", v => v); scelte("c-merc", "mercato", v => NOME_M[v] || v);
   $("vista-conteggi").addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (!b) return; const f = b.dataset.f, v = b.dataset.v; cf[f] = v; disegnaConteggi(); const n = [...document.querySelectorAll(`#cf-${f} .g-btn`)].find(x => x.dataset.v === v); if (n) n.focus({preventScroll: true}); });
   $("cf-azzera").addEventListener("click", () => { Object.assign(cf, {periodo: "0", mie: "", stato: "", liv: ""}); for (const id of ["c-stake", "c-book", "c-camp", "c-merc", "c-cerca"]) $(id).value = ""; disegnaConteggi(); });
@@ -2011,7 +2061,6 @@ def link_giocata(v, prossime):
 
 
 def invia_notifiche(registro=(), prossime=()):
-    import urllib.request, urllib.parse
     if os.environ.get("NOTIFICA_TEST") == "1":
         # prova dal pulsante "Run workflow": usa il miglior segnale ancora da giocare, scritto come una notifica vera
         aperti = [v for v in registro if not v.get("esito")]
@@ -2042,20 +2091,150 @@ def invia_notifiche(registro=(), prossime=()):
             nome = {"errore": "errore di linea confermato", "errprova": "errore in prova", "forte": "forte", "buona": "buona", "limite": "al limite", "prova": "da provare"}
             titolo = f"PROVA · {titolo}"
             corpo += ("\n(notifica di prova: segnale " + nome.get(v.get("livello_vero"), "inventato") + ", non è un nuovo avviso)")
-        try:
-            if topic:
-                dati = json.dumps({"topic": topic, "title": titolo, "message": corpo, "click": SITO, "tags": ["soccer"],
-                                   "priority": 4 if v["livello"] in ("errore", "forte") else 3,
-                                   **({"actions": [{"action": "view", "label": f"Apri {BOOK_NOME.get(v['book'], v['book'])}", "url": lk}]} if lk else {})}).encode()
-                urllib.request.urlopen(urllib.request.Request("https://ntfy.sh/", data=dati, method="POST",
-                                                              headers={"Content-Type": "application/json"}), timeout=15)
-            if tg and chat:
-                dati = urllib.parse.urlencode({"chat_id": chat, "text": f"{titolo}\n{corpo}\n{lk or SITO}"}).encode()
-                urllib.request.urlopen(f"https://api.telegram.org/bot{tg}/sendMessage", data=dati, timeout=15)
-            inviate += 1
-        except Exception as e:
-            print(f"ATTENZIONE notifica non inviata: {type(e).__name__}: {e}")
+        inviate += spedisci(topic, tg, chat, titolo, corpo, 4 if v["livello"] in ("errore", "forte") else 3, v["book"], lk)
     print(f"Notifiche inviate: {inviate} ({len(NOTIFICHE)} segnali)")
+
+
+# ---------------------------------------------------------------------------
+# DOPPIE: i segnali da giocare combinati a due a due, con 1/10 di stake l'una, in aggiunta alle singole.
+# Partite diverse, stesso giorno e stesso bookmaker; per ogni giorno e bookmaker al massimo i 5 segnali migliori.
+# Backtest 25/12/2026 su 446 singole vere: 343 doppie in 73 giornate, 31% vinte, ROI +61% [+26; +94]; con un vantaggio
+# realistico dell'8% a giocata +17%, e una stagione su 5 in perdita. Conteggio a parte, non entra nel totale delle singole.
+# ---------------------------------------------------------------------------
+STAKE_DOPPIA, MAX_SEGNALI_DOPPIE = 0.1, 5
+DOPPIE_NUOVE = []
+
+
+def giorno_it(inizio):
+    return datetime.fromisoformat(inizio.replace("Z", "+00:00")).astimezone(ZoneInfo("Europe/Rome")).date().isoformat()
+
+
+def gamba_ora(v, p, ora):
+    """La giocata con la quota di adesso, se si può ancora giocare; altrimenti None."""
+    cart = v["mercato"].startswith("cart")
+    ore = (datetime.fromisoformat(v["inizio"].replace("Z", "+00:00")) - ora).total_seconds() / 3600
+    lati = ((p.get("cart" if cart else "corner") or {}).get(v["mercato"]) or {}).get(v["linea"]) or {}
+    q = (lati.get(v["lato"]) or {}).get(v["book"])
+    giusta = v.get("pin_ch") or v["reale"]
+    minima = round(max(giusta + 0.10, giusta * (1.08 if cart else 1.03)), 2)
+    if ore <= (0 if cart else ORE_TARDI) or not q or q < minima - 1e-9:
+        return None
+    return {**{c: v[c] for c in ("campionato", "casa", "trasferta", "inizio", "mercato", "linea", "lato")},
+            "quota": q, "giusta": giusta, "minima": minima, "tipo": "cartellini" if cart else "voci"}
+
+
+def aggiorna_doppie(prossime, ora):
+    """Crea le doppie nuove, chiude quelle finite e restituisce l'elenco per la pagina."""
+    DOPPIE_NUOVE.clear()
+    if not os.path.exists(FILE_REG):
+        return []
+    with open(FILE_REG) as f:
+        reg = json.load(f)
+    doppie = reg.setdefault("doppie", {})
+    partita = lambda v: "|".join([v["campionato"], v["casa"], v["trasferta"], v["inizio"][:10]])
+    indice = {partita(p): p for p in prossime}
+    # 1) segnali aperti e ancora giocabili, uno per partita e bookmaker: quello col vantaggio più alto
+    aperti = [(k, v) for k, v in reg.get("voci", {}).items() if v["livello"] in GIOCABILI and v["mercato"] not in MERCATI_IN_PROVA]
+    aperti += [(k, v) for k, v in reg.get("cartellini", {}).items() if not v.get("alta")]
+    gruppi = {}
+    for k, v in aperti:
+        p = indice.get(partita(v))
+        if v["esito"] is not None or not v.get("stake") or not p:
+            continue
+        g = gamba_ora(v, p, ora)
+        if not g:
+            continue
+        g["ref"] = k
+        d = gruppi.setdefault((giorno_it(v["inizio"]), v["book"]), {})
+        m = d.get(partita(v))
+        if m is None or g["quota"] / g["giusta"] > m["quota"] / m["giusta"]:
+            d[partita(v)] = g
+    # 2) tutte le coppie nuove; le partite già usate in quel giorno contano nel massimo di 5
+    for (giorno, book), d in gruppi.items():
+        usate = {partita(g) for x in doppie.values() if x["giorno"] == giorno and x["book"] == book for g in x["gambe"]}
+        nuove = sorted((m for m in d if m not in usate), key=lambda m: -d[m]["quota"] / d[m]["giusta"])
+        scelte = [m for m in d if m in usate] + nuove[:max(0, MAX_SEGNALI_DOPPIE - len(usate))]
+        for i, a in enumerate(scelte):
+            for b in scelte[i + 1:]:
+                k = "||".join(["doppia", book, *sorted((a, b))])
+                if k in doppie:
+                    continue
+                gambe = sorted((d[a], d[b]), key=lambda g: g["inizio"])
+                doppie[k] = {"k": k, "giorno": giorno, "book": book, "inizio": gambe[0]["inizio"], "gambe": gambe,
+                             "quota": round(gambe[0]["quota"] * gambe[1]["quota"], 2),
+                             "reale": round(gambe[0]["giusta"] * gambe[1]["giusta"], 2),
+                             "minima": math.ceil(round(gambe[0]["minima"] * gambe[1]["minima"] * 100, 6)) / 100,
+                             "stake": STAKE_DOPPIA, "visto": ora.isoformat(timespec="minutes"), "esito": None}
+                DOPPIE_NUOVE.append(doppie[k])
+    # 3) risultati e chiusura Pinnacle, presi dalle singole
+    chiuse = 0
+    for x in doppie.values():
+        vv = [reg.get(g["tipo"], {}).get(g["ref"]) or {} for g in x["gambe"]]
+        if x["esito"] is not None:
+            continue
+        if all(v.get("pin_ch") for v in vv):
+            x["pin_ch"] = round(vv[0]["pin_ch"] * vv[1]["pin_ch"], 3)
+            x["clv"] = round(x["quota"] / x["pin_ch"] - 1, 4)
+        for g, v in zip(x["gambe"], vv):
+            g["esito"] = v.get("esito")
+        es = [g["esito"] for g in x["gambe"]]
+        if "persa" in es:
+            x.update(esito="persa", profitto=-x["stake"])
+        elif None in es:
+            continue
+        elif "non trovata" in es:
+            x.update(esito="non trovata", profitto=0)
+        elif "vinta" not in es:
+            x.update(esito="rimborsata", profitto=0)
+        else:      # una singola rimborsata vale quota 1
+            x["pagata"] = x["quota"] if es == ["vinta", "vinta"] else next(g["quota"] for g in x["gambe"] if g["esito"] == "vinta")
+            x.update(esito="vinta", profitto=round(x["stake"] * (x["pagata"] - 1), 3))
+        chiuse += 1
+    with open(FILE_REG, "w") as f:
+        json.dump(reg, f, ensure_ascii=False, indent=0)
+    print(f"Doppie: {len(doppie)} annotate ({len(DOPPIE_NUOVE)} nuove, {chiuse} chiuse ora)")
+    return sorted(doppie.values(), key=lambda x: x["inizio"], reverse=True)
+
+
+def testo_doppie(xx):
+    """Un solo messaggio con tutte le doppie nuove dello stesso giorno e bookmaker."""
+    virg = lambda n: f"{n:.2f}".replace(".", ",")
+    giorno = "/".join(reversed(xx[0]["giorno"][5:].split("-")))
+    nome = lambda g: testo_notifica({**g, "livello": "buona", "book": "", "reale": g["giusta"], "stake": 0})[0].split(" · ", 1)[1]
+    n = len(xx)
+    titolo = f"DOPPIE · {n} su {BOOK_NOME.get(xx[0]['book'], xx[0]['book'])} per il {giorno}"
+    righe = [f"{i}) {virg(x['quota'])} (gioca da {virg(x['minima'])})\n" + "\n".join(
+        f"   {nome(g)} ({g['casa']} - {g['trasferta']}) @ {virg(g['quota'])}" for g in x["gambe"]) for i, x in enumerate(xx, 1)]
+    return titolo, "1/10 di stake l'una (2 € se il tuo stake è 20 €), in più rispetto alle singole\n" + "\n".join(righe)
+
+
+def invia_doppie(prossime=()):
+    topic, tg, chat = os.environ.get("NTFY_TOPIC"), os.environ.get("TELEGRAM_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID")
+    gruppi = {}
+    for x in DOPPIE_NUOVE:
+        gruppi.setdefault((x["giorno"], x["book"]), []).append(x)
+    for (_, book), xx in gruppi.items():
+        titolo, corpo = testo_doppie(xx)
+        lk = link_giocata({**xx[0]["gambe"][0], "book": book}, prossime)
+        spedisci(topic, tg, chat, titolo, corpo, 3, book, lk)
+
+
+def spedisci(topic, tg, chat, titolo, corpo, priorita, book, lk):
+    """Manda un messaggio su ntfy e/o Telegram; True se è partito."""
+    import urllib.request, urllib.parse
+    try:
+        if topic:
+            dati = json.dumps({"topic": topic, "title": titolo, "message": corpo, "click": SITO, "tags": ["soccer"], "priority": priorita,
+                               **({"actions": [{"action": "view", "label": f"Apri {BOOK_NOME.get(book, book)}", "url": lk}]} if lk else {})}).encode()
+            urllib.request.urlopen(urllib.request.Request("https://ntfy.sh/", data=dati, method="POST",
+                                                          headers={"Content-Type": "application/json"}), timeout=15)
+        if tg and chat:
+            dati = urllib.parse.urlencode({"chat_id": chat, "text": f"{titolo}\n{corpo}\n{lk or SITO}"}).encode()
+            urllib.request.urlopen(f"https://api.telegram.org/bot{tg}/sendMessage", data=dati, timeout=15)
+        return True
+    except Exception as e:
+        print(f"ATTENZIONE notifica non inviata: {type(e).__name__}: {e}")
+        return False
 
 
 def annota_candidato(prove, segnalazioni, prossime, ora):
@@ -2260,17 +2439,24 @@ def main():
         import cartellini
         cart = cartellini.aggiorna(prossime, partite, datetime.now(timezone.utc))
         NOTIFICHE.extend(cartellini.NUOVE)
+        PROVE.extend(cartellini.PROVE_1X2)
     except Exception as e:
         print(f"ATTENZIONE cartellini non aggiornati: {type(e).__name__}: {e}")
         cart = []
+    try:      # doppie: i segnali da giocare combinati a due a due (serve ancora p["cart"], tolto qui sotto)
+        doppie = aggiorna_doppie(prossime, datetime.now(timezone.utc))
+    except Exception as e:
+        print(f"ATTENZIONE doppie non aggiornate: {type(e).__name__}: {e}")
+        doppie = []
     for p in prossime:
         p.pop("cart", None)          # alla pagina bastano le giocate annotate
     try:
         invia_notifiche(registro, prossime)
+        invia_doppie(prossime)
     except Exception as e:
         print(f"ATTENZIONE notifiche: {type(e).__name__}: {e}")
     dati = {"bc": list(map(float, bc)), "bt": list(map(float, bt)), "campionati": campionati,
-            "segnalazioni": segnalazioni, "betaland": betaland, "registro": registro, "cartellini": cart, "prove": PROVE,
+            "segnalazioni": segnalazioni, "betaland": betaland, "registro": registro, "cartellini": cart, "prove": PROVE, "doppie": doppie,
             "aggiornato": datetime.now(ZoneInfo("Europe/Rome")).strftime("%d/%m/%Y %H:%M"),
             "prossime": prossime}
 
