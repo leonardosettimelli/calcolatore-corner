@@ -499,6 +499,11 @@ TEMPLATE = r'''<!DOCTYPE html>
     <p class="hint" style="margin:4px 0 0">Profitto accumulato in stake (u), una partita chiusa dopo l'altra. I metodi hanno tutti la stessa scala; il totale ha la sua. Tocca un punto per il dettaglio.</p>
     <div class="car" id="c-graf" tabindex="0" role="group" aria-label="Grafici per metodo, scorri di lato"></div>
   </section>
+  <section class="card"><h2>Cartellini in prova</h2>
+    <p class="hint" style="margin:0 0 8px">Non sono da giocare: servono a verificare il metodo (1 stake ciascuna, giallo 1 e rosso 2). Nessuna notifica.</p>
+    <div id="cart-tot"></div>
+    <details style="margin-top:8px"><summary>Vedi le giocate annotate</summary><div id="cart-lista" style="margin-top:8px"></div></details>
+  </section>
   <section class="card">
     <h2>Tutti i segnali <small id="c-n"></small></h2>
     <div class="f-riga" role="group" aria-label="Stato"><span class="f-nome">Stato</span><span class="giorni" id="cf-stato" style="margin:0"></span></div>
@@ -1217,7 +1222,7 @@ const CLS_REG = {errore: "errore", errprova: "errprova", forte: "forte", buona: 
 function vista(v) {
   $("vista-home").hidden = v !== "home"; $("vista-conteggi").hidden = v !== "conteggi";
   document.querySelectorAll(".scheda").forEach(b => b.classList.toggle("on", b.dataset.v === v));
-  if (v === "conteggi") disegnaConteggi();
+  if (v === "conteggi") { disegnaConteggi(); disegnaCartellini(); }
   try { localStorage.setItem("vista-corner", v); } catch (e) {}
 }
 const numIt = (n, d = 2) => n.toFixed(d).replace(".", ",");
@@ -1282,6 +1287,16 @@ function disegnaConteggi() {
   }).join("") || `<p class="hint">Nessun segnale con questi filtri.</p>`;
 }
 // filtri a pulsanti dei Conteggi
+function disegnaCartellini() {
+  const v = DATI.cartellini || [], ch = v.filter(r => r.esito === "vinta" || r.esito === "persa"), pr = ch.reduce((a, r) => a + r.profitto, 0), vi = ch.filter(r => r.esito === "vinta").length;
+  const nome = {cart: "totali", cart_casa: "casa", cart_ospite: "ospite"};
+  $("cart-tot").innerHTML = ch.length ? `<b class="${pr > 0 ? "pos" : pr < 0 ? "neg" : ""}">${piuMeno(pr)} u</b> · ROI ${piuMeno(pr / ch.length * 100, 1)}% · ${vi} vinte su ${ch.length} · ${v.length - ch.length} in attesa` : v.length ? `${v.length} in attesa, nessuna chiusa` : "Ancora nessuna giocata annotata.";
+  $("cart-lista").innerHTML = v.map(r => { const d = new Date(r.inizio); return `<div class="reg"><div>
+    <b>${r.lato === "over" ? "Over" : "Under"} ${String(r.linea).replace(".", ",")} · Cartellini ${nome[r.mercato]}${r.mercato === "cart_casa" ? " " + esc(r.casa) : r.mercato === "cart_ospite" ? " " + esc(r.trasferta) : ""}</b><br>
+    <span class="s">${d.toLocaleDateString("it-IT", {day: "2-digit", month: "2-digit"})} ${d.toLocaleTimeString("it-IT", {hour: "2-digit", minute: "2-digit"})} · ${esc(r.casa)} - ${esc(r.trasferta)} · ${esc(r.campionato)}</span></div>
+    <div class="dx"><span class="esito ${r.esito === "vinta" || r.esito === "persa" ? r.esito : r.esito ? "altro" : "attesa"}">${r.esito === "vinta" ? "Vinta" : r.esito === "persa" ? "Persa" : r.esito ? "Risultato non trovato" : "In attesa"}${r.esito === "vinta" || r.esito === "persa" ? " " + piuMeno(r.profitto) + " u" : ""}</span><br>
+    <span class="s">${BOOK[r.book] || esc(r.book)} @ <b>${f2(r.quota)}</b> · giusta ${f2(r.reale)}${r.cartellini ? ` · finiti ${r.cartellini[0]}-${r.cartellini[1]}` : ""}</span></div></div>`; }).join("");
+}
 const cf = {periodo: "0", mie: "", stato: "", liv: ""};
 function grafico(nome, rr, min, max) {
   // una linea: profitto accumulato dopo ogni partita chiusa, in ordine di data
@@ -2124,12 +2139,20 @@ def main():
     except Exception as e:  # il registro non deve mai bloccare il sito
         print(f"ATTENZIONE registro conteggi non aggiornato: {type(e).__name__}: {e}")
         registro = []
+    try:      # cartellini: in prova, solo annotati (vedi cartellini.py)
+        import cartellini
+        cart = cartellini.aggiorna(prossime, partite, datetime.now(timezone.utc))
+    except Exception as e:
+        print(f"ATTENZIONE cartellini non aggiornati: {type(e).__name__}: {e}")
+        cart = []
+    for p in prossime:
+        p.pop("cart", None)          # alla pagina bastano le giocate annotate
     try:
         invia_notifiche(registro)
     except Exception as e:
         print(f"ATTENZIONE notifiche: {type(e).__name__}: {e}")
     dati = {"bc": list(map(float, bc)), "bt": list(map(float, bt)), "campionati": campionati,
-            "segnalazioni": segnalazioni, "betaland": betaland, "registro": registro,
+            "segnalazioni": segnalazioni, "betaland": betaland, "registro": registro, "cartellini": cart,
             "aggiornato": datetime.now(ZoneInfo("Europe/Rome")).strftime("%d/%m/%Y %H:%M"),
             "prossime": prossime}
 
