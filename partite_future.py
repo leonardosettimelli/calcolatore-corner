@@ -44,7 +44,7 @@ PAROLE_INUTILI = {"fc", "ac", "as", "ssc", "sc", "cf", "afc", "calcio", "club", 
                   "olympique", "de", "the", "and", "hotspur", "albion", "sk", "fk", "jk", "kv", "krc",
                   "rsc", "sad", "kulubu"}
 SOSTITUZIONI = {"man ": "manchester ", "nott'm": "nottingham", "ath ": "athletic ", "ein ": "eintracht ",
-                "m'gladbach": "monchengladbach", "paris sg": "paris saint germain", "sp ": "sporting ",
+                "m'gladbach": "monchengladbach", "mgladbach": "monchengladbach", "paris sg": "paris saint germain", "sp ": "sporting ",
                 "wolves": "wolverhampton", "spurs": "tottenham", "inter": "internazionale inter",
                 "betis": "real betis", "sociedad": "real sociedad", "leverkusen": "bayer leverkusen",
                 "dortmund": "borussia dortmund", "st. gilloise": "union saint gilloise",
@@ -61,12 +61,33 @@ SOSTITUZIONI = {"man ": "manchester ", "nott'm": "nottingham", "ath ": "athletic
                 "real saragozza": "zaragoza", "dusseldorf": "fortuna dusseldorf"}
 
 
-def normalizza(nome):
+# nomi interi che la somiglianza da sola sbaglia o non riconosce (controllo del 26/12/2026 sui 16 campionati): nome -> nome nei nostri dati
+NOMI = {"queens park rangers": "QPR", "heart midlothian": "Hearts", "heart of midlothian": "Hearts", "istanbul basaksehir": "Buyuksehyr",
+        "basaksehir": "Buyuksehyr", "amed sportif faaliyetler": "Amedspor", "amed sfk": "Amedspor", "sporting cp": "Sp Lisbon",
+        "sporting": "Sp Lisbon", "sporting clube portugal": "Sp Lisbon", "vitoria": "Guimaraes", "athletic": "Ath Bilbao",
+        "atl madrid": "Ath Madrid", "betis siviglia": "Betis", "espanyol barcelona": "Espanol", "espanyol barcellona": "Espanol",
+        "deportivo": "La Coruna", "real racing": "Santander", "lazio roma": "Lazio", "royale union sg": "St. Gilloise",
+        "union sg": "St. Gilloise", "malines": "Mechelen", "nec": "Nijmegen", "dynamo dresda": "Dresden", "augusta": "Augsburg",
+        "cologne": "FC Koln"}
+
+
+def pulito(nome):
     s = unicodedata.normalize("NFKD", str(nome)).encode("ascii", "ignore").decode().lower()
     s = s.replace("-", " ").replace(".", " ") + " "
     for a, b in SOSTITUZIONI.items():
         s = s.replace(a, b)
     return " ".join(w for w in s.split() if w not in PAROLE_INUTILI and not w.isdigit())
+
+
+_NOMI = {}
+
+
+def normalizza(nome):
+    """Nome ripulito; se è uno di quelli in NOMI, quello usato nei nostri dati."""
+    if not _NOMI:
+        _NOMI.update({pulito(k): pulito(v) for k, v in NOMI.items()})
+    s = pulito(nome)
+    return _NOMI.get(s, s)
 
 
 def somiglianza(a, b):
@@ -393,7 +414,7 @@ def nomi_partite(chiave, ora, servono):
     """fixtureId -> (casa, ospite), dall'elenco partite dei prossimi giorni.
     Prima prova con UNA richiesta per tutto il calcio; se non basta, una per campionato."""
     nomi = {}
-    da, a = ora.date().isoformat(), (ora + timedelta(days=GIORNI)).date().isoformat()
+    da, a = ora.date().isoformat(), (ora + timedelta(days=GIORNI + 1)).date().isoformat()      # l'ultimo giorno è escluso
 
     def aggiungi(lista):
         for fx in trova_fixture(lista):
@@ -429,7 +450,7 @@ FILE_BETALAND = "dati/betaland.json"
 ORE_VALIDITA_BETALAND = 12
 
 
-def unisci_betaland(risultato, ora):
+def unisci_betaland(risultato, ora, perse=None):
     """Aggiunge le quote corner e cartellini Betaland (caricate dal Mac con betaland.py) alle partite."""
     if not os.path.exists(FILE_BETALAND):
         print("Betaland: nessun file di quote.")
@@ -440,7 +461,7 @@ def unisci_betaland(risultato, ora):
     if ora - quando > timedelta(hours=ORE_VALIDITA_BETALAND):
         print(f"Betaland: quote troppo vecchie ({quando}), non le uso.")
         return None
-    unite = 0
+    unite, usate = 0, set()
     for r in risultato:
         t = pd.Timestamp(r["inizio"])
         migliore, punti_max = None, 0.0
@@ -458,6 +479,7 @@ def unisci_betaland(risultato, ora):
         if migliore is None or punti_max < 1.1:
             continue
         unite += 1
+        usate.add(id(migliore))
         if r["campionato"] in BETALAND_ID:
             diretto = str(migliore.get("link") or "")      # pagina della partita su StarYes, il nuovo sito di Betaland
             r.setdefault("link", {})["betaland.it"] = diretto if diretto.startswith("https://www.staryes.it/") else "https://prenotatore.betaland.it/sport/calcio/campionato_1_%d_%d" % BETALAND_ID[r["campionato"]]
@@ -467,6 +489,9 @@ def unisci_betaland(risultato, ora):
                     for lato, q in lati.items():
                         (r.setdefault(gruppo, {}).setdefault(merc, {}).setdefault(linea, {})
                           .setdefault(lato, {}))["betaland.it"] = q
+    for b in dati["partite"]:          # partite lette ma non trovate sul sito, tra quelle che il sito dovrebbe avere
+        if id(b) not in usate and b.get("inizio") and ora < pd.Timestamp(b["inizio"]) < ora + timedelta(days=GIORNI) and perse is not None:
+            perse.append(f"{b.get('campionato')}: {b.get('nome')} (Betaland)")
     print(f"Betaland: quote unite a {unite} partite su {len(risultato)} (file delle {dati['aggiornato']}).")
     return dati["aggiornato"]
 
@@ -561,12 +586,12 @@ def main():
     risultato.sort(key=lambda x: x["inizio"])
     betaland_ora = None
     try:
-        betaland_ora = unisci_betaland(risultato, ora)
+        betaland_ora = unisci_betaland(risultato, ora, saltate)
     except Exception as e:  # Betaland non deve bloccare l'aggiornamento
         print(f"ATTENZIONE quote Betaland non unite: {type(e).__name__}: {e}")
     os.makedirs("dati", exist_ok=True)
     with open(FILE_OUT, "w") as f:
-        json.dump({"aggiornato": ora.isoformat(), "betaland": betaland_ora, "partite": risultato},
+        json.dump({"aggiornato": ora.isoformat(), "betaland": betaland_ora, "perse": saltate, "partite": risultato},
                   f, ensure_ascii=False, indent=1)
     print(f"Prossime partite: {len(risultato)} salvate in {FILE_OUT}")
     if saltate:
