@@ -22,6 +22,7 @@ from zoneinfo import ZoneInfo
 
 import numpy as np
 import pandas as pd
+import requests
 
 PIN = "pinnacle+30"
 FILE_REG = "storico/registro.json"
@@ -263,6 +264,101 @@ def stessa(a, b):
     return bool(a and b) and all(a.get(c) == b.get(c) for c in ("mercato", "linea", "lato"))
 
 
+# ---------------------------------------------------------------------------
+# RISULTATI LA SERA STESSA: football-data pubblica solo un paio di volte a settimana, quindi corner e cartellini si leggono
+# prima da ESPN (pubblico, senza chiave). Controllo 26/12/2026 su 446 partite di dicembre: corner uguali nel 96% dei casi e,
+# quando no, sempre UNO in piu' in una sola squadra; cartellini uguali nel 99%. Quando arriva football-data si ricontrolla.
+# ESPN dice anche CHI prende i cartellini: in football-data un doppio giallo sono 2 gialli + 1 rosso, cioe' un punto di troppo.
+# ---------------------------------------------------------------------------
+ESPN = "https://site.api.espn.com/apis/site/v2/sports/soccer/"
+LEGHE = {"Premier League": "eng.1", "Championship": "eng.2", "League One": "eng.3", "Scottish Premiership": "sco.1", "Serie A": "ita.1",
+         "Serie B": "ita.2", "Bundesliga": "ger.1", "2. Bundesliga": "ger.2", "La Liga": "esp.1", "La Liga 2": "esp.2", "Ligue 1": "fra.1",
+         "Ligue 2": "fra.2", "Eredivisie": "ned.1", "Primeira Liga": "por.1", "Jupiler League": "bel.1", "Super Lig": "tur.1"}
+_LETTE = {}
+
+
+def _espn(percorso, **params):
+    k = percorso + str(params)
+    if k not in _LETTE:
+        try:
+            r = requests.get(ESPN + percorso, params=params, timeout=15)
+            r.raise_for_status()
+            _LETTE[k] = r.json()
+        except (requests.RequestException, ValueError) as e:
+            print(f"  risultati veloci non letti ({percorso}): {type(e).__name__}")
+            _LETTE[k] = {}
+    return _LETTE[k]
+
+
+def risultato_veloce(v):
+    """Corner e, se affidabili, cartellini (gialli, rossi, doppi gialli per squadra) di una partita finita; None se non c'e'."""
+    try:
+        return _risultato_veloce(v)
+    except Exception as e:          # mai bloccare i conteggi per colpa della seconda fonte
+        print(f"  risultato veloce non letto ({v['casa']} - {v['trasferta']}): {type(e).__name__}: {e}")
+        return None
+
+
+def _risultato_veloce(v):
+    from partite_future import somiglianza
+    lega, ini = LEGHE.get(v["campionato"]), datetime.fromisoformat(v["inizio"].replace("Z", "+00:00"))
+    if not lega:
+        return None
+    trovata = None
+    for e in _espn(f"{lega}/scoreboard", dates=ini.astimezone(ZoneInfo("America/New_York")).strftime("%Y%m%d"), limit=200).get("events", []):
+        sq = {c["homeAway"]: c for c in e["competitions"][0]["competitors"]}
+        s = min(somiglianza(v["casa"], sq["home"]["team"]["displayName"]), somiglianza(v["trasferta"], sq["away"]["team"]["displayName"]))
+        if s >= 0.5 and (trovata is None or s > trovata[0]):
+            trovata = (s, e, sq)
+    if not trovata or not trovata[1]["status"]["type"].get("completed"):
+        return None
+    _, e, sq = trovata
+    corner = [next((int(float(x["displayValue"])) for x in sq[l].get("statistics", []) if x["name"] == "wonCorners"), None) for l in ("home", "away")]
+    out = {"corner": corner if None not in corner and sum(corner) else None, "cart": None}
+    scheda = _espn(f"{lega}/summary", event=e["id"])
+    gialli = {str(t["team"]["id"]): next((int(float(x["displayValue"])) for x in t["statistics"] if x["name"] == "yellowCards"), None)
+              for t in (scheda.get("boxscore") or {}).get("teams", [])}
+    cart = []
+    for l in ("home", "away"):
+        chi = str(sq[l]["team"]["id"])
+        ev = [("red" in x["type"]["type"], [p["athlete"]["displayName"] for p in x.get("participants", [])]) for x in scheda.get("keyEvents", [])
+              if "card" in x["type"]["type"] and str((x.get("team") or {}).get("id")) == chi]
+        amm = [n for rosso, nn in ev if not rosso for n in nn]
+        y, r = sum(not rosso for rosso, _ in ev), sum(rosso for rosso, _ in ev)
+        doppi = sum(n in amm for rosso, nn in ev if rosso for n in nn)
+        if gialli.get(chi) is None or not y - doppi <= gialli[chi] <= y:       # eventi e scheda non d'accordo: si aspetta football-data
+            break
+        cart.append((y, r, doppi))
+    if len(cart) == 2 and scheda.get("keyEvents"):
+        out["cart"] = cart
+    return out
+
+
+def corner_veloci(v):
+    """Tutti i risultati possibili dei corner: quello letto e, visto che ESPN a volte ne conta uno in piu', quelli con uno in meno."""
+    r = risultato_veloce(v)
+    if not r or not r["corner"]:
+        return []
+    c, t = r["corner"]
+    return [(c, t)] + ([(c - 1, t)] if c else []) + ([(c, t - 1)] if t else [])
+
+
+def punti_cartellini(v, r):
+    """(punti casa, punti ospite, visti da football-data) secondo la regola del bookmaker, o None. r = riga di football-data o None.
+    Giocatore: giallo 1, rosso 2, giallo + rosso 3; "max 2": giallo 1, rosso 1, giallo + rosso 2."""
+    rosso = 1 if v["book"] in MAX2 else 2
+    vel = (risultato_veloce(v) or {}).get("cart")
+    if r is None:
+        return (*(y + rosso * ro for y, ro, _ in vel), False) if vel else None
+    out = []
+    for i, l in enumerate("ct"):
+        gi, ro = int(r[f"gialli_{l}"]), int(r[f"rossi_{l}"])
+        if vel and vel[i][1] == ro and vel[i][0] <= gi <= vel[i][0] + vel[i][2]:
+            gi = vel[i][0]                    # le due fonti sono d'accordo: si toglie il secondo giallo, contato due volte
+        out.append(gi + rosso * ro)
+    return (*out, True)
+
+
 def gambe_staccate(reg):
     """Giocate delle doppie il cui segnale nel registro è stato sostituito: quota, Pinnacle e risultato si seguono a parte."""
     out = []
@@ -363,22 +459,28 @@ def aggiorna(prossime, partite, ora):
     giorno = pd.to_datetime(par["data"]).dt.date
     for v in [*voci.values(), *segni.values(), *beta.values(), *staccate]:
         ini = datetime.fromisoformat(v["inizio"].replace("Z", "+00:00"))
-        if v.get("esito") is not None or ora - ini < timedelta(hours=3):
+        if (v.get("esito") is not None and not v.get("provvisorio")) or ora - ini < timedelta(hours=3):
             continue
         g = ini.astimezone(ZoneInfo("Europe/Rome")).date()
         r = par[(par.campionato == v["campionato"]) & (par.casa == v["casa"]) & (par.trasferta == v["trasferta"])
                 & (giorno >= g - timedelta(days=1)) & (giorno <= g + timedelta(days=1))]
-        if len(r):
-            c, t = int(r.iloc[0].punti_cart_c), int(r.iloc[0].punti_cart_t)
-            if v["book"] in MAX2:                  # "max 2 per giocatore": il rosso vale 1, non 2
-                c, t = c - int(r.iloc[0].rossi_c), t - int(r.iloc[0].rossi_t)
+        if v.get("provvisorio") and not len(r):
+            if (ora - ini).days > 14:
+                v.pop("provvisorio")
+            continue
+        punti = punti_cartellini(v, r.iloc[0] if len(r) else None)
+        if punti:
+            c, t, ufficiale = punti
             if v["mercato"] == "cart_1x2":
                 vinta = v["lato"] == ("1" if c > t else "2" if t > c else "X")
             else:
                 tot = {"cart": c + t, "cart_casa": c, "cart_ospite": t}[v["mercato"]]
                 vinta = (tot > float(v["linea"])) == (v["lato"] == "over")
-            v.update(esito="vinta" if vinta else "persa", cartellini=[c, t], 
+            v.update(esito="vinta" if vinta else "persa", cartellini=[c, t],
                      profitto=round(v.get("stake", 0) * (v["quota"] - 1), 3) if vinta else -v.get("stake", 0))
+            v["provvisorio"] = True
+            if ufficiale:
+                v.pop("provvisorio")
         elif (ora - ini).days > 14:
             v.update(esito="non trovata", profitto=0)
     os.makedirs(os.path.dirname(FILE_REG), exist_ok=True)
