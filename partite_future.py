@@ -294,6 +294,29 @@ def ultima_quota(storico, info, v):
     return migliore
 
 
+def chiusura_betaland(voci, ora):
+    """Betaland non è nello storico: per i segnali iniziati senza nessuna quota vista vale l'ultima lettura fatta dal Mac prima dell'inizio."""
+    mancano = [v for v in voci if v["book"] == "betaland.it" and not v.get("q_ch") and pd.Timestamp(v["inizio"]) <= ora]
+    if not mancano or not os.path.exists(FILE_BETALAND):
+        return 0
+    with open(FILE_BETALAND) as f:
+        dati = json.load(f)
+    letta, trovate = pd.Timestamp(dati["aggiornato"]).tz_convert("UTC"), 0
+    for v in mancano:
+        t = pd.Timestamp(v["inizio"])
+        for b in dati["partite"]:
+            if letta > t or b.get("campionato") != v["campionato"] or not b.get("inizio") or " - " not in b.get("nome", "") \
+                    or abs((pd.Timestamp(b["inizio"]) - t).total_seconds()) > 3 * 3600:
+                continue
+            casa, tras = b["nome"].split(" - ", 1)
+            q = (((b.get("cart" if v["mercato"].startswith("cart") else "corner") or {}).get(v["mercato"]) or {}).get(v["linea"]) or {}).get(v["lato"])
+            if q and min(somiglianza(casa, v["casa"]), somiglianza(tras, v["trasferta"])) >= 0.55:
+                v.update(q_ch=q, q_ch_ora=letta.isoformat(timespec="minutes"))
+                trovate += 1
+                break
+    return trovate
+
+
 def quote_chiusura(chiave, ora):
     """Per ogni segnale annotato di una partita già iniziata scrive nel registro la quota di chiusura del suo bookmaker."""
     if not os.path.exists(FILE_REG):
@@ -301,10 +324,20 @@ def quote_chiusura(chiave, ora):
     with open(FILE_REG) as f:
         reg = json.load(f)
     voci = [v for v in reg.get("voci", {}).values() if v["livello"] in ("errore", "forte", "buona")]
-    voci += [v for k in ("candidato_1x2", "candidato_hcp", "cartellini", "cart_1x2") for v in reg.get(k, {}).values()]
+    for d in ("doppie", "doppie_test"):                    # anche ogni giocata dentro le doppie
+        for x in reg.get(d, {}).values():
+            for g in x["gambe"]:
+                g.setdefault("book", x["book"])
+                voci.append(g)
+    voci += [v for k in ("candidato_1x2", "candidato_hcp", "cartellini", "cart_1x2", "cart_betaland") for v in reg.get(k, {}).values()]
+    voci += [v for v in reg.get("voci", {}).values() if v["livello"] not in ("errore", "forte", "buona")]   # per ultimi i metodi tolti
+    betaland = chiusura_betaland(voci, ora)
     da_fare = [v for v in voci if v["book"] in BOOK_STORICO and not v.get("q_def") and (v.get("q_prove", 0) < 3 or not v.get("fid"))
                and timedelta(minutes=5) < ora - pd.Timestamp(v["inizio"]) < timedelta(days=6)]
     if not da_fare:
+        if betaland:
+            with open(FILE_REG, "w") as f:
+                json.dump(reg, f, ensure_ascii=False, indent=0)
         return
     # annotate prima che si salvasse il codice della partita: si cerca nell'elenco, al massimo 3 volte
     senza = [v for v in da_fare if not v.get("fid") and v.get("fid_prove", 0) < 3]
@@ -397,7 +430,7 @@ ORE_VALIDITA_BETALAND = 12
 
 
 def unisci_betaland(risultato, ora):
-    """Aggiunge le quote corner Betaland (caricate dal Mac con betaland.py) alle partite."""
+    """Aggiunge le quote corner e cartellini Betaland (caricate dal Mac con betaland.py) alle partite."""
     if not os.path.exists(FILE_BETALAND):
         print("Betaland: nessun file di quote.")
         return None
@@ -427,11 +460,12 @@ def unisci_betaland(risultato, ora):
         unite += 1
         if r["campionato"] in BETALAND_ID:
             r.setdefault("link", {})["betaland.it"] = "https://prenotatore.betaland.it/sport/calcio/campionato_1_%d_%d" % BETALAND_ID[r["campionato"]]
-        for merc, linee in migliore["corner"].items():
-            for linea, lati in linee.items():
-                for lato, q in lati.items():
-                    (r.setdefault("corner", {}).setdefault(merc, {}).setdefault(linea, {})
-                      .setdefault(lato, {}))["betaland.it"] = q
+        for gruppo in ("corner", "cart"):
+            for merc, linee in (migliore.get(gruppo) or {}).items():
+                for linea, lati in linee.items():
+                    for lato, q in lati.items():
+                        (r.setdefault(gruppo, {}).setdefault(merc, {}).setdefault(linea, {})
+                          .setdefault(lato, {}))["betaland.it"] = q
     print(f"Betaland: quote unite a {unite} partite su {len(risultato)} (file delle {dati['aggiornato']}).")
     return dati["aggiornato"]
 
