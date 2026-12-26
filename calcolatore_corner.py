@@ -17,6 +17,7 @@ from zoneinfo import ZoneInfo
 import pandas as pd
 
 import modello_corner as mc
+from cartellini import segna_quota
 
 FILE_PREV = "dati/previsioni_storiche.csv"
 TEMPLATE = r'''<!DOCTYPE html>
@@ -312,6 +313,8 @@ TEMPLATE = r'''<!DOCTYPE html>
   .pinr .fonte.usata i { color: var(--ink); } .pinr .fonte.no { opacity: .5; }
   .lato.dx .pinr .fonti, .lato.dx .pinr .qq { justify-content: flex-end; }
   .pinr .fonte { white-space: nowrap; }
+  .pinr .da-dove { font-size: 11px; line-height: 1.3; color: var(--muted); margin: 5px 0 4px; }
+  .lato.dx .pinr .da-dove { text-align: right; }
   @media (max-width: 600px) { .pinr .qq { gap: 4px; } .pinr .qq > div { padding: 3px 5px; } .pinr .qq span { font-size: 9px; } .pinr .fonte { font-size: 11px; padding: 1px 4px; } }
   .bk-vis { margin-top: 8px; } .bk-vis .book { margin-top: 3px; } .lato.dx .bk-vis { text-align: right; }
   .bk-vis .fonti-t { font-size: 10px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
@@ -334,7 +337,7 @@ TEMPLATE = r'''<!DOCTYPE html>
   .car .asse { stroke: var(--line); stroke-width: 1; } .car .lin { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
   .car text { font-size: 10px; fill: var(--muted); } .car .pt { fill: transparent; } .car .pt + circle { fill: var(--accent); stroke: var(--card); stroke-width: 2; opacity: 0; } .car .pt:hover + circle, .car .pt + circle.fine { opacity: 1; }
   .car > div { border-top: 4px solid var(--c, var(--line)); } .car .lin { stroke: var(--c, var(--accent)); } .car .pt + circle { fill: var(--c, var(--accent)); }
-  .car .errore { --c: var(--err); } .car .forte, .car .tutti { --c: var(--for); } .car .buona { --c: var(--buo); } .car .cartellini, .car .tc12, .car .tcart { --c: var(--cart); } .car .doppie, .car .dtest { --c: var(--dop); } .car .t1x2, .car .thcp { --c: var(--accent); }
+  .car .errore { --c: var(--err); } .car .forte, .car .tutti { --c: var(--for); } .car .buona { --c: var(--buo); } .car .cartellini, .car .tc12, .car .tcart, .car .tover { --c: var(--cart); } .car .doppie, .car .dtest { --c: var(--dop); } .car .t1x2, .car .thcp { --c: var(--accent); }
   .car .test { border-top-style: dashed; } .car .test .lin { stroke-dasharray: 5 4; }
   @media (max-width: 600px) { .car > div { flex-basis: 78%; } .f-riga > .f-nome { width: 100%; } }
   /* giorni del calendario */
@@ -359,8 +362,8 @@ TEMPLATE = r'''<!DOCTYPE html>
   .gruppo-t.errprova { border-style: solid; border-width: 0 0 2px; border-bottom-style: dashed; }
   .avviso-legate { font-size: 13px; background: var(--lim-bg); color: var(--lim-t); border-radius: 8px; padding: 6px 10px; margin: 0 0 8px; }
   .badge-l.test::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; background: var(--muted); }
-  .badge-l.test.t1x2::before, .badge-l.test.thcp::before { background: var(--accent); } .badge-l.test.tc12::before, .badge-l.test.tcart::before { background: var(--cart); } .badge-l.test.dtest::before { background: var(--dop); }
-  .badge-l.test.t1x2, .badge-l.test.thcp { border-color: var(--accent); } .badge-l.test.tc12, .badge-l.test.tcart { border-color: var(--cart); } .badge-l.test.dtest { border-color: var(--dop); }
+  .badge-l.test.t1x2::before, .badge-l.test.thcp::before { background: var(--accent); } .badge-l.test.tc12::before, .badge-l.test.tcart::before, .badge-l.test.tover::before { background: var(--cart); } .badge-l.test.dtest::before { background: var(--dop); }
+  .badge-l.test.t1x2, .badge-l.test.thcp { border-color: var(--accent); } .badge-l.test.tc12, .badge-l.test.tcart, .badge-l.test.tover { border-color: var(--cart); } .badge-l.test.dtest { border-color: var(--dop); }
   #c-class { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; } .cl-g .sez-t { margin-top: 8px; }
   .cl-r { display: grid; grid-template-columns: 26px minmax(0, 1fr) 168px; gap: 4px 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
   .cl-n { grid-row: 1; font-size: 15px; } .cl-m { grid-column: 2 / -1; } .cl-m .badge-l { margin: 0; }
@@ -394,7 +397,7 @@ TEMPLATE = r'''<!DOCTYPE html>
   .metodo { padding: 10px 0; border-bottom: 1px solid var(--line); } .met-t { display: flex; align-items: center; gap: 6px; } .met-t .badge-l { margin: 0; }
   .met-n { margin-left: auto; font-size: 16px; } .met-d { display: block; margin: 5px 0 0; font-size: 13px; line-height: 1.4; color: var(--muted); } .met-d small { font-size: 12px; font-weight: 600; }
   .niente { margin: 8px 0; } .vedi { margin-top: 6px; font-size: 13px; } .vedi summary { cursor: pointer; min-height: 32px; display: flex; align-items: center; color: var(--accent); font-weight: 600; }
-  .segn.liv-t1x2, .segn.liv-tc12, .segn.liv-tcart, .segn.liv-thcp { opacity: .8; }
+  .segn.liv-t1x2, .segn.liv-tc12, .segn.liv-tcart, .segn.liv-tover, .segn.liv-thcp { opacity: .8; }
   .lato-segn #lista-segn { max-height: none; overflow: visible; border-top: 0; }
   #c-tab .met-d { white-space: normal; min-width: 210px; max-width: 330px; font-weight: 400; } #c-tab tr.met td { vertical-align: top; }
   #c-tab tr.sez td { text-align: left; white-space: normal; padding: 10px 12px; border-radius: 8px; } #c-tab tr.sez span { font-size: 12px; margin-left: 6px; }
@@ -460,7 +463,7 @@ TEMPLATE = r'''<!DOCTYPE html>
     </div>
     <p class="hint" id="info"></p>
     <div id="box-cart" hidden>
-      <h3>Cartellini attesi <small>giallo 1 · rosso 2</small></h3>
+      <h3>Cartellini attesi <small>giallo 1 · rosso 2 (su Snai e Sisal il rosso vale 1)</small></h3>
       <div class="grid g3 stats">
         <button class="stat" data-m="ccasa"><div class="v" id="kc">–</div><span class="occ" id="occ-ccasa" hidden></span><div class="l" id="kcl">Cartellini casa</div><div class="t" id="kcp"></div></button>
         <button class="stat" data-m="cosp"><div class="v" id="kt">–</div><span class="occ" id="occ-cosp" hidden></span><div class="l" id="ktl">Cartellini ospite</div><div class="t" id="ktp"></div></button>
@@ -560,6 +563,7 @@ TEMPLATE = r'''<!DOCTYPE html>
     <h2>Bilancio per metodo</h2>
     <details class="box"><summary>Come funziona il bilancio</summary>
     <p class="hint" style="margin:6px 0 4px"><b>Da giocare</b>: i metodi buoni, quelli che ti mandano la notifica. <b>In test</b>: promettenti ma da verificare, si contano con ¼ di stake finto e non si giocano. Ogni segnale viene annotato da solo la prima volta che compare, con il bookmaker che paga di più. I metodi scartati perché non rendono (Al limite, errori non confermati, segnali a meno di 8 ore) non ci sono più. Dopo la partita il risultato arriva di solito entro 1-3 giorni. I profitti sono in stake (u): 1 u = stake intero.<br>
+      <b>Quota di chiusura</b>: l'ultima quota dello stesso bookmaker prima dell'inizio. Se la nostra era più alta, abbiamo giocato prima che il bookmaker la correggesse: è un buon segno.<br>
       <b>CLV</b>: quanto la quota segnalata batte l'ultima quota reale di Pinnacle prima della partita. Se in media è sopra zero, il metodo trova valore vero, anche quando il ROI è ancora ballerino. Segna con <b>✓ Giocata</b> quello che giochi davvero (e la quota presa): con "Solo le mie giocate" vedi il tuo bilancio reale. Le giocate segnate restano salvate su questo dispositivo.</p>
     </details>
     <div class="f-riga" role="group" aria-label="Periodo"><span class="f-nome">Periodo</span><span class="giorni" id="cf-periodo" style="margin:0"></span></div>
@@ -711,14 +715,16 @@ function lato(key, latoK, pMod, alLimite, dx) {
   }
   // le tre stime della quota reale: evidenziata quella (o quelle) usate davvero
   const conPin = !!R.fonti.pinnacle;
-  const det = [[R.fonti.esteso ? "Pinnacle est." : "Pinnacle", R.fonti.pinnacle, conPin],
-               ["Italiani", R.fonti.italiani, !conPin], ["Modello", R.fonti.modello, !conPin]]
+  // Pinnacle compare con un numero solo: la quota del suo sito. Tolto il margine diventa la "quota reale", scritta sopra
+  const det = [["Italiani", R.fonti.italiani, !conPin], ["Modello", R.fonti.modello, !conPin]]
     .map(([n, f, usata]) => `<span class="fonte ${!f ? "no" : usata ? "usata" : ""}"><i>${n}</i>${f && f[latoK] ? f2(1 / f[latoK]) : "–"}</span>`).join("");
+  const daDove = !conPin ? "Reale: media di italiani e modello" : R.fonti.esteso ? "Reale: ricavata dalle altre linee di Pinnacle"
+    : `Reale: Pinnacle ${q[PIN] > 1 ? f2(q[PIN]) + " " : ""}senza margine`;
   const usataTxt = conPin ? (R.fonti.esteso ? "Pinnacle esteso" : "Pinnacle") : "60% Italiani + 40% Modello";
   const chips = Object.keys(BOOK).map(b => { if (!q[b]) return `<span class="no"><b>${BOOK[b]}</b>–</span>`;
     const u = linkBook(attuale, CHIAVE_M[mercato], key, latoK, b), t = `<b>${BOOK[b]}</b>${f2(q[b])}${buona(b, q[b]) ? " ✓" : ""}`, c = buona(b, q[b]) ? "ok" : "";
     return u ? `<a class="${c}" href="${esc(u)}" target="_blank" rel="noopener noreferrer" title="${DI_CAMPIONATO.test(u) ? "Apre il campionato su " : "Apre la partita su "}${BOOK[b]}">${t} ↗</a>` : `<span class="${c}">${t}</span>`; }).join("")
-    + (q[PIN] > 1 ? `<span class="pin tip" tabindex="0" data-tip="Quota di Pinnacle col suo margine, solo per confronto.\nNessun link: dall'Italia il sito di Pinnacle non si apre."><b>Pinnacle</b>${f2(q[PIN])}</span>` : "");
+    + (q[PIN] > 1 ? `<span class="pin tip" tabindex="0" data-tip="Quota che vedi sul sito di Pinnacle, solo per confronto. Tolto il margine diventa la quota reale scritta sopra.\nNessun link: dall'Italia il sito di Pinnacle non si apre."><b>Pinnacle</b>${f2(q[PIN])}</span>` : "");
   const sommario = best ? `Bookmaker · migliore <span class="${buona(best, q[best]) ? "ok" : ""}">${BOOK[best]} ${f2(q[best])}${buona(best, q[best]) ? " ✓" : ""}</span>`
                         : "Bookmaker · nessuna quota";
   // quote dei bookmaker italiani sempre in vista: in verde quelle da "gioca da" in su
@@ -738,11 +744,12 @@ function lato(key, latoK, pMod, alLimite, dx) {
   return {liv, lato: latoK, html: `<div class="lato ${dx ? "dx" : ""} ${gioc ? "sel-cartellini" : liv ? "sel-" + liv : ""}">${testa}
     <div class="pinr"><span class="tit">${nomeLato} · probabilità ${Math.round(p * 100)}%</span>
       <div class="qq"><div><span>Quota reale</span><b>${f2(qr)}</b></div><div class="gd"><span>Gioca da</span><b>${soglia < 99 ? f2(soglia) : "–"}</b></div></div>
-      <div class="fonti"><span class="fonti-t">Stime <span class="tip" tabindex="0" data-tip="${esc(cart ? tipCart(usataTxt) : tipFonti(usataTxt))}">ⓘ</span></span>${det}</div></div>${books}</div>`};
+      <div class="da-dove">${daDove}</div>
+      <div class="fonti"><span class="fonti-t">${conPin ? "Altre stime" : "Stime"} <span class="tip" tabindex="0" data-tip="${esc(cart ? tipCart(usataTxt) : tipFonti(usataTxt))}">ⓘ</span></span>${det}</div></div>${books}</div>`};
 }
 function tipCart(usata) {
   return [`QUOTA REALE: la quota "giusta", senza il margine del bookmaker. Qui è calcolata con: ${usata}.`,
-    `GIOCA DA: almeno +0,10 e +8% sopra la quota reale di Pinnacle, fino a quota 3. "–" = qui il metodo non è stato provato, non giocare.`, ``,
+    `GIOCA DA: almeno +0,10 e +8% sopra la quota reale di Pinnacle, fino a quota 3. "–" = qui il metodo non è stato provato, non giocare. Per gli Over non vale su Snai e Sisal ("max 2 per giocatore").`, ``,
     `• Pinnacle: il più preciso, tolto il suo margine. Se c'è, conta solo lui.`,
     `• Pinnacle est. (esteso): calcolata dai cartellini attesi di Pinnacle.`,
     `• Italiani: media senza margine dei nostri bookmaker.`,
@@ -751,7 +758,7 @@ function tipCart(usata) {
 function tipFonti(usata) {
   return [`QUOTA REALE: la quota "giusta", senza il margine del bookmaker. Qui è calcolata con: ${usata}.`,
     `GIOCA DA: la quota minima per avere valore (quota reale + i filtri: almeno +0,10 e +3%). Se un bookmaker paga così o di più, c'è valore.`, ``,
-    `LE TRE STIME (in evidenza quella usata):`,
+    `DA DOVE VIENE (Pinnacle quando c'è, le altre per confronto):`,
     `• Pinnacle: il bookmaker più preciso al mondo, tolto il suo margine. Se c'è, conta solo lui.`,
     `• Pinnacle est. (esteso): Pinnacle non quota questa linea, ma da quelle che quota si ricavano i suoi corner attesi e si calcola anche questa.`,
     `• Italiani: media senza margine di Snai, Eurobet, Goldbet e Betaland.`,
@@ -967,7 +974,7 @@ function mostraMercato() {
     const [nome, k] = {ctot: ["Cartellini totali", "cart"], ccasa: [`Cartellini ${$("casa").value} (squadra di casa)`, "cart_casa"], cosp: [`Cartellini ${$("osp").value} (squadra ospite)`, "cart_ospite"], c1x2: ["1X2 cartellini", ""]}[mercato];
     const cc = attCart("cart_casa"), ct = attCart("cart_ospite"), quote = !!DATI.prossime[attuale].cart?.[CHIAVE_M[mercato]];
     $("titolo-mercato").innerHTML = `${esc(nome)} <small>· ${k ? "attesi " + f2(attCart(k)[0]) : `${esc($("casa").value)} ${f2(cc[0])} - ${f2(ct[0])} ${esc($("osp").value)}`}</small>`;
-    $("righe").innerHTML = `<p class="hint" style="margin:0 0 10px">${quote ? "" : "Le quote dei cartellini non ci sono ancora: di solito escono negli ultimi giorni. Intanto vedi le nostre stime. "}${mercato === "c1x2" ? "Metodo ancora <b>in test</b>: guarda, ma non giocare." : "Gioca i cartellini <b>solo quando vedi il riquadro viola “Cartellini”</b>: è la giocata della notifica."}</p>` + (k ? righe(...attCart(k)) : righe1x2Cart(cc, ct));
+    $("righe").innerHTML = `<p class="hint" style="margin:0 0 10px">${quote ? "" : "Le quote dei cartellini non ci sono ancora: di solito escono negli ultimi giorni. Intanto vedi le nostre stime. "}${mercato === "c1x2" ? "Metodo ancora <b>in test</b>: guarda, ma non giocare." : "Gioca i cartellini <b>solo quando vedi il riquadro viola “Cartellini”</b>: è la giocata della notifica. Su Snai e Sisal il mercato è “max 2 per giocatore” (il rosso vale 1): aiuta gli Under, mentre gli Over sono in test."}</p>` + (k ? righe(...attCart(k)) : righe1x2Cart(cc, ct));
     $("testa-m").innerHTML = k ? `<span>OVER</span><span class="c">LINEA · PROBABILITÀ</span><span class="d">UNDER</span>` : "";
   } else if (mercato === "1x2" || mercato === "hcp") {
     $("titolo-mercato").innerHTML = mercato === "1x2" ? `1X2 corner <small>· ${esc($("casa").value)} ${f2(u.muC)} - ${f2(u.muT)} ${esc($("osp").value)}</small>`
@@ -1245,25 +1252,26 @@ const SPIEGA_LIV = {
   vicina: "DA CONTROLLARE\nLa quota è sopra quella reale, ma il vantaggio è troppo piccolo.\n\n• Cosa fare: non giocarla così. Guarda se un altro bookmaker paga almeno la quota indicata\n• Stake: nessuno\n• Notifica: no"};
 const infoLiv = l => SPIEGA_LIV[l] ? `<span class="tip info-l" tabindex="0" aria-label="Dettagli" data-tip="${esc(SPIEGA_LIV[l])}">ⓘ</span>` : "";
 // L'elenco dei metodi, dal più solido al meno: usato in Home e nei Conteggi
-const GIOCO = ["errore", "forte", "buona", "cartellini"], TEST = ["t1x2", "tc12", "tcart", "thcp", "dtest"], LIV_REG = [...GIOCO, "doppie", ...TEST, "tolta"];
-const NOME_REG = {errore: "★ Errore di linea", forte: "★ Forte", buona: "Buona", cartellini: "Cartellini", doppie: "Doppie", t1x2: "1X2 corner", tc12: "1X2 cartellini", tcart: "Cartellini quota alta", thcp: "Handicap corner", dtest: "Doppie in test", tolta: "Metodi tolti"};
-const CLS_REG = {errore: "errore", forte: "forte", buona: "buona", cartellini: "cartellini", doppie: "doppie", t1x2: "test t1x2", tc12: "test tc12", tcart: "test tcart", thcp: "test thcp", dtest: "test dtest", tolta: "test"};
+const GIOCO = ["errore", "forte", "buona", "cartellini"], TEST = ["t1x2", "tc12", "tcart", "tover", "thcp", "dtest"], LIV_REG = [...GIOCO, "doppie", ...TEST, "tolta"];
+const NOME_REG = {errore: "★ Errore di linea", forte: "★ Forte", buona: "Buona", cartellini: "Cartellini", doppie: "Doppie", t1x2: "1X2 corner", tc12: "1X2 cartellini", tcart: "Cartellini quota alta", tover: "Cartellini Over", thcp: "Handicap corner", dtest: "Doppie in test", tolta: "Metodi tolti"};
+const CLS_REG = {errore: "errore", forte: "forte", buona: "buona", cartellini: "cartellini", doppie: "doppie", t1x2: "test t1x2", tc12: "test tc12", tcart: "test tcart", tover: "test tover", thcp: "test thcp", dtest: "test dtest", tolta: "test"};
 const COSA = {
   errore: "Il bookmaker ha sbagliato la linea dei corner, o paga molto più degli altri, e Pinnacle lo conferma.",
   forte: "Pinnacle quota la stessa linea corner e il bookmaker paga almeno il 12% più del giusto.",
   buona: "Vantaggio più piccolo, ma la linea corner è lontana dai corner attesi, a nostro favore.",
-  cartellini: "Quota tra 1,60 e 3,00 pagata almeno l'8% più del giusto secondo Pinnacle, nelle ultime 24 ore.",
+  cartellini: "Quota tra 1,60 e 3,00 pagata almeno l'8% più del giusto secondo Pinnacle, nelle ultime 24 ore. Su Snai e Sisal solo Under: lì il mercato è \"max 2 per giocatore\", il rosso vale 1 e l'Under è favorito.",
   doppie: "Due segnali confermati messi insieme (errore di linea, forte, buona o cartellini): partite diverse, stesso giorno, stesso bookmaker. In più rispetto alle singole.",
   t1x2: "Chi batte più corner, quota fino a 2,50, nelle ultime 24 ore.",
   tc12: "Chi prende più cartellini: stessa regola dei Cartellini, quota da 1,60 a 3,00, nelle ultime 24 ore.",
   tcart: "Stesso metodo dei Cartellini, ma con quote da 3 a 5: si vince di rado, con lunghe serie negative.",
+  tover: "Over su Snai e Sisal, col mercato \"max 2 per giocatore\": il rosso vale 1 e non 2, quindi l'Over esce un po' meno spesso.",
   thcp: "Handicap ricavato da chi è favorito nell'1X2 corner. Il meno convincente dei tre.",
   dtest: "Doppie in cui almeno uno dei due segnali è ancora in test. Il sito le conta, ma non vanno giocate.",
   tolta: "Giocate che avevi segnato con metodi che ora non si usano più."};
 const NOTA = {errore: "fino a 1 stake · backtest +36% su 115", forte: "fino a 1 stake · backtest +32%", buona: "fino a ¾ · backtest +17/+26%",
-  cartellini: "sempre ¼, è nuovo · backtest +24% su 221", doppie: "sempre 1/10 di stake · backtest +61% su 343, realistico +17% · se ne vincono circa 3 su 10", t1x2: "backtest +21% su 73", tc12: "backtest +30%, ma su sole 37 giocate", tcart: "backtest +13% su 242", thcp: "backtest su 26 giocate: troppo poche", dtest: "backtest +41% su 166, ma può andare da −34% a +127%: troppo incerto · ne vince circa 1 su 7", tolta: ""};
-const ROI_BT = {errore: 36, forte: 32, cartellini: 24, buona: 17, doppie: 61, t1x2: 21, tc12: null, tcart: 13, thcp: null, dtest: null};   // null = troppo poche giocate
-const BT_TXT = {tc12: "+30% ma su 37: poche", buona: "da +17% a +26%", thcp: "troppo poche giocate", dtest: "troppo incerto"};
+  cartellini: "sempre ¼, è nuovo · backtest +39% su 80", doppie: "sempre 1/10 di stake · backtest +96% su 199, realistico +17% · se ne vincono circa 4 su 10", t1x2: "backtest +21% su 73", tc12: "backtest +25%, ma su sole 37 giocate", tcart: "backtest +18% su 171", tover: "backtest +9% su 35, ma può andare da −32% a +49%: troppo incerto", thcp: "backtest su 26 giocate: troppo poche", dtest: "backtest +23% su 177, ma può andare da −26% a +79%: troppo incerto · ne vince circa 1 su 7", tolta: ""};
+const ROI_BT = {errore: 36, forte: 32, cartellini: 39, buona: 17, doppie: 96, t1x2: 21, tc12: null, tcart: 18, tover: null, thcp: null, dtest: null};   // null = troppo poche giocate
+const BT_TXT = {tc12: "+25% ma su 37: poche", tover: "troppo incerto", cartellini: "+39% ma su 80", buona: "da +17% a +26%", thcp: "troppo poche giocate", dtest: "troppo incerto"};
 const MIN_VIVO = 30;
 function resa(l, el) {
   const ch = el.filter(r => r.livello === l && r.stake > 0 && (r.esito === "vinta" || r.esito === "persa")), pu = ch.reduce((a, r) => a + r.stake, 0), pr = ch.reduce((a, r) => a + r.profitto, 0);
@@ -1288,7 +1296,7 @@ const REG = (() => {
   if (!DATI) return [];
   const quarto = (r, livello, k) => ({...r, livello, k, stake: 0.25, profitto: r.esito === "vinta" ? 0.25 * (r.quota - 1) : r.esito === "persa" ? -0.25 : 0});
   return [...(DATI.registro || []).map(r => ({...r, livello: GIOCO.includes(r.livello) && !IN_PROVA.includes(r.mercato) ? r.livello : "tolta"})),
-    ...(DATI.cartellini || []).map(r => quarto(r, (r.alta ?? r.quota > 3) ? "tcart" : "cartellini", ["cart", r.campionato, r.casa, r.trasferta, r.inizio.slice(0, 10)].join("|"))),
+    ...(DATI.cartellini || []).map(r => quarto(r, r.gruppo === "over2" ? "tover" : (r.alta ?? r.quota > 3) ? "tcart" : "cartellini", ["cart", r.campionato, r.casa, r.trasferta, r.inizio.slice(0, 10)].join("|"))),
     ...(DATI.prove || []).map(r => quarto(r, {corner_1x2: "t1x2", cart_1x2: "tc12"}[r.mercato] || "thcp", ["test", r.mercato, r.campionato, r.casa, r.trasferta, r.inizio.slice(0, 10)].join("|"))),
     // le due partite della doppia fanno da "casa" e "trasferta", così ricerca e grafici funzionano come per le singole
     ...[...(DATI.doppie || []).map(r => [r, "doppie"]), ...(DATI.doppie_test || []).map(r => [r, "dtest"])].map(([r, livello]) => ({...r, livello, casa: `${r.gambe[0].casa} - ${r.gambe[0].trasferta}`, trasferta: `${r.gambe[1].casa} - ${r.gambe[1].trasferta}`, campionato: "", mercato: "", linea: "", lato: ""}))];
@@ -1486,6 +1494,12 @@ function vista(v) {
   try { localStorage.setItem("vista-corner", v); } catch (e) {}
 }
 const numIt = (n, d = 2) => n.toFixed(d).replace(".", ",");
+// quota dello stesso bookmaker appena prima dell'inizio ("adesso" finché la partita non è cominciata) e quanto la nostra è più alta
+function chiusura(r) {
+  if (!(r.q_ch > 1)) return "";
+  const v = Math.round((r.quota / r.q_ch - 1) * 1000) / 10, iniziata = new Date(r.inizio) <= Date.now(), nome = !iniziata ? "Quota adesso" : r.q_def ? "Quota di chiusura" : "Ultima quota vista";
+  return `<br><span class="s chius">${nome} <b>${f2(r.q_ch)}</b> <span class="${v > 0 ? "pos" : v < 0 ? "neg" : ""}">${v ? `(la nostra ${piuMeno(v, 1)}%)` : "(uguale)"}</span></span>`;
+}
 const piuMeno = (n, d = 2) => (n > 0 ? "+" : n < 0 ? "−" : "") + numIt(Math.abs(n), d);
 function disegnaConteggi() {
   const reg = REG.filter(r => r.livello !== "tolta" || mie[r.k]), gg = +cf.periodo;
@@ -1546,12 +1560,12 @@ function disegnaConteggi() {
       : r.esito === "vinta" || r.esito === "persa" ? `<span class="esito ${r.esito}">${r.esito === "vinta" ? "Vinta" : "Persa"} ${piuMeno(r.profitto)} u</span>`
       : `<span class="esito altro">${r.esito === "rimborsata" ? "Rimborsata" : "Risultato non trovato"}</span>`;
     if (doppia) return `<div class="reg"><div class="reg-d"><span class="badge-l ${CLS_REG[r.livello]}" style="margin:0 0 4px">${prova ? "Doppia in test" : "Doppia"}</span>${prova ? ` <small class="s">in test, non giocare</small>` : ""}${righeGambe(r)}</div>
-      <div class="dx">${es}<br><span class="s">${BOOK[r.book] || r.book} @ <b>${f2(r.quota)}</b> · ${NOME_STAKE[r.stake]}</span>${r.pagata && r.pagata !== r.quota ? `<br><span class="s">una rimborsata: pagata ${f2(r.pagata)}</span>` : ""}
+      <div class="dx">${es}<br><span class="s">${BOOK[r.book] || r.book} @ <b>${f2(r.quota)}</b> · ${NOME_STAKE[r.stake]}</span>${r.pagata && r.pagata !== r.quota ? `<br><span class="s">una rimborsata: pagata ${f2(r.pagata)}</span>` : ""}${chiusura(r)}
         ${r.clv != null ? `<br><span class="s ${r.clv > 0 ? "pos" : "neg"}">CLV ${piuMeno(r.clv * 100, 1)}%</span>` : ""}<div class="mia-box">${mie[r.k] ? `<button class="mia on" data-k="${esc(r.k)}">✓ Giocata</button> a <input class="mia-q" data-k="${esc(r.k)}" inputmode="decimal" value="${String(mie[r.k].q).replace(".", ",")}">` : prova ? "" : `<button class="mia" data-k="${esc(r.k)}">Segna come giocata</button>`}</div></div></div>`;
     return `<div class="reg ${i >= 0 ? "apribile" : ""}" ${i >= 0 ? `data-i="${i}" data-mk="${r.mercato}" data-key="${esc(r.linea)}" role="link" tabindex="0" aria-label="Apri ${esc(r.casa)} - ${esc(r.trasferta)}"` : ""}><div><span class="badge-l ${CLS_REG[r.livello]}" style="margin:0 0 4px">${NOME_REG[r.livello]}</span>${TEST.includes(r.livello) ? ` <small class="s">in test, non giocare</small>` : ""}<br>
       <b>${esc(etichetta(r, p))} · ${NOME_M[r.mercato]}${esc(squadra)}</b><br>
       <span class="s">${d.toLocaleDateString("it-IT", {day: "2-digit", month: "2-digit"})} ${d.toLocaleTimeString("it-IT", {hour: "2-digit", minute: "2-digit"})} · ${esc(r.casa)} - ${esc(r.trasferta)} · ${esc(r.campionato)}</span>${i >= 0 ? `<br><span class="vai">Vedi la partita ›</span>` : ""}</div>
-      <div class="dx">${es}<br><span class="s">${BOOK[r.book] || r.book} @ <b>${f2(r.quota)}</b> · ${r.stake ? NOME_STAKE[r.stake] || numIt(r.stake) + " u" : "<b>non giocata</b>: oltre 1½ stake sulla partita"}</span>${r.corner ? `<br><span class="s">corner ${r.corner[0]}-${r.corner[1]}</span>` : ""}${r.cartellini ? `<br><span class="s">cartellini ${r.cartellini[0]}-${r.cartellini[1]}</span>` : ""}
+      <div class="dx">${es}<br><span class="s">${BOOK[r.book] || r.book} @ <b>${f2(r.quota)}</b> · ${r.stake ? NOME_STAKE[r.stake] || numIt(r.stake) + " u" : "<b>non giocata</b>: oltre 1½ stake sulla partita"}</span>${chiusura(r)}${r.corner ? `<br><span class="s">corner ${r.corner[0]}-${r.corner[1]}</span>` : ""}${r.cartellini ? `<br><span class="s">punti cartellini ${r.cartellini[0]}-${r.cartellini[1]}</span>` : ""}
         ${r.clv != null ? `<br><span class="s ${r.clv > 0 ? "pos" : "neg"}">CLV ${piuMeno(r.clv * 100, 1)}%</span> <span class="s">(Pinnacle ${f2(r.pin_ch)})</span>` : ""}
         ${i >= 0 && GIOCO.includes(r.livello) ? apriBook(i, r.mercato, r.linea, r.lato, r.book) : ""}<div class="mia-box">${mie[r.k] ? `<button class="mia on" data-k="${esc(r.k)}">✓ Giocata</button> a <input class="mia-q" data-k="${esc(r.k)}" inputmode="decimal" value="${String(mie[r.k].q).replace(".", ",")}">`
           : TEST.includes(r.livello) ? "" : `<button class="mia" data-k="${esc(r.k)}">Segna come giocata</button>`}</div></div></div>`;
@@ -2164,7 +2178,7 @@ def testo_notifica(v, altre=()):
         cart = v["mercato"].startswith("cart")
         corpo += f"\nGioca solo da {virg(max(v['reale'] + 0.10, v['reale'] * (1.08 if cart else 1.03)))} in su"
         if cart:
-            corpo += ("\nMercato: U/O PUNTI CARTELLINI (rosso = 2), non quello \"max 2 per giocatore\"" if v["book"] == "snai.it"
+            corpo += ("\nMercato: U/O PUNTI CARTELLINI (MAX 2 PER GIOCATORE): il rosso vale 1" if v["book"] in ("snai.it", "sisal.it")
                       else "\nControlla nel regolamento che il rosso valga 2")
     if altre:
         corpo += "\nStessa partita, linee legate (in tutto max 1½ stake):"
@@ -2261,7 +2275,7 @@ def aggiorna_doppie(prossime, ora):
     indice = {partita(p): p for p in prossime}
     # 1) segnali aperti e ancora giocabili, uno per partita e bookmaker: prima i confermati, poi quello col vantaggio più alto
     aperti = [(k, v, "voci", False) for k, v in reg.get("voci", {}).items() if v["livello"] in GIOCABILI and v["mercato"] not in MERCATI_IN_PROVA]
-    aperti += [(k, v, "cartellini", bool(v.get("alta"))) for k, v in reg.get("cartellini", {}).items()]
+    aperti += [(k, v, "cartellini", bool(v.get("alta")) or v.get("gruppo") == "over2") for k, v in reg.get("cartellini", {}).items()]
     aperti += [(k, v, tipo, True) for tipo in ("candidato_1x2", "candidato_hcp", "cart_1x2") for k, v in reg.get(tipo, {}).items()]
     ordine = lambda g: (g["test"], -g["quota"] / g["giusta"])
     gruppi = {}
@@ -2302,6 +2316,10 @@ def aggiorna_doppie(prossime, ora):
     chiuse = 0
     for x in [*doppie.values(), *in_test.values()]:
         vv = [reg.get(g["tipo"], {}).get(g["ref"]) or {} for g in x["gambe"]]
+        # quota di chiusura della doppia: il prodotto delle due, se sono ancora le stesse giocate
+        if all(v.get("q_ch") and all(v[c] == g[c] for c in ("mercato", "linea", "lato")) and v["book"] == x["book"] for g, v in zip(x["gambe"], vv)):
+            x["q_ch"] = round(vv[0]["q_ch"] * vv[1]["q_ch"], 2)
+            x["q_def"] = all(v.get("q_def") for v in vv)
         if x["esito"] is not None:
             continue
         if all(v.get("pin_ch") for v in vv):
@@ -2468,6 +2486,7 @@ def aggiorna_registro(segnalazioni, prossime, partite, ora):
                 "stake": stake, "visto": ora.isoformat(timespec="minutes"), "fonti": x["fonti"], "margine": x["margine"]}
         if v:
             v.update(dati, prima=v.get("prima") or v["livello"])
+            v.pop("q_ch", None)      # può essere cambiato il bookmaker: la quota di adesso si riprende qui sotto
             saliti += 1
         else:
             voci[k] = {"campionato": p["campionato"], "casa": p["casa"], "trasferta": p["trasferta"],
@@ -2490,6 +2509,7 @@ def aggiorna_registro(segnalazioni, prossime, partite, ora):
         p = indice.get(partita)
         if not p:
             continue
+        segna_quota(v, p, ora)
         lati = ((p.get("corner") or {}).get(v["mercato"]) or {}).get(v["linea"]) or {}
         pr = prob_pinnacle(lati) if lati else None
         prob = pr.get(v["lato"]) if pr else None
