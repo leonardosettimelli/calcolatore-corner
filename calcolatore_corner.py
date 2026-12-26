@@ -783,7 +783,7 @@ function righe(mu, r) {
   const base = Math.round(mu) + 0.5;
   const quotate = diCart() && attuale !== null ? Object.keys(DATI.prossime[attuale].cart?.[CHIAVE_M[mercato]] || {}).map(Number).filter(L => L % 1 === 0.5 && Math.abs(L - base) <= 5) : [];
   const linee = [...new Set([-3, -2, -1, 0, 1, 2, 3].map(d => base + d).filter(x => x > 0).concat(quotate))].sort((a, b) => a - b);
-  const princ = linee.reduce((a, L) => Math.abs(pOver(L, mu, r) - 0.5) < Math.abs(pOver(a, mu, r) - 0.5) ? L : a, linee[0]);
+  const princ = Math.floor(mu) + 0.5;      // la linea più vicina agli attesi scritti nel titolo (9,2 attesi -> 9,5)
   return linee.map(L => {
     const pm = {over: pOver(L, mu, r), under: 1 - pOver(L, mu, r)}, n = L.toFixed(1).replace(".", ","), key = L.toFixed(1);
     const po = reale(key, pm).probs.over, pu = 1 - po;
