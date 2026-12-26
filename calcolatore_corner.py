@@ -17,7 +17,7 @@ from zoneinfo import ZoneInfo
 import pandas as pd
 
 import modello_corner as mc
-from cartellini import segna_quota, stessa
+from cartellini import corner_veloci, segna_quota, stessa
 
 FILE_PREV = "dati/previsioni_storiche.csv"
 TEMPLATE = r'''<!DOCTYPE html>
@@ -2263,7 +2263,7 @@ def gamba_ora(v, p, ora):
     ore = (datetime.fromisoformat(v["inizio"].replace("Z", "+00:00")) - ora).total_seconds() / 3600
     lati = ((p.get("cart" if cart else "corner") or {}).get(v["mercato"]) or {}).get(v["linea"]) or {}
     q = (lati.get(v["lato"]) or {}).get(v["book"])
-    giusta = v.get("pin_ch") or v["reale"]
+    giusta = v.get("pin_ch") or v.get("reale") or v["giusta"]
     minima = round(max(giusta + 0.10, giusta * (1.08 if cart else 1.03)), 2)
     if ore <= (0 if cart else ORE_TARDI) or not q or q < minima - 1e-9:
         return None
@@ -2335,8 +2335,11 @@ def aggiorna_doppie(prossime, ora):
         if all(g.get("q_ch") for g in x["gambe"]):
             x["q_ch"] = round(x["gambe"][0]["q_ch"] * x["gambe"][1]["q_ch"], 2)
             x["q_def"] = all(g.get("q_def") for g in x["gambe"])
+        if x["esito"] is not None and all(g.get("esito") == v.get("esito") for g, v in zip(x["gambe"], vv)):
+            continue               # già chiusa; si rifà solo se il risultato ufficiale ha cambiato una delle due
         if x["esito"] is not None:
-            continue
+            x.update(esito=None)
+            x.pop("profitto", None), x.pop("pagata", None)
         if all(v.get("pin_ch") for v in vv):
             x["pin_ch"] = round(vv[0]["pin_ch"] * vv[1]["pin_ch"], 3)
             x["clv"] = round(x["quota"] / x["pin_ch"] - 1, 4)
@@ -2538,12 +2541,12 @@ def aggiorna_registro(segnalazioni, prossime, partite, ora):
             v["pin_ch"] = round(1 / prob, 3)
             v["clv"] = round(v["quota"] * prob - 1, 4)
             v["pin_ch_ora"] = ora.isoformat(timespec="minutes")
-    # 3) risultati: corner finali da football-data (arrivano 1-3 giorni dopo la partita)
+    # 3) risultati: corner finali da ESPN la sera stessa, ricontrollati quando football-data li pubblica (1-4 giorni dopo)
     par = partite.dropna(subset=["corner_c", "corner_t"]).copy()
     par["giorno"] = pd.to_datetime(par["data"]).dt.date
     chiusi = 0
     for v in [*voci.values(), *prove.values(), *prove_h.values()]:
-        if v["esito"] is not None:
+        if v["esito"] is not None and not v.get("provvisorio"):
             continue
         ini = datetime.fromisoformat(v["inizio"].replace("Z", "+00:00"))
         if (ora - ini).total_seconds() < 3 * 3600:
@@ -2551,13 +2554,21 @@ def aggiorna_registro(segnalazioni, prossime, partite, ora):
         g = ini.astimezone(ZoneInfo("Europe/Rome")).date()
         r = par[(par.campionato == v["campionato"]) & (par.casa == v["casa"]) & (par.trasferta == v["trasferta"])
                 & (par.giorno >= g - timedelta(days=1)) & (par.giorno <= g + timedelta(days=1))]
-        if len(r):
-            cc, ct = int(r.iloc[0].corner_c), int(r.iloc[0].corner_t)
-            e = esito_reg(v["mercato"], v["lato"], v["linea"], cc, ct)
+        if v.get("provvisorio") and not len(r):
+            if (ora - ini).days > 14:
+                v.pop("provvisorio")
+            continue
+        possibili = [(int(r.iloc[0].corner_c), int(r.iloc[0].corner_t))] if len(r) else corner_veloci(v)
+        esiti = {esito_reg(v["mercato"], v["lato"], v["linea"], *x) for x in possibili}
+        if len(esiti) == 1:            # con la fonte veloce si chiude solo se un corner in meno non cambia il risultato
+            e = esiti.pop()
+            chiusi += v["esito"] is None
             v["esito"] = "rimborsata" if e is None else "vinta" if e else "persa"
-            v["corner"] = [cc, ct]
+            v["corner"] = list(possibili[0])
             v["profitto"] = 0 if e is None else round(v["stake"] * (v["quota"] - 1), 3) if e else -v["stake"]
-            chiusi += 1
+            v["provvisorio"] = True
+            if len(r):
+                v.pop("provvisorio")
         elif (ora - ini).days > 14:
             v["esito"], v["profitto"] = "non trovata", 0
     PROVE[:] = [*prove.values(), *prove_h.values()]
