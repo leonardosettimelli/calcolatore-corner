@@ -1422,7 +1422,7 @@ function avviaSegnalazioni() {
   $("sez-segn").hidden = false;
   if (DATI.betaland) {
     const d = new Date(DATI.betaland);
-    $("info-betaland").innerHTML = `Quote Betaland lette alle <b>${d.toLocaleTimeString("it-IT", {hour: "2-digit", minute: "2-digit"})}</b> del ${d.getDate()}/${d.getMonth() + 1}: ricontrolla la quota prima di giocare.`;
+    $("info-betaland").innerHTML = `Quote Betaland (dal nuovo sito StarYes) lette alle <b>${d.toLocaleTimeString("it-IT", {hour: "2-digit", minute: "2-digit"})}</b> del ${d.getDate()}/${d.getMonth() + 1}: ricontrolla la quota prima di giocare.`;
   } else $("info-betaland").textContent = "Quote Betaland non disponibili: lancia betaland.py sul Mac.";
   const camps = [...new Set([...DATI.segnalazioni, ...REG].map(x => x.campionato))].sort();
   $("f-camp").innerHTML += camps.map(c => `<option>${esc(c)}</option>`).join("");
