@@ -283,6 +283,7 @@ TEMPLATE = r'''<!DOCTYPE html>
   @media (max-width: 600px) { .reg { flex-direction: column; gap: 4px; } .reg .dx { text-align: left; white-space: normal; } #c-tab th, #c-tab td { padding: 7px 4px; font-size: 13px; } }
   .esito { display: inline-block; font-size: 12px; font-weight: 700; border-radius: 6px; padding: 1px 8px; }
   .esito.vinta { background: var(--win-bg); color: var(--win-t); } .esito.persa { background: var(--lose-bg); color: var(--lose-t); }
+  select.esm { font: inherit; font-size: 12px; width: auto; max-width: 100%; min-height: 32px; border: 1px solid var(--line); border-radius: 8px; background: var(--card, transparent); color: var(--ink); padding: 2px 6px; margin-top: 4px; cursor: pointer; } select.esm.on { border-color: var(--ink); font-weight: 700; }
   .esito.attesa, .esito.altro { background: var(--line); color: var(--ink); }
   details.manuale > summary { cursor: pointer; font-weight: 700; font-size: 16px; list-style: none; }
   details.manuale > summary::-webkit-details-marker { display: none; }
@@ -562,7 +563,7 @@ TEMPLATE = r'''<!DOCTYPE html>
   <section class="card">
     <h2>Bilancio per metodo</h2>
     <details class="box"><summary>Come funziona il bilancio</summary>
-    <p class="hint" style="margin:6px 0 4px"><b>Da giocare</b>: i metodi buoni, quelli che ti mandano la notifica. <b>In test</b>: promettenti ma da verificare, si contano con ¼ di stake finto e non si giocano. Ogni segnale viene annotato da solo la prima volta che compare, con il bookmaker che paga di più. I metodi scartati perché non rendono (Al limite, errori non confermati, segnali a meno di 8 ore) non ci sono più. Dopo la partita il risultato arriva di solito entro 1-3 giorni. I profitti sono in stake (u): 1 u = stake intero.<br>
+    <p class="hint" style="margin:6px 0 4px"><b>Da giocare</b>: i metodi buoni, quelli che ti mandano la notifica. <b>In test</b>: promettenti ma da verificare, si contano con ¼ di stake finto e non si giocano. Ogni segnale viene annotato da solo la prima volta che compare, con il bookmaker che paga di più. I metodi scartati perché non rendono (Al limite, errori non confermati, segnali a meno di 8 ore) non ci sono più. Il risultato entra da solo, di solito la sera stessa o la mattina dopo; se vuoi metterlo o correggerlo tu, a partita iniziata usa la tendina accanto al segnale (resta su questo dispositivo). I profitti sono in stake (u): 1 u = stake intero.<br>
       <b>Quota di chiusura</b>: l'ultima quota dello stesso bookmaker prima dell'inizio. Se la nostra era più alta, abbiamo giocato prima che il bookmaker la correggesse: è un buon segno. La trovi su ogni segnale, singole e doppie; nella tabella "Su chiusura" è la media del metodo. Per Betaland vale l'ultima quota letta dal tuo Mac.<br>
       <b>CLV</b>: quanto la quota segnalata batte l'ultima quota reale di Pinnacle prima della partita. Se in media è sopra zero, il metodo trova valore vero, anche quando il ROI è ancora ballerino. Segna con <b>✓ Giocata</b> quello che giochi davvero (e la quota presa): con "Solo le mie giocate" vedi il tuo bilancio reale. Le giocate segnate restano salvate su questo dispositivo.</p>
     </details>
@@ -1508,7 +1509,7 @@ function chiusura(r) {
 }
 const piuMeno = (n, d = 2) => (n > 0 ? "+" : n < 0 ? "−" : "") + numIt(Math.abs(n), d);
 function disegnaConteggi() {
-  const reg = REG.filter(r => r.livello !== "tolta" || mie[r.k]), gg = +cf.periodo;
+  const reg = REG.filter(r => r.livello !== "tolta" || mie[r.k]).map(conEsito), gg = +cf.periodo;
   const euro = parseFloat(String($("c-euro").value).replace(",", "."));
   const eur = u => euro > 0 ? `<br><small>${piuMeno(u * euro, 0)} €</small>` : "";
   const da = gg ? Date.now() - gg * 864e5 : 0;
@@ -1568,13 +1569,14 @@ function disegnaConteggi() {
     const es = !r.esito ? `<span class="esito attesa">In attesa</span>`
       : r.esito === "vinta" || r.esito === "persa" ? `<span class="esito ${r.esito}">${r.esito === "vinta" ? "Vinta" : "Persa"} ${piuMeno(r.profitto)} u</span>`
       : `<span class="esito altro">${r.esito === "rimborsata" ? "Rimborsata" : "Risultato non trovato"}</span>`;
+    const ten = tendina(r);
     if (doppia) return `<div class="reg"><div class="reg-d"><span class="badge-l ${CLS_REG[r.livello]}" style="margin:0 0 4px">${prova ? "Doppia in test" : "Doppia"}</span>${prova ? ` <small class="s">in test, non giocare</small>` : ""}${righeGambe(r, false, true)}</div>
-      <div class="dx">${es}<br><span class="s">${BOOK[r.book] || r.book} @ <b>${f2(r.quota)}</b> · ${NOME_STAKE[r.stake]}</span>${r.pagata && r.pagata !== r.quota ? `<br><span class="s">una rimborsata: pagata ${f2(r.pagata)}</span>` : ""}${chiusura(r)}
+      <div class="dx">${es}${ten}<br><span class="s">${BOOK[r.book] || r.book} @ <b>${f2(r.quota)}</b> · ${NOME_STAKE[r.stake]}</span>${r.pagata && r.pagata !== r.quota ? `<br><span class="s">una rimborsata: pagata ${f2(r.pagata)}</span>` : ""}${chiusura(r)}
         ${r.clv != null ? `<br><span class="s ${r.clv > 0 ? "pos" : "neg"}">CLV ${piuMeno(r.clv * 100, 1)}%</span>` : ""}<div class="mia-box">${mie[r.k] ? `<button class="mia on" data-k="${esc(r.k)}">✓ Giocata</button> a <input class="mia-q" data-k="${esc(r.k)}" inputmode="decimal" value="${String(mie[r.k].q).replace(".", ",")}">` : prova ? "" : `<button class="mia" data-k="${esc(r.k)}">Segna come giocata</button>`}</div></div></div>`;
     return `<div class="reg ${i >= 0 ? "apribile" : ""}" ${i >= 0 ? `data-i="${i}" data-mk="${r.mercato}" data-key="${esc(r.linea)}" role="link" tabindex="0" aria-label="Apri ${esc(r.casa)} - ${esc(r.trasferta)}"` : ""}><div><span class="badge-l ${CLS_REG[r.livello]}" style="margin:0 0 4px">${NOME_REG[r.livello]}</span>${TEST.includes(r.livello) ? ` <small class="s">in test, non giocare</small>` : ""}<br>
       <b>${esc(etichetta(r, p))} · ${NOME_M[r.mercato]}${esc(squadra)}</b><br>
       <span class="s">${d.toLocaleDateString("it-IT", {day: "2-digit", month: "2-digit"})} ${d.toLocaleTimeString("it-IT", {hour: "2-digit", minute: "2-digit"})} · ${esc(r.casa)} - ${esc(r.trasferta)} · ${esc(r.campionato)}</span>${i >= 0 ? `<br><span class="vai">Vedi la partita ›</span>` : ""}</div>
-      <div class="dx">${es}<br><span class="s">${BOOK[r.book] || r.book} @ <b>${f2(r.quota)}</b> · ${r.stake ? NOME_STAKE[r.stake] || numIt(r.stake) + " u" : "<b>non giocata</b>: oltre 1½ stake sulla partita"}</span>${chiusura(r)}${r.corner ? `<br><span class="s">corner ${r.corner[0]}-${r.corner[1]}</span>` : ""}${r.cartellini ? `<br><span class="s">punti cartellini ${r.cartellini[0]}-${r.cartellini[1]}</span>` : ""}
+      <div class="dx">${es}${ten}<br><span class="s">${BOOK[r.book] || r.book} @ <b>${f2(r.quota)}</b> · ${r.stake ? NOME_STAKE[r.stake] || numIt(r.stake) + " u" : "<b>non giocata</b>: oltre 1½ stake sulla partita"}</span>${chiusura(r)}${r.corner ? `<br><span class="s">corner ${r.corner[0]}-${r.corner[1]}</span>` : ""}${r.cartellini ? `<br><span class="s">punti cartellini ${r.cartellini[0]}-${r.cartellini[1]}</span>` : ""}
         ${r.clv != null ? `<br><span class="s ${r.clv > 0 ? "pos" : "neg"}">CLV ${piuMeno(r.clv * 100, 1)}%</span> <span class="s">(Pinnacle ${f2(r.pin_ch)})</span>` : ""}
         ${i >= 0 && GIOCO.includes(r.livello) ? apriBook(i, r.mercato, r.linea, r.lato, r.book) : ""}<div class="mia-box">${mie[r.k] ? `<button class="mia on" data-k="${esc(r.k)}">✓ Giocata</button> a <input class="mia-q" data-k="${esc(r.k)}" inputmode="decimal" value="${String(mie[r.k].q).replace(".", ",")}">`
           : TEST.includes(r.livello) ? "" : `<button class="mia" data-k="${esc(r.k)}">Segna come giocata</button>`}</div></div></div>`;
@@ -1614,6 +1616,39 @@ function frecce() {
 let mie = {};
 try { mie = JSON.parse(localStorage.getItem("giocate-corner") || "{}"); } catch (e) {}
 const salvaMie = () => { try { localStorage.setItem("giocate-corner", JSON.stringify(mie)); } catch (e) {} };
+// esiti messi a mano con la tendina: valgono più di quello automatico, finché non si rimette "Automatico"
+const ESITI = {vinta: "Vinta", rimborsata: "Rimborsata", persa: "Persa"};
+let mano = {};
+try { mano = JSON.parse(localStorage.getItem("esiti-corner") || "{}") || {}; } catch (e) {}
+const salvaMano = () => { try { localStorage.setItem("esiti-corner", JSON.stringify(mano)); } catch (e) {} };
+const PRE_TIPO = {voci: "", cartellini: "cart|", candidato_1x2: "test|corner_1x2|", candidato_hcp: "test|corner_hcp|", cart_1x2: "test|cart_1x2|", cart_betaland: "cartbeta|"};
+function esitoGamba(g) {
+  // la giocata di una doppia segue l'esito messo a mano sul suo segnale singolo, se è proprio la stessa giocata
+  const k = (PRE_TIPO[g.tipo] ?? "") + g.ref, m = ESITI[mano[k]] && REG.find(x => x.k === k);
+  return m && m.mercato === g.mercato && String(m.linea) === String(g.linea) && m.lato === g.lato && m.book === g.book ? mano[k] : g.esito;
+}
+function conEsito(r) {
+  let e = ESITI[mano[r.k]] ? mano[r.k] : null, pagata = r.quota, gambe = r.gambe;
+  const aMano = !!e;
+  if (gambe) {
+    const g2 = gambe.map(g => ({...g, esito: esitoGamba({...g, book: g.book || r.book})}));
+    if (!e && g2.some((g, n) => g.esito !== gambe[n].esito)) {
+      const es = g2.map(g => g.esito), vinte = g2.filter(g => g.esito === "vinta");
+      e = es.includes("persa") ? "persa" : es.some(x => !x) ? "attesa" : es.includes("non trovata") ? "non trovata" : vinte.length ? "vinta" : "rimborsata";
+      if (vinte.length === 1) pagata = vinte[0].quota;
+    }
+    gambe = g2;
+  }
+  if (!e) return r;
+  if (e === "attesa") e = null;
+  return {...r, gambe, esito: e, auto: r.esito, aMano, pagata, profitto: e === "vinta" ? r.stake * (pagata - 1) : e === "persa" ? -r.stake : 0};
+}
+function tendina(r) {
+  const m = ESITI[mano[r.k]] ? mano[r.k] : "";
+  if (new Date(r.inizio) > Date.now() && !m) return "";       // solo a partita iniziata
+  const auto = m ? r.auto : r.esito;
+  return `<br><select class="esm ${m ? "on" : ""}" data-k="${esc(r.k)}" aria-label="Esito di ${esc(r.casa)} - ${esc(r.trasferta)}"><option value="">Automatico: ${auto ? (ESITI[auto] || "non trovato").toLowerCase() : "in attesa"}</option>${Object.entries(ESITI).map(([v, n]) => `<option value="${v}" ${v === m ? "selected" : ""}>${n} (messo da me)</option>`).join("")}</select>`;
+}
 function conMiaQuota(r) {
   // la stessa giocata, ma con la quota presa davvero
   const q = mie[r.k].q, e = r.esito;
@@ -1622,7 +1657,7 @@ function conMiaQuota(r) {
 }
 function apriPartita(e) {
   // clic su un segnale ancora aperto: porta alla partita in Home, sul mercato e sulla linea giusta
-  const b = e.target.closest(".reg.apribile, button.gamba"); if (!b || (!b.matches(".gamba") && e.target.closest("a, button, input, .tip"))) return;
+  const b = e.target.closest(".reg.apribile, button.gamba"); if (!b || (!b.matches(".gamba") && e.target.closest("a, button, input, select, .tip"))) return;
   vista("home"); scegli(+b.dataset.i, M_DA_CHIAVE[b.dataset.mk]);
   const riga = M_DA_CHIAVE[b.dataset.mk] && document.querySelector(`#righe .linea[data-key="${b.dataset.key}"]`);
   if (riga) riga.classList.add("lampo");
@@ -1637,6 +1672,14 @@ function avviaConteggi() {
     salvaMie(); disegnaConteggi();
   });
   $("c-lista").addEventListener("change", e => {
+    const t = e.target.closest(".esm");
+    if (t) {
+      const k = t.dataset.k;
+      if (ESITI[t.value]) mano[k] = t.value; else delete mano[k];
+      salvaMano(); disegnaConteggi();
+      [...document.querySelectorAll("#c-lista .esm")].find(x => x.dataset.k === k)?.focus({preventScroll: true});
+      return;
+    }
     const i = e.target.closest(".mia-q"); if (!i) return;
     const v = parseFloat(String(i.value).replace(",", "."));
     if (v > 1 && mie[i.dataset.k]) { mie[i.dataset.k].q = v; salvaMie(); disegnaConteggi(); }
