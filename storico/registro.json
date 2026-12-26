@@ -407,10 +407,10 @@
 "k": "Serie B|Mantova|Padova|2026-12-27|corner_casa|6.5|over",
 "pin_ch": 2.407,
 "clv": 0.1839,
-"pin_ch_ora": "2026-12-26T15:43+00:00",
+"pin_ch_ora": "2026-12-26T15:52+00:00",
 "fid": "id1000005373093270",
 "q_ch": 2.62,
-"q_ch_ora": "2026-12-26T15:43+00:00"
+"q_ch_ora": "2026-12-26T15:52+00:00"
 },
 "Serie B|Cremonese|Ascoli|2026-12-27|corner_casa|4.5|over": {
 "campionato": "Serie B",
@@ -430,10 +430,10 @@
 "k": "Serie B|Cremonese|Ascoli|2026-12-27|corner_casa|4.5|over",
 "pin_ch": 1.845,
 "clv": 0.0623,
-"pin_ch_ora": "2026-12-26T15:43+00:00",
+"pin_ch_ora": "2026-12-26T15:52+00:00",
 "fid": "id1000005373093268",
 "q_ch": 1.75,
-"q_ch_ora": "2026-12-26T15:43+00:00"
+"q_ch_ora": "2026-12-26T15:52+00:00"
 },
 "Serie B|Cremonese|Ascoli|2026-12-27|corner_ospite|4.5|under": {
 "campionato": "Serie B",
@@ -453,10 +453,10 @@
 "k": "Serie B|Cremonese|Ascoli|2026-12-27|corner_ospite|4.5|under",
 "pin_ch": 1.808,
 "clv": 0.0232,
-"pin_ch_ora": "2026-12-26T15:43+00:00",
+"pin_ch_ora": "2026-12-26T15:52+00:00",
 "fid": "id1000005373093268",
 "q_ch": 1.65,
-"q_ch_ora": "2026-12-26T15:43+00:00"
+"q_ch_ora": "2026-12-26T15:52+00:00"
 },
 "Serie B|Mantova|Padova|2026-12-27|corner_casa|5.5|over": {
 "campionato": "Serie B",
@@ -476,10 +476,10 @@
 "k": "Serie B|Mantova|Padova|2026-12-27|corner_casa|5.5|over",
 "pin_ch": 1.826,
 "clv": 0.0517,
-"pin_ch_ora": "2026-12-26T15:43+00:00",
+"pin_ch_ora": "2026-12-26T15:52+00:00",
 "fid": "id1000005373093270",
 "q_ch": 1.8,
-"q_ch_ora": "2026-12-26T15:43+00:00"
+"q_ch_ora": "2026-12-26T15:52+00:00"
 },
 "Primeira Liga|Maritimo|Sp Braga|2026-12-28|corner_casa|3.5|over": {
 "campionato": "Primeira Liga",
@@ -499,7 +499,7 @@
 "k": "Primeira Liga|Maritimo|Sp Braga|2026-12-28|corner_casa|3.5|over",
 "pin_ch": 2.099,
 "clv": 0.0578,
-"pin_ch_ora": "2026-12-26T15:43+00:00",
+"pin_ch_ora": "2026-12-26T15:52+00:00",
 "fonti": "P",
 "margine": 0.36,
 "prima": "limite",
@@ -551,10 +551,10 @@
 "k": "Primeira Liga|Maritimo|Sp Braga|2026-12-28|corner|9.5|over",
 "pin_ch": 2.376,
 "clv": 0.0941,
-"pin_ch_ora": "2026-12-26T15:43+00:00",
+"pin_ch_ora": "2026-12-26T15:52+00:00",
 "fid": "id1000023872531096",
 "q_ch": 2.6,
-"q_ch_ora": "2026-12-26T15:43+00:00"
+"q_ch_ora": "2026-12-26T15:52+00:00"
 },
 "Serie B|Sudtirol|Carrarese|2026-12-27|corner_1x2|0.0|2": {
 "campionato": "Serie B",
@@ -576,10 +576,32 @@
 "k": "Serie B|Sudtirol|Carrarese|2026-12-27|corner_1x2|0.0|2",
 "pin_ch": 2.119,
 "clv": 0.0619,
-"pin_ch_ora": "2026-12-26T15:43+00:00",
+"pin_ch_ora": "2026-12-26T15:52+00:00",
 "fid": "id1000005373093276",
 "q_ch": 2.25,
-"q_ch_ora": "2026-12-26T15:43+00:00"
+"q_ch_ora": "2026-12-26T15:52+00:00"
+},
+"Primeira Liga|Estoril|Alverca|2026-12-30|corner_1x2|0.0|1": {
+"campionato": "Primeira Liga",
+"casa": "Estoril",
+"trasferta": "Alverca",
+"inizio": "2026-12-30T20:15:00+00:00",
+"mercato": "corner_1x2",
+"linea": "0.0",
+"lato": "1",
+"livello": "limite",
+"book": "betaland.it",
+"quota": 2.25,
+"reale": 2.148,
+"stake": 0.25,
+"visto": "2026-12-26T15:52+00:00",
+"fonti": "M",
+"margine": 0.16,
+"esito": null,
+"k": "Primeira Liga|Estoril|Alverca|2026-12-30|corner_1x2|0.0|1",
+"fid": "id1000023872531092",
+"q_ch": 2.25,
+"q_ch_ora": "2026-12-26T15:52+00:00"
 }
 },
 "versione": 2,
@@ -696,11 +718,11 @@
 "esito": null,
 "k": "corner_1x2|Scottish Premiership|Kilmarnock|Rangers|2026-12-26",
 "pin_ch": 1.291,
-"clv": 0.03,
-"pin_ch_ora": "2026-12-26T15:43+00:00",
+"clv": 0.0301,
+"pin_ch_ora": "2026-12-26T15:52+00:00",
 "fid": "id1000003672201798",
 "q_ch": 1.33,
-"q_ch_ora": "2026-12-26T15:43+00:00"
+"q_ch_ora": "2026-12-26T15:52+00:00"
 }
 },
 "candidato_hcp": {},
@@ -864,7 +886,7 @@
 "gruppo": "over2",
 "fid": "id1000001772221532",
 "q_ch": 2.25,
-"q_ch_ora": "2026-12-26T15:43+00:00"
+"q_ch_ora": "2026-12-26T15:52+00:00"
 },
 "Premier League|Aston Villa|Leeds|2026-12-26": {
 "campionato": "Premier League",
@@ -968,7 +990,7 @@
 "esito": null,
 "fid": "id1000001772221526",
 "q_ch": 1.85,
-"q_ch_ora": "2026-12-26T15:43+00:00",
+"q_ch_ora": "2026-12-26T15:52+00:00",
 "pin_ch": 1.656,
 "clv": 0.1171
 },
@@ -1493,7 +1515,7 @@
 "pin_ch": 3.839,
 "fid": "id1000001772221532",
 "q_ch": 3.75,
-"q_ch_ora": "2026-12-26T15:43+00:00"
+"q_ch_ora": "2026-12-26T15:52+00:00"
 }
 ],
 "quota": 13.12,
@@ -1676,7 +1698,7 @@
 "pin_ch": 3.839,
 "fid": "id1000001772221532",
 "q_ch": 3.75,
-"q_ch_ora": "2026-12-26T15:43+00:00"
+"q_ch_ora": "2026-12-26T15:52+00:00"
 }
 ],
 "quota": 16.88,
@@ -1798,7 +1820,7 @@
 "pin_ch": 3.839,
 "fid": "id1000001772221532",
 "q_ch": 3.75,
-"q_ch_ora": "2026-12-26T15:43+00:00"
+"q_ch_ora": "2026-12-26T15:52+00:00"
 }
 ],
 "quota": 13.12,
@@ -1859,7 +1881,7 @@
 "pin_ch": 3.839,
 "fid": "id1000001772221532",
 "q_ch": 3.75,
-"q_ch_ora": "2026-12-26T15:43+00:00"
+"q_ch_ora": "2026-12-26T15:52+00:00"
 }
 ],
 "quota": 14.06,
