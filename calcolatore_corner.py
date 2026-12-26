@@ -1081,7 +1081,10 @@ function disegnaLista() {
       <span class="nome">${esc(p.nome)}</span>${tag}<span class="camp">${esc(p.campionato)}</span></button>`;
   });
   if (corta) html += `<button class="g-btn piu" id="lista-piu">Mostra tutte le ${el.length} partite</button>`;
-  $("lista").innerHTML = html || `<p class="hint">Nessuna partita trovata.</p>`;
+  // controllo automatico: una partita che il programma non riesce a mostrare non deve sparire in silenzio
+  const perse = [...new Set((DATI.perse || []).map(x => x.replace(/None - None/, "nome della partita non arrivato")))];
+  const avviso = perse.length ? `<details class="hint" style="margin-top:10px"><summary>⚠ ${perse.length === 1 ? "Una partita non mostrata" : perse.length + " partite non mostrate"}: squadre da riconoscere</summary>${perse.map(esc).join("<br>")}</details>` : "";
+  $("lista").innerHTML = (html || `<p class="hint">Nessuna partita trovata.</p>`) + avviso;
 }
 const NOME_M = {corner: "Corner totali", corner_casa: "Corner casa", corner_ospite: "Corner ospite",
                 corner_1x2: "1X2 corner", corner_hcp: "Handicap corner",
@@ -2594,11 +2597,12 @@ def main():
             "r_tot": r_recente(prev, "corner", camp), "r_casa": r_recente(prev, "corner_casa", camp),
             "r_osp": r_recente(prev, "corner_ospite", camp), "squadre": squadre,
             "media_tot": round(m["cc"].s / m["cc"].w + m["ct"].s / m["ct"].w, 2)}
-    prossime, betaland = [], None
+    prossime, betaland, perse = [], None, []
     if os.path.exists("dati/partite_future.json"):
         with open("dati/partite_future.json") as f:
             pf_dati = json.load(f)
             betaland = pf_dati.get("betaland")
+            perse = list(pf_dati.get("perse") or [])
             prossime = [p for p in pf_dati["partite"]
                         if p["campionato"] in campionati
                         and p["casa"] in campionati[p["campionato"]]["squadre"]
@@ -2638,7 +2642,7 @@ def main():
     except Exception as e:
         print(f"ATTENZIONE notifiche: {type(e).__name__}: {e}")
     dati = {"bc": list(map(float, bc)), "bt": list(map(float, bt)), "campionati": campionati,
-            "segnalazioni": segnalazioni, "betaland": betaland, "registro": registro, "cartellini": cart, "cart_betaland": beta, "prove": PROVE, "doppie": doppie, "doppie_test": DOPPIE_TEST,
+            "segnalazioni": segnalazioni, "betaland": betaland, "perse": perse, "registro": registro, "cartellini": cart, "cart_betaland": beta, "prove": PROVE, "doppie": doppie, "doppie_test": DOPPIE_TEST,
             "aggiornato": datetime.now(ZoneInfo("Europe/Rome")).strftime("%d/%m/%Y %H:%M"),
             "prossime": prossime}
 
