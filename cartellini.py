@@ -1,12 +1,17 @@
 """
-CARTELLINI (giallo 1, rosso 2): tra le giocate vere dal 25/12/2026, con notifica e ¼ di stake.
-Le quote alte (3-5) restano in test: annotate, senza notifica.
+CARTELLINI: giocate vere con notifica e ¼ di stake.
 
-Metodo (backtest 25/12/2026, 1.454 partite del 2026): Snai e Goldbet aggiornano in ritardo rispetto a Pinnacle.
-Nelle ultime 24 ore, per ogni partita, la quota tra 1,60 e 3,00 col vantaggio più alto: almeno l'8% sopra quella giusta
-di Pinnacle. 221 giocate, 50% vinte, ROI +29%; +24% [+8; +41] togliendo il 4% dei cartellini (panchina, dopo la partita).
-Uguale nei due periodi (+24% gen-set, +25% ott-dic), calo massimo 5 stake.
-Le quote tra 3 e 5 rendono meno (+13% prudente) con cali di 15 stake: si annotano a parte, solo per confronto.
+REGOLA "MAX 2 PER GIOCATORE" (Leonardo, 26/12/2026; regolamento Snai pag. 432): sull'Under/Over Snai e Sisal hanno solo questo
+mercato, dove il rosso vale 1 e il doppio giallo + rosso 2 (nel conteggio normale 2 e 3): ogni rosso toglie un punto.
+Il prezzo giusto lo prendiamo da Pinnacle (conteggio normale), quindi su Snai e Sisal l'Under vale un po' di più e l'Over un po' di meno.
+
+Metodo (backtest 26/12/2026, 1.454 partite del 2026, contando i rossi come fa Snai): nelle ultime 24 ore, per ogni partita,
+la quota tra 1,60 e 3,00 col vantaggio più alto, almeno l'8% sopra quella giusta di Pinnacle.
+- DA GIOCARE: Under su Snai/Sisal, Over e Under sugli altri. 80 giocate, 54% vinte, +39% prudente [+13; +67], +15% gen-set, +47% ott-dic.
+- IN TEST, senza notifica: Over su Snai/Sisal, col prezzo di Pinnacle corretto per i rossi (35 giocate, +9% [-32; +49]);
+  quote tra 3 e 5 (171 giocate, +18% [-7; +45], calo massimo 15 stake).
+Per gli Under il prezzo di Pinnacle NON si corregge: il vantaggio dei rossi resta come margine in più (correggendolo entrano
+giocate peggiori: 202 giocate, +7%).
 I nostri attesi si mostrano ma non decidono: più pesano, peggiore è il risultato (Pinnacle da solo è il migliore).
 """
 import json
@@ -25,6 +30,8 @@ ORE, VALORE_MIN, VALORE_MAX, DIFF_MIN = 24, 0.08, 0.40, 0.10
 QUOTE = (1.60, 3.0)          # le giocate vere e proprie
 QUOTE_ALTE = (3.0, 5.0)      # in test
 STAKE = 0.25
+MAX2 = ("snai.it", "sisal.it")   # sull'U/O cartellini hanno solo il mercato "max 2 per giocatore"
+TENUTA = 0.96                    # punti "max 2" rispetto ai punti normali: i rossi tolgono in media il 4%
 PROVE_1X2 = []               # 1X2 cartellini in test, per la pagina
 NUOVE = []                   # giocate nuove di questo giro: calcolatore_corner.py ne manda la notifica
 
@@ -54,6 +61,25 @@ def attesi_pinnacle(linee, r):
         m = (lo + hi) / 2
         lo, hi = (m, hi) if p_over(L, m, r) < p else (lo, m)
     return (lo + hi) / 2
+
+
+def over_max2(po, linea, r):
+    """Dalla probabilità Over di Pinnacle (conteggio normale) a quella del mercato "max 2 per giocatore"."""
+    lo, hi = 0.05, 25.0
+    for _ in range(40):
+        m = (lo + hi) / 2
+        lo, hi = (m, hi) if p_over(linea, m, r) < po else (lo, m)
+    return p_over(linea, (lo + hi) / 2 * TENUTA, r)
+
+
+def segna_quota(v, p, ora):
+    """Quota di adesso dello stesso bookmaker: l'ultima vista prima dell'inizio fa da chiusura finché
+    partite_future.py non legge quella esatta dallo storico (v["q_def"])."""
+    if p.get("fid"):
+        v["fid"] = p["fid"]
+    q = (((p.get("cart" if v["mercato"].startswith("cart") else "corner") or {}).get(v["mercato"]) or {}).get(v["linea"]) or {}).get(v["lato"]) or {}
+    if q.get(v["book"]):
+        v.update(q_ch=q[v["book"]], q_ch_ora=ora.isoformat(timespec="minutes"))
 
 
 class Media:
@@ -138,26 +164,29 @@ def per_pagina(att, media, cart):
     return {"mod": con_r(att), "pin": con_r(pin), "media": round(media, 2) if media else None}
 
 
-def d_accordo(attesi, merc, linea, lato, quota):
+def d_accordo(attesi, merc, linea, lato, quota, book=""):
     """La quota è un vantaggio anche secondo i nostri attesi?"""
     if not attesi:
         return False
-    po = p_over(float(linea), attesi[merc], DISPERSIONE[merc])
+    po = p_over(float(linea), attesi[merc] * (TENUTA if book in MAX2 else 1), DISPERSIONE[merc])
     return quota * (po if lato == "over" else 1 - po) >= 1
 
 
-def prob_ora(cart, merc, linea, lato):
+def prob_ora(cart, merc, linea, lato, book=""):
     """Probabilità di Pinnacle adesso per una giocata già annotata, o None."""
     linee = (cart or {}).get(merc) or {}
     po = pinnacle(linee.get(linea) or {})
     if po is None:
         mu = attesi_pinnacle(linee, DISPERSIONE[merc])
         po = p_over(float(linea), mu, DISPERSIONE[merc]) if mu else None
+    if po is not None and lato == "over" and book in MAX2:
+        po = over_max2(po, float(linea), DISPERSIONE[merc])
     return None if po is None else po if lato == "over" else 1 - po
 
 
-def migliore(cart, quote=QUOTE):
-    """La giocata col vantaggio più alto della partita, o None."""
+def migliore(cart, quote=QUOTE, over2=None):
+    """La giocata col vantaggio più alto della partita, o None. over2: False = senza gli Over "max 2" (da giocare),
+    True = solo quelli (in test), None = tutte. Gli Over "max 2" usano il prezzo corretto per i rossi."""
     scelta = None
     for merc, linee in (cart or {}).items():
         if merc not in DISPERSIONE:
@@ -172,8 +201,13 @@ def migliore(cart, quote=QUOTE):
                 continue
             diretta = pinnacle(lati)
             po = diretta if diretta is not None else p_over(L, mu, r)
-            for lato, p in (("over", po), ("under", 1 - po)):
+            po2 = over_max2(po, L, r)
+            for lato in ("over", "under"):
                 for book, q in (lati.get(lato) or {}).items():
+                    m2 = lato == "over" and book in MAX2
+                    if over2 is not None and m2 != over2:
+                        continue
+                    p = po2 if m2 else po if lato == "over" else 1 - po
                     if book == PIN or not 0.08 <= p <= 0.92 or not quote[0] <= q <= quote[1]:
                         continue
                     v = q * p - 1
@@ -197,7 +231,7 @@ def pinnacle_1x2(lati):
 
 def annota_1x2(voci, prossime, ora):
     """1X2 cartellini (chi ne prende di più), in test senza notifica: stessa regola dei Cartellini, solo segni 1 e 2.
-    Backtest 25/12/2026: 37 giocate, 57% vinte, +30% prudente [-6; +66]. Con soglie più basse o quote più alte perde."""
+    Backtest contando i rossi come Snai: 37 giocate, +25% prudente [-13; +62]. Con soglie più basse o quote più alte perde."""
     for p in prossime:
         lati = ((p.get("cart") or {}).get("cart_1x2") or {}).get("0.0") or {}
         pin = pinnacle_1x2(lati)
@@ -215,6 +249,7 @@ def annota_1x2(voci, prossime, ora):
                            "valore": round(val, 4), "fonti": "P", "stake": STAKE, "visto": ora.isoformat(timespec="minutes"), "esito": None}
         v = voci.get(k)
         if v and v["esito"] is None:
+            segna_quota(v, p, ora)
             v.update(pin_ch=round(1 / pin[v["lato"]], 3), clv=round(v["quota"] * pin[v["lato"]] - 1, 4))
 
 
@@ -239,27 +274,35 @@ def aggiorna(prossime, partite, ora):
         if v and "alta" not in v:                  # annotata prima del 25/12 sera, senza divisione per quota
             v["alta"] = v["quota"] > QUOTE[1]
         if v and "accordo" not in v and att:
-            v.update(accordo=d_accordo(att, v["mercato"], v["linea"], v["lato"], v["quota"]), attesi=round(att[v["mercato"]], 2))
+            v.update(accordo=d_accordo(att, v["mercato"], v["linea"], v["lato"], v["quota"], v["book"]), attesi=round(att[v["mercato"]], 2))
         futura = ini > ora
         if v and futura and v["esito"] is None:    # quota Pinnacle di adesso sulla stessa linea: l'ultima vale come chiusura (CLV)
-            q = prob_ora(p.get("cart"), v["mercato"], v["linea"], v["lato"])
+            if v["lato"] == "over" and v["book"] in MAX2 and not v["alta"]:
+                v["gruppo"] = "over2"              # annotata prima del 26/12 come da giocare: ora è in test
+            segna_quota(v, p, ora)
+            q = prob_ora(p.get("cart"), v["mercato"], v["linea"], v["lato"], v["book"])
             if q:
                 v.update(pin_ch=round(1 / q, 3), clv=round(v["quota"] * q - 1, 4))
         # quelle senza stake sono di prima delle notifiche: se la quota c'è ancora si riannotano e si avvisa
-        if (v and not v["alta"] and "stake" in v) or not timedelta(0) < ini - ora <= timedelta(hours=ORE):
+        if (v and not v["alta"] and v.get("gruppo") != "over2" and "stake" in v) or not timedelta(0) < ini - ora <= timedelta(hours=ORE):
             continue
-        s = migliore(p.get("cart"))
-        if not s and not v:
-            s = migliore(p.get("cart"), QUOTE_ALTE)
+        s = migliore(p.get("cart"), over2=False)                      # da giocare
+        if not s and not v:                                           # in test: Over "max 2", poi quote alte
+            s = migliore(p.get("cart"), over2=True)
+            if s:
+                s["gruppo"] = "over2"
+            else:
+                s = migliore(p.get("cart"), QUOTE_ALTE)
         if s:
             s["alta"] = s["quota"] > QUOTE[1]
             if att:
                 s.update(attesi=round(att[s["mercato"]], 2),
-                         accordo=d_accordo(att, s["mercato"], s["linea"], s["lato"], s["quota"]))
+                         accordo=d_accordo(att, s["mercato"], s["linea"], s["lato"], s["quota"], s["book"]))
             voci[k] = {"campionato": p["campionato"], "casa": p["casa"], "trasferta": p["trasferta"], "inizio": p["inizio"],
                        **s, "stake": STAKE, "visto": ora.isoformat(timespec="minutes"), "esito": None}
+            segna_quota(voci[k], p, ora)
             nuove += 1
-            if not s["alta"]:
+            if not s["alta"] and "gruppo" not in s:
                 NUOVE.append(dict(voci[k], livello="cartellini"))
     segni = reg.setdefault("cart_1x2", {})
     annota_1x2(segni, prossime, ora)
@@ -276,6 +319,8 @@ def aggiorna(prossime, partite, ora):
                 & (giorno >= g - timedelta(days=1)) & (giorno <= g + timedelta(days=1))]
         if len(r):
             c, t = int(r.iloc[0].punti_cart_c), int(r.iloc[0].punti_cart_t)
+            if v["book"] in MAX2:                  # "max 2 per giocatore": il rosso vale 1, non 2
+                c, t = c - int(r.iloc[0].rossi_c), t - int(r.iloc[0].rossi_t)
             if v["mercato"] == "cart_1x2":
                 vinta = v["lato"] == ("1" if c > t else "2" if t > c else "X")
             else:
