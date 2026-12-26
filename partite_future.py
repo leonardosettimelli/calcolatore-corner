@@ -459,7 +459,8 @@ def unisci_betaland(risultato, ora):
             continue
         unite += 1
         if r["campionato"] in BETALAND_ID:
-            r.setdefault("link", {})["betaland.it"] = "https://prenotatore.betaland.it/sport/calcio/campionato_1_%d_%d" % BETALAND_ID[r["campionato"]]
+            diretto = str(migliore.get("link") or "")      # pagina della partita su StarYes, il nuovo sito di Betaland
+            r.setdefault("link", {})["betaland.it"] = diretto if diretto.startswith("https://www.staryes.it/") else "https://prenotatore.betaland.it/sport/calcio/campionato_1_%d_%d" % BETALAND_ID[r["campionato"]]
         for gruppo in ("corner", "cart"):
             for merc, linee in (migliore.get(gruppo) or {}).items():
                 for linea, lati in linee.items():
