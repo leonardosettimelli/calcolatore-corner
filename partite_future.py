@@ -302,14 +302,15 @@ def quote_chiusura(chiave, ora):
         reg = json.load(f)
     voci = [v for v in reg.get("voci", {}).values() if v["livello"] in ("errore", "forte", "buona")]
     voci += [v for k in ("candidato_1x2", "candidato_hcp", "cartellini", "cart_1x2") for v in reg.get(k, {}).values()]
-    da_fare = [v for v in voci if v["book"] in BOOK_STORICO and not v.get("q_def") and v.get("q_prove", 0) < 3
+    da_fare = [v for v in voci if v["book"] in BOOK_STORICO and not v.get("q_def") and (v.get("q_prove", 0) < 3 or not v.get("fid"))
                and timedelta(minutes=5) < ora - pd.Timestamp(v["inizio"]) < timedelta(days=6)]
     if not da_fare:
         return
-    senza = [v for v in da_fare if not v.get("fid")]       # annotate prima che si salvasse il codice della partita
+    # annotate prima che si salvasse il codice della partita: si cerca nell'elenco, al massimo 3 volte
+    senza = [v for v in da_fare if not v.get("fid") and v.get("fid_prove", 0) < 3]
     if senza:
         giorni = sorted(v["inizio"][:10] for v in senza)
-        elenco = trova_fixture(chiama("/fixtures", chiave, sportId=10, **{"from": giorni[0], "to": giorni[-1]}) or [])
+        elenco = trova_fixture(chiama("/fixtures", chiave, sportId=10, **{"from": giorni[0], "to": (pd.Timestamp(giorni[-1]) + timedelta(days=1)).date().isoformat()}) or [])
         for v in senza:
             t = pd.Timestamp(v["inizio"])
             for fx in elenco:
@@ -319,7 +320,7 @@ def quote_chiusura(chiave, ora):
                     v["fid"] = fx["fixtureId"]
                     break
             else:
-                v["q_prove"] = 3
+                v["fid_prove"] = v.get("fid_prove", 0) + 1
     info = {**mercati_corner(chiave), **mercati_cartellini(chiave)}
     partite = {}
     for v in da_fare:
@@ -335,7 +336,7 @@ def quote_chiusura(chiave, ora):
                 v.update(q_ch=u[0], q_ch_ora=u[1].isoformat(timespec="minutes"), q_def=True)
                 trovate += 1
             else:
-                v["q_prove"] = v.get("q_prove", 0) + 1
+                v["q_prove"] = min(v.get("q_prove", 0), 2) + 1
     with open(FILE_REG, "w") as f:
         json.dump(reg, f, ensure_ascii=False, indent=0)
     print(f"Quote di chiusura: {trovate} su {sum(map(len, partite.values()))} segnali ({len(partite)} partite iniziate)")
