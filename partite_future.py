@@ -8,6 +8,7 @@ Uso:  python3 partite_future.py
 Output: dati/partite_future.json
 Richieste OddsPapi: al massimo 18 per esecuzione (4 Pinnacle + 3 per ogni gruppo di 5 campionati con partite + 1 mercati + 1 nomi;
 fino a 16 in più solo se l'elenco unico delle partite non basta).
+Alla fine legge dallo storico, che è gratuito, la quota di chiusura dei segnali già iniziati.
 """
 import getpass
 import json
@@ -266,6 +267,80 @@ def quote_corner(chiave, partite):
         print(f"Quote corner {book}: {n} | cartellini: {n_cart} | link partita: {n_link} | link carrello: {n_slip}" + (f" | es. {esempio}" if esempio else ""))
 
 
+FILE_REG = "storico/registro.json"
+BOOK_STORICO = [b for b in BOOK_CORNER if b != "pinnacle+30"]
+MAX_CHIUSURE = 25          # partite per giro: lo storico non consuma la quota mensile, ma vuole 5 secondi tra una e l'altra
+
+
+def ultima_quota(storico, info, v):
+    """Ultima quota attiva prima dell'inizio, dallo storico di una partita: (quota, ora) oppure None."""
+    inizio, migliore = pd.Timestamp(v["inizio"]), None
+    mercati_book = ((storico.get("bookmakers") or {}).get(v["book"]) or {}).get("markets") or {}
+    for mid, mk in mercati_book.items():
+        merc, linea, _, esiti = info.get(str(mid), (None, 0, None, {}))
+        if merc != v["mercato"] or f"{linea:.1f}" != f"{float(v['linea']):.1f}":
+            continue
+        for oid, es in (mk.get("outcomes") or {}).items():
+            if esiti.get(str(oid)) != v["lato"]:
+                continue
+            for lista in (es.get("players") or {}).values():
+                for e in lista if isinstance(lista, list) else []:
+                    if not e.get("createdAt") or not e.get("active", True) or not e.get("price") or e["price"] <= 1.01:
+                        continue
+                    t = pd.Timestamp(e["createdAt"])
+                    t = t.tz_localize("UTC") if t.tzinfo is None else t.tz_convert("UTC")
+                    if t <= inizio and (migliore is None or t > migliore[1]):
+                        migliore = (e["price"], t)
+    return migliore
+
+
+def quote_chiusura(chiave, ora):
+    """Per ogni segnale annotato di una partita già iniziata scrive nel registro la quota di chiusura del suo bookmaker."""
+    if not os.path.exists(FILE_REG):
+        return
+    with open(FILE_REG) as f:
+        reg = json.load(f)
+    voci = [v for v in reg.get("voci", {}).values() if v["livello"] in ("errore", "forte", "buona")]
+    voci += [v for k in ("candidato_1x2", "candidato_hcp", "cartellini", "cart_1x2") for v in reg.get(k, {}).values()]
+    da_fare = [v for v in voci if v["book"] in BOOK_STORICO and not v.get("q_def") and v.get("q_prove", 0) < 3
+               and timedelta(minutes=5) < ora - pd.Timestamp(v["inizio"]) < timedelta(days=6)]
+    if not da_fare:
+        return
+    senza = [v for v in da_fare if not v.get("fid")]       # annotate prima che si salvasse il codice della partita
+    if senza:
+        giorni = sorted(v["inizio"][:10] for v in senza)
+        elenco = trova_fixture(chiama("/fixtures", chiave, sportId=10, **{"from": giorni[0], "to": giorni[-1]}) or [])
+        for v in senza:
+            t = pd.Timestamp(v["inizio"])
+            for fx in elenco:
+                if (TORNEI.get(fx.get("tournamentId")) == v["campionato"] and fx.get("startTime")
+                        and abs((pd.to_datetime(fx["startTime"], utc=True) - t).total_seconds()) < 3600
+                        and min(somiglianza(fx.get("participant1Name"), v["casa"]), somiglianza(fx.get("participant2Name"), v["trasferta"])) >= 0.55):
+                    v["fid"] = fx["fixtureId"]
+                    break
+            else:
+                v["q_prove"] = 3
+    info = {**mercati_corner(chiave), **mercati_cartellini(chiave)}
+    partite = {}
+    for v in da_fare:
+        if v.get("fid"):
+            partite.setdefault(v["fid"], []).append(v)
+    trovate = 0
+    for fid, vv in list(partite.items())[:MAX_CHIUSURE]:
+        time.sleep(4)
+        st = chiama("/historical-odds", chiave, fixtureId=fid, bookmakers=",".join(BOOK_STORICO)) or {}
+        for v in vv:
+            u = ultima_quota(st, info, v)
+            if u:
+                v.update(q_ch=u[0], q_ch_ora=u[1].isoformat(timespec="minutes"), q_def=True)
+                trovate += 1
+            else:
+                v["q_prove"] = v.get("q_prove", 0) + 1
+    with open(FILE_REG, "w") as f:
+        json.dump(reg, f, ensure_ascii=False, indent=0)
+    print(f"Quote di chiusura: {trovate} su {sum(map(len, partite.values()))} segnali ({len(partite)} partite iniziate)")
+
+
 def mercati(chiave):
     """marketId -> (tipo, {outcomeId: nome}) per 1X2 e Over/Under 2,5 a tempo pieno."""
     out = {}
@@ -428,7 +503,7 @@ def main():
                 p["casa_op"], p["trasferta_op"] = nomi[fid]
 
     risultato, saltate = [], []
-    for p in partite.values():
+    for fid, p in partite.items():
         camp = TORNEI.get(p["torneo"])
         if camp is None:
             continue
@@ -444,7 +519,7 @@ def main():
             saltate.append(f"{camp}: {p['casa_op']} - {p['trasferta_op']}")
             continue
         risultato.append({"campionato": camp, "casa": casa, "trasferta": tras,
-                          "nome": f"{p['casa_op']} - {p['trasferta_op']}", "inizio": p["inizio"],
+                          "nome": f"{p['casa_op']} - {p['trasferta_op']}", "inizio": p["inizio"], "fid": fid,
                           **{k: p.get(k) for k in ("q1", "qx", "q2", "qo", "qu")}, "fonte": p["bookmaker"],
                           "corner": p.get("corner", {}), "cart": p.get("cart", {}), "link": p.get("link", {}), "slip": p.get("slip", {})})
     risultato.sort(key=lambda x: x["inizio"])
@@ -462,6 +537,10 @@ def main():
         print(f"Non abbinate ai dati statistici ({len(saltate)}):")
         for s in saltate:
             print("  ", s)
+    try:
+        quote_chiusura(chiave, ora)
+    except Exception as e:  # le chiusure non devono bloccare l'aggiornamento
+        print(f"ATTENZIONE quote di chiusura non lette: {type(e).__name__}: {e}")
 
 
 if __name__ == "__main__":
