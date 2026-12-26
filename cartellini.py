@@ -32,6 +32,8 @@ QUOTE_ALTE = (3.0, 5.0)      # in test
 STAKE = 0.25
 MAX2 = ("snai.it", "sisal.it")   # sull'U/O cartellini hanno solo il mercato "max 2 per giocatore"
 TENUTA = 0.96                    # punti "max 2" rispetto ai punti normali: i rossi tolgono in media il 4%
+BETALAND = "betaland.it"          # conteggio normale (regolamento StarYes pag. 60), ma senza quote passate: solo in test
+PROVE_BETALAND = []
 PROVE_1X2 = []               # 1X2 cartellini in test, per la pagina
 NUOVE = []                   # giocate nuove di questo giro: calcolatore_corner.py ne manda la notifica
 
@@ -184,9 +186,10 @@ def prob_ora(cart, merc, linea, lato, book=""):
     return None if po is None else po if lato == "over" else 1 - po
 
 
-def migliore(cart, quote=QUOTE, over2=None):
+def migliore(cart, quote=QUOTE, over2=None, solo=None):
     """La giocata col vantaggio più alto della partita, o None. over2: False = senza gli Over "max 2" (da giocare),
-    True = solo quelli (in test), None = tutte. Gli Over "max 2" usano il prezzo corretto per i rossi."""
+    True = solo quelli (in test), None = tutte. Gli Over "max 2" usano il prezzo corretto per i rossi.
+    solo: cerca soltanto su quel bookmaker; altrimenti Betaland resta fuori (è un metodo in test a parte)."""
     scelta = None
     for merc, linee in (cart or {}).items():
         if merc not in DISPERSIONE:
@@ -205,6 +208,8 @@ def migliore(cart, quote=QUOTE, over2=None):
             for lato in ("over", "under"):
                 for book, q in (lati.get(lato) or {}).items():
                     m2 = lato == "over" and book in MAX2
+                    if book != solo if solo else book == BETALAND:
+                        continue
                     if over2 is not None and m2 != over2:
                         continue
                     p = po2 if m2 else po if lato == "over" else 1 - po
@@ -241,7 +246,7 @@ def annota_1x2(voci, prossime, ora):
         k = "|".join([p["campionato"], p["casa"], p["trasferta"], p["inizio"][:10]])
         if k not in voci and ini - ora <= timedelta(hours=ORE):
             scelte = [(q * pin[s] - 1, s, b, q) for s in ("1", "2") for b, q in (lati.get(s) or {}).items()
-                      if b != PIN and QUOTE[0] <= q <= QUOTE[1] and VALORE_MIN <= q * pin[s] - 1 <= VALORE_MAX]
+                      if b not in (PIN, BETALAND) and QUOTE[0] <= q <= QUOTE[1] and VALORE_MIN <= q * pin[s] - 1 <= VALORE_MAX]
             if scelte:
                 val, s, b, q = max(scelte)
                 voci[k] = {"campionato": p["campionato"], "casa": p["casa"], "trasferta": p["trasferta"], "inizio": p["inizio"],
@@ -251,6 +256,43 @@ def annota_1x2(voci, prossime, ora):
         if v and v["esito"] is None:
             segna_quota(v, p, ora)
             v.update(pin_ch=round(1 / pin[v["lato"]], 3), clv=round(v["quota"] * pin[v["lato"]] - 1, 4))
+
+
+def stessa(a, b):
+    """È ancora la stessa giocata? Un segnale in test può essere sostituito da uno migliore della stessa partita."""
+    return bool(a and b) and all(a.get(c) == b.get(c) for c in ("mercato", "linea", "lato"))
+
+
+def gambe_staccate(reg):
+    """Giocate delle doppie il cui segnale nel registro è stato sostituito: quota, Pinnacle e risultato si seguono a parte."""
+    out = []
+    for d in ("doppie", "doppie_test"):
+        for x in reg.get(d, {}).values():
+            for g in x["gambe"]:
+                g.setdefault("book", x["book"])
+                if g.get("tipo") == "cartellini" and not stessa(g, reg["cartellini"].get(g.get("ref"))):
+                    out.append(g)
+    return out
+
+
+def annota_betaland(voci, prossime, ora):
+    """Over e Under cartellini di Betaland, in test senza notifica: stessa regola dei Cartellini."""
+    for p in prossime:
+        ini = datetime.fromisoformat(p["inizio"].replace("Z", "+00:00"))
+        if ini <= ora:
+            continue
+        k = "|".join([p["campionato"], p["casa"], p["trasferta"], p["inizio"][:10]])
+        if k not in voci and ini - ora <= timedelta(hours=ORE):
+            s = migliore(p.get("cart"), solo=BETALAND)
+            if s:
+                voci[k] = {"campionato": p["campionato"], "casa": p["casa"], "trasferta": p["trasferta"], "inizio": p["inizio"],
+                           **s, "stake": STAKE, "visto": ora.isoformat(timespec="minutes"), "esito": None}
+        v = voci.get(k)
+        if v and v["esito"] is None:
+            segna_quota(v, p, ora)
+            q = prob_ora(p.get("cart"), v["mercato"], v["linea"], v["lato"], v["book"])
+            if q:
+                v.update(pin_ch=round(1 / q, 3), clv=round(v["quota"] * q - 1, 4))
 
 
 def aggiorna(prossime, partite, ora):
@@ -306,13 +348,22 @@ def aggiorna(prossime, partite, ora):
                 NUOVE.append(dict(voci[k], livello="cartellini"))
     segni = reg.setdefault("cart_1x2", {})
     annota_1x2(segni, prossime, ora)
+    beta = reg.setdefault("cart_betaland", {})
+    annota_betaland(beta, prossime, ora)
     for v in voci.values():
         v.setdefault("stake", STAKE)
+    staccate = gambe_staccate(reg)
+    indice = {"|".join([p["campionato"], p["casa"], p["trasferta"], p["inizio"][:10]]): p for p in prossime}
+    for g in staccate:
+        p = indice.get("|".join([g["campionato"], g["casa"], g["trasferta"], g["inizio"][:10]]))
+        q = prob_ora(p.get("cart"), g["mercato"], g["linea"], g["lato"], g["book"]) if p and datetime.fromisoformat(g["inizio"].replace("Z", "+00:00")) > ora else None
+        if q:
+            g["pin_ch"] = round(1 / q, 3)
     par = partite.dropna(subset=["punti_cart_c", "punti_cart_t"])
     giorno = pd.to_datetime(par["data"]).dt.date
-    for v in [*voci.values(), *segni.values()]:
+    for v in [*voci.values(), *segni.values(), *beta.values(), *staccate]:
         ini = datetime.fromisoformat(v["inizio"].replace("Z", "+00:00"))
-        if v["esito"] is not None or ora - ini < timedelta(hours=3):
+        if v.get("esito") is not None or ora - ini < timedelta(hours=3):
             continue
         g = ini.astimezone(ZoneInfo("Europe/Rome")).date()
         r = par[(par.campionato == v["campionato"]) & (par.casa == v["casa"]) & (par.trasferta == v["trasferta"])
@@ -327,14 +378,15 @@ def aggiorna(prossime, partite, ora):
                 tot = {"cart": c + t, "cart_casa": c, "cart_ospite": t}[v["mercato"]]
                 vinta = (tot > float(v["linea"])) == (v["lato"] == "over")
             v.update(esito="vinta" if vinta else "persa", cartellini=[c, t], 
-                     profitto=round(v["stake"] * (v["quota"] - 1), 3) if vinta else -v["stake"])
+                     profitto=round(v.get("stake", 0) * (v["quota"] - 1), 3) if vinta else -v.get("stake", 0))
         elif (ora - ini).days > 14:
             v.update(esito="non trovata", profitto=0)
     os.makedirs(os.path.dirname(FILE_REG), exist_ok=True)
     with open(FILE_REG, "w") as f:
         json.dump(reg, f, ensure_ascii=False, indent=0)
     PROVE_1X2[:] = segni.values()
+    PROVE_BETALAND[:] = beta.values()
     n = sum(bool(p.get("cart")) for p in prossime)
     n12 = sum(pinnacle_1x2(((p.get("cart") or {}).get("cart_1x2") or {}).get("0.0") or {}) is not None for p in prossime)
-    print(f"Cartellini: quote per {n} partite, {len(voci)} annotate ({nuove} nuove, {len(NUOVE)} da giocare); 1X2 cartellini: {n12} partite con Pinnacle, {len(segni)} in test")
+    print(f"Cartellini: quote per {n} partite, {len(voci)} annotate ({nuove} nuove, {len(NUOVE)} da giocare); 1X2 cartellini: {n12} partite con Pinnacle, {len(segni)} in test; Betaland: {len(beta)} in test")
     return sorted(voci.values(), key=lambda v: v["inizio"], reverse=True)
