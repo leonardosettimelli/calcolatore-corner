@@ -491,10 +491,10 @@
 "k": "Serie B|Mantova|Padova|2026-12-27|corner_casa|6.5|over",
 "pin_ch": 2.377,
 "clv": 0.1992,
-"pin_ch_ora": "2026-12-26T21:49+00:00",
+"pin_ch_ora": "2026-12-26T21:59+00:00",
 "fid": "id1000005373093270",
 "q_ch": 2.62,
-"q_ch_ora": "2026-12-26T21:49+00:00"
+"q_ch_ora": "2026-12-26T21:59+00:00"
 },
 "Serie B|Cremonese|Ascoli|2026-12-27|corner_casa|4.5|over": {
 "campionato": "Serie B",
@@ -514,10 +514,10 @@
 "k": "Serie B|Cremonese|Ascoli|2026-12-27|corner_casa|4.5|over",
 "pin_ch": 1.811,
 "clv": 0.0826,
-"pin_ch_ora": "2026-12-26T21:49+00:00",
+"pin_ch_ora": "2026-12-26T21:59+00:00",
 "fid": "id1000005373093268",
 "q_ch": 1.75,
-"q_ch_ora": "2026-12-26T21:49+00:00"
+"q_ch_ora": "2026-12-26T21:59+00:00"
 },
 "Serie B|Cremonese|Ascoli|2026-12-27|corner_ospite|4.5|under": {
 "campionato": "Serie B",
@@ -537,10 +537,10 @@
 "k": "Serie B|Cremonese|Ascoli|2026-12-27|corner_ospite|4.5|under",
 "pin_ch": 1.848,
 "clv": 0.0013,
-"pin_ch_ora": "2026-12-26T21:49+00:00",
+"pin_ch_ora": "2026-12-26T21:59+00:00",
 "fid": "id1000005373093268",
 "q_ch": 1.65,
-"q_ch_ora": "2026-12-26T21:49+00:00"
+"q_ch_ora": "2026-12-26T21:59+00:00"
 },
 "Serie B|Mantova|Padova|2026-12-27|corner_casa|5.5|over": {
 "campionato": "Serie B",
@@ -560,10 +560,10 @@
 "k": "Serie B|Mantova|Padova|2026-12-27|corner_casa|5.5|over",
 "pin_ch": 1.808,
 "clv": 0.0619,
-"pin_ch_ora": "2026-12-26T21:49+00:00",
+"pin_ch_ora": "2026-12-26T21:59+00:00",
 "fid": "id1000005373093270",
 "q_ch": 1.8,
-"q_ch_ora": "2026-12-26T21:49+00:00"
+"q_ch_ora": "2026-12-26T21:59+00:00"
 },
 "Primeira Liga|Maritimo|Sp Braga|2026-12-28|corner_casa|3.5|over": {
 "campionato": "Primeira Liga",
@@ -583,7 +583,7 @@
 "k": "Primeira Liga|Maritimo|Sp Braga|2026-12-28|corner_casa|3.5|over",
 "pin_ch": 2.099,
 "clv": 0.0578,
-"pin_ch_ora": "2026-12-26T21:49+00:00",
+"pin_ch_ora": "2026-12-26T21:59+00:00",
 "fonti": "P",
 "margine": 0.36,
 "prima": "limite",
@@ -641,10 +641,10 @@
 "k": "Primeira Liga|Maritimo|Sp Braga|2026-12-28|corner|9.5|over",
 "pin_ch": 2.376,
 "clv": 0.0941,
-"pin_ch_ora": "2026-12-26T21:49+00:00",
+"pin_ch_ora": "2026-12-26T21:59+00:00",
 "fid": "id1000023872531096",
 "q_ch": 2.6,
-"q_ch_ora": "2026-12-26T21:49+00:00"
+"q_ch_ora": "2026-12-26T21:59+00:00"
 },
 "Serie B|Sudtirol|Carrarese|2026-12-27|corner_1x2|0.0|2": {
 "campionato": "Serie B",
@@ -666,10 +666,10 @@
 "k": "Serie B|Sudtirol|Carrarese|2026-12-27|corner_1x2|0.0|2",
 "pin_ch": 2.119,
 "clv": 0.0618,
-"pin_ch_ora": "2026-12-26T21:49+00:00",
+"pin_ch_ora": "2026-12-26T21:59+00:00",
 "fid": "id1000005373093276",
 "q_ch": 2.2,
-"q_ch_ora": "2026-12-26T21:49+00:00"
+"q_ch_ora": "2026-12-26T21:59+00:00"
 },
 "Primeira Liga|Estoril|Alverca|2026-12-30|corner_1x2|0.0|1": {
 "campionato": "Primeira Liga",
@@ -691,7 +691,7 @@
 "k": "Primeira Liga|Estoril|Alverca|2026-12-30|corner_1x2|0.0|1",
 "fid": "id1000023872531092",
 "q_ch": 2.25,
-"q_ch_ora": "2026-12-26T21:49+00:00"
+"q_ch_ora": "2026-12-26T21:59+00:00"
 }
 },
 "versione": 2,
@@ -856,10 +856,10 @@
 "k": "corner_1x2|Serie B|Mantova|Padova|2026-12-27",
 "fid": "id1000005373093270",
 "q_ch": 1.5,
-"q_ch_ora": "2026-12-26T21:49+00:00",
+"q_ch_ora": "2026-12-26T21:59+00:00",
 "pin_ch": 1.448,
 "clv": 0.0357,
-"pin_ch_ora": "2026-12-26T21:49+00:00"
+"pin_ch_ora": "2026-12-26T21:59+00:00"
 }
 },
 "candidato_hcp": {},
