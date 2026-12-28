@@ -510,14 +510,20 @@
 "reale": 1.705,
 "stake": 0.25,
 "visto": "2026-12-24T13:26+00:00",
-"esito": null,
+"esito": "vinta",
 "k": "Serie B|Cremonese|Ascoli|2026-12-27|corner_casa|4.5|over",
 "pin_ch": 1.811,
 "clv": 0.0826,
 "pin_ch_ora": "2026-12-27T10:52+00:00",
 "fid": "id1000005373093268",
 "q_ch": 1.72,
-"q_ch_ora": "2026-12-27T10:52+00:00"
+"q_ch_ora": "2026-12-27T10:52+00:00",
+"corner": [
+10,
+5
+],
+"profitto": 0.24,
+"provvisorio": true
 },
 "Serie B|Cremonese|Ascoli|2026-12-27|corner_ospite|4.5|under": {
 "campionato": "Serie B",
@@ -556,14 +562,20 @@
 "reale": 1.695,
 "stake": 0.25,
 "visto": "2026-12-24T13:26+00:00",
-"esito": null,
+"esito": "vinta",
 "k": "Serie B|Mantova|Padova|2026-12-27|corner_casa|5.5|over",
 "pin_ch": 1.804,
 "clv": 0.0641,
 "pin_ch_ora": "2026-12-27T10:52+00:00",
 "fid": "id1000005373093270",
 "q_ch": 1.8,
-"q_ch_ora": "2026-12-27T10:52+00:00"
+"q_ch_ora": "2026-12-27T10:52+00:00",
+"corner": [
+7,
+4
+],
+"profitto": 0.23,
+"provvisorio": true
 },
 "Primeira Liga|Maritimo|Sp Braga|2026-12-28|corner_casa|3.5|over": {
 "campionato": "Primeira Liga",
@@ -581,9 +593,9 @@
 "visto": "2026-12-26T06:47+00:00",
 "esito": null,
 "k": "Primeira Liga|Maritimo|Sp Braga|2026-12-28|corner_casa|3.5|over",
-"pin_ch": 2.099,
-"clv": 0.0578,
-"pin_ch_ora": "2026-12-27T14:53+00:00",
+"pin_ch": 2.125,
+"clv": 0.0447,
+"pin_ch_ora": "2026-12-28T07:49+00:00",
 "fonti": "P",
 "margine": 0.36,
 "prima": "limite",
@@ -639,9 +651,9 @@
 "margine": 0.17,
 "esito": null,
 "k": "Primeira Liga|Maritimo|Sp Braga|2026-12-28|corner|9.5|over",
-"pin_ch": 2.376,
-"clv": 0.0941,
-"pin_ch_ora": "2026-12-27T14:53+00:00",
+"pin_ch": 2.335,
+"clv": 0.1137,
+"pin_ch_ora": "2026-12-28T07:49+00:00",
 "fid": "id1000023872531096",
 "q_ch": 2.6,
 "q_ch_ora": "2026-12-27T14:53+00:00"
@@ -662,7 +674,7 @@
 "visto": "2026-12-26T14:54+00:00",
 "fonti": "PE",
 "margine": 0.27,
-"esito": null,
+"esito": "vinta",
 "k": "Serie B|Sudtirol|Carrarese|2026-12-27|corner_1x2|0.0|2",
 "pin_ch": 2.119,
 "clv": 0.0618,
@@ -670,7 +682,13 @@
 "fid": "id1000005373093276",
 "q_ch": 2.15,
 "q_ch_ora": "2026-12-27T13:28+00:00",
-"q_def": true
+"q_def": true,
+"corner": [
+1,
+4
+],
+"profitto": 0.312,
+"provvisorio": true
 },
 "Primeira Liga|Estoril|Alverca|2026-12-30|corner_1x2|0.0|1": {
 "campionato": "Primeira Liga",
@@ -713,8 +731,11 @@
 "esito": null,
 "k": "Premier League|Man United|Sunderland|2026-12-30|corner|9.5|over",
 "fid": "id1000001772221550",
-"q_ch": 2.1,
-"q_ch_ora": "2026-12-27T14:53+00:00"
+"q_ch": 1.85,
+"q_ch_ora": "2026-12-28T07:49+00:00",
+"pin_ch": 1.992,
+"clv": 0.0544,
+"pin_ch_ora": "2026-12-28T07:49+00:00"
 }
 },
 "versione": 2,
@@ -875,14 +896,20 @@
 "reale": 1.448,
 "stake": 1,
 "visto": "2026-12-26T21:32+00:00",
-"esito": null,
+"esito": "vinta",
 "k": "corner_1x2|Serie B|Mantova|Padova|2026-12-27",
 "fid": "id1000005373093270",
 "q_ch": 1.5,
 "q_ch_ora": "2026-12-27T10:52+00:00",
 "pin_ch": 1.444,
 "clv": 0.0386,
-"pin_ch_ora": "2026-12-27T10:52+00:00"
+"pin_ch_ora": "2026-12-27T10:52+00:00",
+"corner": [
+7,
+4
+],
+"profitto": 0.5,
+"provvisorio": true
 }
 },
 "candidato_hcp": {},
@@ -1331,12 +1358,19 @@
 "accordo": true,
 "stake": 0.25,
 "visto": "2026-12-27T07:19+00:00",
-"esito": null,
+"esito": "persa",
 "fid": "id1000001772221530",
 "q_ch": 4.4,
-"q_ch_ora": "2026-12-27T14:53+00:00",
+"q_ch_ora": "2026-12-27T16:20+00:00",
 "pin_ch": 4.525,
-"clv": 0.0828
+"clv": 0.0828,
+"q_def": true,
+"cartellini": [
+2,
+2
+],
+"profitto": -0.25,
+"provvisorio": true
 }
 },
 "cart_1x2": {
