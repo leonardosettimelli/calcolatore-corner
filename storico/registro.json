@@ -745,9 +745,9 @@
 "fid": "id1000001772221550",
 "q_ch": 1.8,
 "q_ch_ora": "2026-12-29T07:41+00:00",
-"pin_ch": 1.933,
-"clv": 0.0865,
-"pin_ch_ora": "2026-12-29T07:41+00:00"
+"pin_ch": 1.95,
+"clv": 0.0772,
+"pin_ch_ora": "2026-12-29T11:07+00:00"
 }
 },
 "versione": 2,
@@ -1390,8 +1390,10 @@
 "visto": "2026-12-29T07:41+00:00",
 "esito": null,
 "fid": "id1000001872340224",
-"q_ch": 3.0,
-"q_ch_ora": "2026-12-29T07:41+00:00"
+"q_ch": 2.75,
+"q_ch_ora": "2026-12-29T11:07+00:00",
+"pin_ch": 2.496,
+"clv": 0.2018
 },
 "Championship|Southampton|West Ham|2026-12-29": {
 "campionato": "Championship",
@@ -1413,8 +1415,56 @@
 "visto": "2026-12-29T07:41+00:00",
 "esito": null,
 "fid": "id1000001872340238",
-"q_ch": 1.6,
-"q_ch_ora": "2026-12-29T07:41+00:00"
+"q_ch": 1.52,
+"q_ch_ora": "2026-12-29T11:07+00:00",
+"pin_ch": 1.531,
+"clv": 0.0454
+},
+"Championship|Middlesbrough|Bolton|2026-12-29": {
+"campionato": "Championship",
+"casa": "Middlesbrough",
+"trasferta": "Bolton",
+"inizio": "2026-12-29T19:45:00+00:00",
+"mercato": "cart",
+"linea": "2.5",
+"lato": "under",
+"book": "snai.it",
+"quota": 3.0,
+"reale": 2.708,
+"valore": 0.1078,
+"fonti": "P",
+"alta": false,
+"attesi": 3.37,
+"accordo": true,
+"stake": 0.25,
+"visto": "2026-12-29T11:07+00:00",
+"esito": null,
+"fid": "id1000001872340232",
+"q_ch": 3.0,
+"q_ch_ora": "2026-12-29T11:07+00:00"
+},
+"Premier League|Everton|Man City|2026-12-29": {
+"campionato": "Premier League",
+"casa": "Everton",
+"trasferta": "Man City",
+"inizio": "2026-12-29T20:15:00+00:00",
+"mercato": "cart_ospite",
+"linea": "2.5",
+"lato": "over",
+"book": "eurobet.it",
+"quota": 3.7,
+"reale": 3.364,
+"valore": 0.0997,
+"fonti": "PE",
+"alta": true,
+"attesi": 1.75,
+"accordo": false,
+"stake": 0.25,
+"visto": "2026-12-29T11:07+00:00",
+"esito": null,
+"fid": "id1000001772221542",
+"q_ch": 3.7,
+"q_ch_ora": "2026-12-29T11:07+00:00"
 }
 },
 "cart_1x2": {
@@ -1680,8 +1730,8 @@
 "test": false,
 "book": "snai.it",
 "fid": "id1000001872340224",
-"q_ch": 3.0,
-"q_ch_ora": "2026-12-29T07:41+00:00",
+"q_ch": 2.75,
+"q_ch_ora": "2026-12-29T11:07+00:00",
 "esito": null
 },
 {
@@ -1700,8 +1750,8 @@
 "test": false,
 "book": "snai.it",
 "fid": "id1000001872340238",
-"q_ch": 1.6,
-"q_ch_ora": "2026-12-29T07:41+00:00",
+"q_ch": 1.52,
+"q_ch_ora": "2026-12-29T11:07+00:00",
 "esito": null
 }
 ],
@@ -1711,7 +1761,66 @@
 "stake": 0.1,
 "visto": "2026-12-29T07:41+00:00",
 "esito": null,
-"q_ch": 4.8,
+"q_ch": 4.18,
+"q_def": false,
+"ok": false,
+"pin_ch": 3.821,
+"clv": 0.2562
+},
+"doppia||snai.it||Championship|Birmingham|Cardiff|2026-12-29||Championship|Middlesbrough|Bolton|2026-12-29": {
+"k": "doppia||snai.it||Championship|Birmingham|Cardiff|2026-12-29||Championship|Middlesbrough|Bolton|2026-12-29",
+"giorno": "2026-12-29",
+"book": "snai.it",
+"inizio": "2026-12-29T19:45:00+00:00",
+"gambe": [
+{
+"campionato": "Championship",
+"casa": "Middlesbrough",
+"trasferta": "Bolton",
+"inizio": "2026-12-29T19:45:00+00:00",
+"mercato": "cart",
+"linea": "2.5",
+"lato": "under",
+"quota": 3.0,
+"giusta": 2.708,
+"minima": 2.92,
+"tipo": "cartellini",
+"ref": "Championship|Middlesbrough|Bolton|2026-12-29",
+"test": false,
+"book": "snai.it",
+"fid": "id1000001872340232",
+"q_ch": 3.0,
+"q_ch_ora": "2026-12-29T11:07+00:00",
+"esito": null
+},
+{
+"campionato": "Championship",
+"casa": "Birmingham",
+"trasferta": "Cardiff",
+"inizio": "2026-12-29T20:00:00+00:00",
+"mercato": "cart",
+"linea": "3.5",
+"lato": "under",
+"quota": 2.75,
+"giusta": 2.496,
+"minima": 2.7,
+"tipo": "cartellini",
+"ref": "Championship|Birmingham|Cardiff|2026-12-29",
+"test": false,
+"book": "snai.it",
+"fid": "id1000001872340224",
+"q_ch": 2.75,
+"q_ch_ora": "2026-12-29T11:07+00:00",
+"esito": null
+}
+],
+"quota": 8.25,
+"reale": 6.76,
+"minima": 7.89,
+"stake": 0.1,
+"visto": "2026-12-29T11:07+00:00",
+"esito": null,
+"q_ch": 8.25,
 "q_def": false,
 "ok": true
 }
@@ -2423,8 +2532,8 @@
 "test": true,
 "book": "snai.it",
 "fid": "id1000001872340234",
-"q_ch": 3.0,
-"q_ch_ora": "2026-12-29T07:41+00:00",
+"q_ch": 3.1,
+"q_ch_ora": "2026-12-29T11:07+00:00",
 "esito": null
 },
 {
@@ -2443,8 +2552,8 @@
 "test": false,
 "book": "snai.it",
 "fid": "id1000001872340224",
-"q_ch": 3.0,
-"q_ch_ora": "2026-12-29T07:41+00:00",
+"q_ch": 2.75,
+"q_ch_ora": "2026-12-29T11:07+00:00",
 "esito": null
 }
 ],
@@ -2454,9 +2563,11 @@
 "stake": 0.1,
 "visto": "2026-12-29T07:41+00:00",
 "esito": null,
-"q_ch": 9.0,
+"q_ch": 8.53,
 "q_def": false,
-"ok": true
+"ok": true,
+"pin_ch": 6.891,
+"clv": 0.3061
 },
 "doppiatest||snai.it||Championship|Millwall|Portsmouth|2026-12-29||Championship|Southampton|West Ham|2026-12-29": {
 "k": "doppiatest||snai.it||Championship|Millwall|Portsmouth|2026-12-29||Championship|Southampton|West Ham|2026-12-29",
@@ -2480,8 +2591,8 @@
 "test": true,
 "book": "snai.it",
 "fid": "id1000001872340234",
-"q_ch": 3.0,
-"q_ch_ora": "2026-12-29T07:41+00:00",
+"q_ch": 3.1,
+"q_ch_ora": "2026-12-29T11:07+00:00",
 "esito": null
 },
 {
@@ -2500,8 +2611,8 @@
 "test": false,
 "book": "snai.it",
 "fid": "id1000001872340238",
-"q_ch": 1.6,
-"q_ch_ora": "2026-12-29T07:41+00:00",
+"q_ch": 1.52,
+"q_ch_ora": "2026-12-29T11:07+00:00",
 "esito": null
 }
 ],
@@ -2511,7 +2622,66 @@
 "stake": 0.1,
 "visto": "2026-12-29T07:41+00:00",
 "esito": null,
-"q_ch": 4.8,
+"q_ch": 4.71,
+"q_def": false,
+"ok": false,
+"pin_ch": 4.227,
+"clv": 0.1356
+},
+"doppiatest||snai.it||Championship|Middlesbrough|Bolton|2026-12-29||Championship|Millwall|Portsmouth|2026-12-29": {
+"k": "doppiatest||snai.it||Championship|Middlesbrough|Bolton|2026-12-29||Championship|Millwall|Portsmouth|2026-12-29",
+"giorno": "2026-12-29",
+"book": "snai.it",
+"inizio": "2026-12-29T19:45:00+00:00",
+"gambe": [
+{
+"campionato": "Championship",
+"casa": "Millwall",
+"trasferta": "Portsmouth",
+"inizio": "2026-12-29T19:45:00+00:00",
+"mercato": "cart_1x2",
+"linea": "0.0",
+"lato": "1",
+"quota": 3.1,
+"giusta": 2.761,
+"minima": 2.98,
+"tipo": "cart_1x2",
+"ref": "Championship|Millwall|Portsmouth|2026-12-29",
+"test": true,
+"book": "snai.it",
+"fid": "id1000001872340234",
+"q_ch": 3.1,
+"q_ch_ora": "2026-12-29T11:07+00:00",
+"esito": null
+},
+{
+"campionato": "Championship",
+"casa": "Middlesbrough",
+"trasferta": "Bolton",
+"inizio": "2026-12-29T19:45:00+00:00",
+"mercato": "cart",
+"linea": "2.5",
+"lato": "under",
+"quota": 3.0,
+"giusta": 2.708,
+"minima": 2.92,
+"tipo": "cartellini",
+"ref": "Championship|Middlesbrough|Bolton|2026-12-29",
+"test": false,
+"book": "snai.it",
+"fid": "id1000001872340232",
+"q_ch": 3.0,
+"q_ch_ora": "2026-12-29T11:07+00:00",
+"esito": null
+}
+],
+"quota": 9.3,
+"reale": 7.48,
+"minima": 8.71,
+"stake": 0.1,
+"visto": "2026-12-29T11:07+00:00",
+"esito": null,
+"q_ch": 9.3,
 "q_def": false,
 "ok": true
 }
