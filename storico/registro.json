@@ -14,7 +14,7 @@
 "reale": 2.008,
 "stake": 0.75,
 "visto": "2026-12-25T11:00+00:00",
-"esito": null,
+"esito": "persa",
 "k": "Championship|Wolves|Swansea|2026-12-26|corner_ospite|3.5|under",
 "pin_ch": 2.121,
 "clv": 0.0608,
@@ -23,7 +23,12 @@
 "margine": 0.02,
 "prima": "errprova",
 "q_ch": 2.05,
-"q_ch_ora": "2026-12-26T13:52+00:00"
+"q_ch_ora": "2026-12-26T13:52+00:00",
+"corner": [
+4,
+4
+],
+"profitto": -0.75
 },
 "League One|Notts County|Cambridge|2026-12-26|corner_1x2|0.0|1": {
 "campionato": "League One",
@@ -52,8 +57,7 @@
 3,
 8
 ],
-"profitto": -0.25,
-"provvisorio": true
+"profitto": -0.25
 },
 "League One|Notts County|Cambridge|2026-12-26|corner_ospite|4.5|under": {
 "campionato": "League One",
@@ -82,8 +86,7 @@
 3,
 8
 ],
-"profitto": -0.5,
-"provvisorio": true
+"profitto": -0.5
 },
 "Scottish Premiership|Dundee|St Mirren|2026-12-26|corner_1x2|0.0|2": {
 "campionato": "Scottish Premiership",
@@ -99,7 +102,7 @@
 "reale": 2.16,
 "stake": 0.25,
 "visto": "2026-12-26T06:47+00:00",
-"esito": null,
+"esito": "vinta",
 "k": "Scottish Premiership|Dundee|St Mirren|2026-12-26|corner_1x2|0.0|2",
 "pin_ch": 2.293,
 "clv": 0.0903,
@@ -110,7 +113,12 @@
 "fid": "id1000003672201792",
 "q_ch": 2.4,
 "q_ch_ora": "2026-12-26T14:33+00:00",
-"q_def": true
+"q_def": true,
+"corner": [
+4,
+5
+],
+"profitto": 0.375
 },
 "Championship|Stoke|Wrexham|2026-12-26|corner_1x2|0.0|1": {
 "campionato": "Championship",
@@ -139,8 +147,7 @@
 7,
 1
 ],
-"profitto": 0.25,
-"provvisorio": true
+"profitto": 0.25
 },
 "Championship|Cardiff|Millwall|2026-12-26|corner|11.5|under": {
 "campionato": "Championship",
@@ -169,8 +176,7 @@
 12,
 4
 ],
-"profitto": -0.25,
-"provvisorio": true
+"profitto": -0.25
 },
 "League One|Oxford|Plymouth|2026-12-26|corner_ospite|4.5|under": {
 "campionato": "League One",
@@ -199,8 +205,7 @@
 13,
 3
 ],
-"profitto": 0.5,
-"provvisorio": true
+"profitto": 0.5
 },
 "League One|Bradford|Stockport|2026-12-26|corner|10.5|under": {
 "campionato": "League One",
@@ -229,8 +234,7 @@
 4,
 4
 ],
-"profitto": 0.45,
-"provvisorio": true
+"profitto": 0.45
 },
 "Championship|Cardiff|Millwall|2026-12-26|corner_casa|6.5|under": {
 "campionato": "Championship",
@@ -260,8 +264,7 @@
 12,
 4
 ],
-"profitto": -0.25,
-"provvisorio": true
+"profitto": -0.25
 },
 "League One|Peterboro|Wycombe|2026-12-26|corner_1x2|0.0|2": {
 "campionato": "League One",
@@ -288,10 +291,9 @@
 "q_def": true,
 "corner": [
 2,
-5
+4
 ],
-"profitto": 0.312,
-"provvisorio": true
+"profitto": 0.312
 },
 "League One|Notts County|Cambridge|2026-12-26|corner_ospite|5.5|under": {
 "campionato": "League One",
@@ -320,8 +322,7 @@
 3,
 8
 ],
-"profitto": -0.25,
-"provvisorio": true
+"profitto": -0.25
 },
 "Championship|Wolves|Swansea|2026-12-26|corner_ospite|4.5|under": {
 "campionato": "Championship",
@@ -350,8 +351,7 @@
 4,
 4
 ],
-"profitto": 0.13,
-"provvisorio": true
+"profitto": 0.13
 },
 "Championship|Preston|Derby|2026-12-26|corner|10.5|under": {
 "campionato": "Championship",
@@ -380,8 +380,7 @@
 6,
 2
 ],
-"profitto": 0.25,
-"provvisorio": true
+"profitto": 0.25
 },
 "League One|Oxford|Plymouth|2026-12-26|corner_1x2|0.0|1": {
 "campionato": "League One",
@@ -410,8 +409,7 @@
 13,
 3
 ],
-"profitto": 0.188,
-"provvisorio": true
+"profitto": 0.188
 },
 "League One|Huddersfield|Blackpool|2026-12-26|corner|10.5|over": {
 "campionato": "League One",
@@ -440,8 +438,7 @@
 15,
 3
 ],
-"profitto": 0.25,
-"provvisorio": true
+"profitto": 0.25
 },
 "Championship|Cardiff|Millwall|2026-12-26|corner|12.5|under": {
 "campionato": "Championship",
@@ -470,8 +467,7 @@
 12,
 4
 ],
-"profitto": -0.25,
-"provvisorio": true
+"profitto": -0.25
 },
 "Serie B|Mantova|Padova|2026-12-27|corner_casa|6.5|over": {
 "campionato": "Serie B",
@@ -487,14 +483,19 @@
 "reale": 2.178,
 "stake": 0.25,
 "visto": "2026-12-24T13:26+00:00",
-"esito": null,
+"esito": "vinta",
 "k": "Serie B|Mantova|Padova|2026-12-27|corner_casa|6.5|over",
 "pin_ch": 2.37,
 "clv": 0.2025,
 "pin_ch_ora": "2026-12-27T10:52+00:00",
 "fid": "id1000005373093270",
 "q_ch": 2.62,
-"q_ch_ora": "2026-12-27T10:52+00:00"
+"q_ch_ora": "2026-12-27T10:52+00:00",
+"corner": [
+7,
+4
+],
+"profitto": 0.463
 },
 "Serie B|Cremonese|Ascoli|2026-12-27|corner_casa|4.5|over": {
 "campionato": "Serie B",
@@ -522,8 +523,7 @@
 10,
 5
 ],
-"profitto": 0.24,
-"provvisorio": true
+"profitto": 0.24
 },
 "Serie B|Cremonese|Ascoli|2026-12-27|corner_ospite|4.5|under": {
 "campionato": "Serie B",
@@ -539,14 +539,19 @@
 "reale": 1.603,
 "stake": 0.5,
 "visto": "2026-12-24T13:26+00:00",
-"esito": null,
+"esito": "persa",
 "k": "Serie B|Cremonese|Ascoli|2026-12-27|corner_ospite|4.5|under",
 "pin_ch": 1.848,
 "clv": 0.0013,
 "pin_ch_ora": "2026-12-27T10:52+00:00",
 "fid": "id1000005373093268",
 "q_ch": 1.68,
-"q_ch_ora": "2026-12-27T10:52+00:00"
+"q_ch_ora": "2026-12-27T10:52+00:00",
+"corner": [
+10,
+5
+],
+"profitto": -0.5
 },
 "Serie B|Mantova|Padova|2026-12-27|corner_casa|5.5|over": {
 "campionato": "Serie B",
@@ -574,8 +579,7 @@
 7,
 4
 ],
-"profitto": 0.23,
-"provvisorio": true
+"profitto": 0.23
 },
 "Primeira Liga|Maritimo|Sp Braga|2026-12-28|corner_casa|3.5|over": {
 "campionato": "Primeira Liga",
@@ -591,7 +595,7 @@
 "reale": 2.099,
 "stake": 0.25,
 "visto": "2026-12-26T06:47+00:00",
-"esito": null,
+"esito": "vinta",
 "k": "Primeira Liga|Maritimo|Sp Braga|2026-12-28|corner_casa|3.5|over",
 "pin_ch": 2.081,
 "clv": 0.0669,
@@ -601,7 +605,12 @@
 "prima": "limite",
 "fid": "id1000023872531096",
 "q_ch": 2.22,
-"q_ch_ora": "2026-12-26T15:43+00:00"
+"q_ch_ora": "2026-12-26T15:43+00:00",
+"corner": [
+4,
+3
+],
+"profitto": 0.305
 },
 "Championship|Stoke|Wrexham|2026-12-26|corner_ospite|4.5|under": {
 "campionato": "Championship",
@@ -630,8 +639,7 @@
 7,
 1
 ],
-"profitto": 0.23,
-"provvisorio": true
+"profitto": 0.23
 },
 "Primeira Liga|Maritimo|Sp Braga|2026-12-28|corner|9.5|over": {
 "campionato": "Primeira Liga",
@@ -649,14 +657,19 @@
 "visto": "2026-12-26T13:56+00:00",
 "fonti": "P",
 "margine": 0.17,
-"esito": null,
+"esito": "persa",
 "k": "Primeira Liga|Maritimo|Sp Braga|2026-12-28|corner|9.5|over",
 "pin_ch": 2.223,
 "clv": 0.1696,
 "pin_ch_ora": "2026-12-28T15:07+00:00",
 "fid": "id1000023872531096",
 "q_ch": 2.6,
-"q_ch_ora": "2026-12-27T14:53+00:00"
+"q_ch_ora": "2026-12-27T14:53+00:00",
+"corner": [
+4,
+3
+],
+"profitto": -0.25
 },
 "Serie B|Sudtirol|Carrarese|2026-12-27|corner_1x2|0.0|2": {
 "campionato": "Serie B",
@@ -687,8 +700,7 @@
 1,
 4
 ],
-"profitto": 0.312,
-"provvisorio": true
+"profitto": 0.312
 },
 "Primeira Liga|Estoril|Alverca|2026-12-30|corner_1x2|0.0|1": {
 "campionato": "Primeira Liga",
@@ -731,11 +743,11 @@
 "esito": null,
 "k": "Premier League|Man United|Sunderland|2026-12-30|corner|9.5|over",
 "fid": "id1000001772221550",
-"q_ch": 1.85,
-"q_ch_ora": "2026-12-28T15:07+00:00",
+"q_ch": 1.8,
+"q_ch_ora": "2026-12-29T07:41+00:00",
 "pin_ch": 1.933,
 "clv": 0.0865,
-"pin_ch_ora": "2026-12-28T15:07+00:00"
+"pin_ch_ora": "2026-12-29T07:41+00:00"
 }
 },
 "versione": 2,
@@ -767,8 +779,7 @@
 3,
 8
 ],
-"profitto": -1,
-"provvisorio": true
+"profitto": -1
 },
 "League One|Oxford|Plymouth|2026-12-26": {
 "campionato": "League One",
@@ -797,8 +808,7 @@
 13,
 3
 ],
-"profitto": 0.7,
-"provvisorio": true
+"profitto": 0.7
 },
 "Premier League|Tottenham|Bournemouth|2026-12-26": {
 "campionato": "Premier League",
@@ -813,7 +823,7 @@
 "reale": 1.684,
 "stake": 1,
 "visto": "2026-12-26T13:56+00:00",
-"esito": null,
+"esito": "vinta",
 "k": "corner_1x2|Premier League|Tottenham|Bournemouth|2026-12-26",
 "pin_ch": 1.691,
 "clv": 0.0349,
@@ -822,7 +832,12 @@
 "fid": "id1000001772221534",
 "q_ch": 1.67,
 "q_ch_ora": "2026-12-26T14:41+00:00",
-"q_def": true
+"q_def": true,
+"corner": [
+5,
+4
+],
+"profitto": 0.75
 },
 "Premier League|Fulham|Brighton|2026-12-26": {
 "campionato": "Premier League",
@@ -851,8 +866,7 @@
 4,
 11
 ],
-"profitto": 0.95,
-"provvisorio": true
+"profitto": 0.95
 },
 "Scottish Premiership|Kilmarnock|Rangers|2026-12-26": {
 "campionato": "Scottish Premiership",
@@ -880,8 +894,7 @@
 7,
 13
 ],
-"profitto": 0.33,
-"provvisorio": true
+"profitto": 0.33
 },
 "Serie B|Mantova|Padova|2026-12-27": {
 "campionato": "Serie B",
@@ -908,8 +921,7 @@
 7,
 4
 ],
-"profitto": 0.5,
-"provvisorio": true
+"profitto": 0.5
 }
 },
 "candidato_hcp": {},
@@ -944,8 +956,7 @@
 1,
 3
 ],
-"profitto": -0.25,
-"provvisorio": true
+"profitto": -0.25
 },
 "Championship|Blackburn|Birmingham|2026-12-26": {
 "campionato": "Championship",
@@ -977,8 +988,7 @@
 2,
 5
 ],
-"profitto": -0.25,
-"provvisorio": true
+"profitto": -0.25
 },
 "Championship|Portsmouth|Watford|2026-12-26": {
 "campionato": "Championship",
@@ -1010,8 +1020,7 @@
 2,
 5
 ],
-"profitto": 0.562,
-"provvisorio": true
+"profitto": 0.562
 },
 "Championship|Preston|Derby|2026-12-26": {
 "campionato": "Championship",
@@ -1043,8 +1052,7 @@
 0,
 2
 ],
-"profitto": 0.25,
-"provvisorio": true
+"profitto": 0.25
 },
 "Championship|West Ham|Norwich|2026-12-26": {
 "campionato": "Championship",
@@ -1076,8 +1084,7 @@
 1,
 4
 ],
-"profitto": -0.25,
-"provvisorio": true
+"profitto": -0.25
 },
 "Premier League|Newcastle|Man City|2026-12-26": {
 "campionato": "Premier League",
@@ -1109,8 +1116,7 @@
 0,
 1
 ],
-"profitto": -0.25,
-"provvisorio": true
+"profitto": -0.25
 },
 "Premier League|Aston Villa|Leeds|2026-12-26": {
 "campionato": "Premier League",
@@ -1142,8 +1148,7 @@
 3,
 2
 ],
-"profitto": -0.25,
-"provvisorio": true
+"profitto": -0.25
 },
 "Premier League|Fulham|Brighton|2026-12-26": {
 "campionato": "Premier League",
@@ -1175,8 +1180,7 @@
 3,
 3
 ],
-"profitto": -0.25,
-"provvisorio": true
+"profitto": -0.25
 },
 "Premier League|Ipswich|Brentford|2026-12-26": {
 "campionato": "Premier League",
@@ -1208,8 +1212,7 @@
 1,
 0
 ],
-"profitto": 0.525,
-"provvisorio": true
+"profitto": 0.525
 },
 "Premier League|Hull|Liverpool|2026-12-26": {
 "campionato": "Premier League",
@@ -1240,8 +1243,7 @@
 3,
 1
 ],
-"profitto": 0.213,
-"provvisorio": true
+"profitto": 0.213
 },
 "Premier League|Tottenham|Bournemouth|2026-12-26": {
 "campionato": "Premier League",
@@ -1273,8 +1275,7 @@
 2,
 2
 ],
-"profitto": -0.25,
-"provvisorio": true
+"profitto": -0.25
 },
 "Championship|Cardiff|Millwall|2026-12-26": {
 "campionato": "Championship",
@@ -1306,8 +1307,7 @@
 0,
 2
 ],
-"profitto": 0.45,
-"provvisorio": true
+"profitto": 0.45
 },
 "Championship|Lincoln|West Brom|2026-12-26": {
 "campionato": "Championship",
@@ -1337,8 +1337,7 @@
 1,
 6
 ],
-"profitto": 1.0,
-"provvisorio": true
+"profitto": 1.0
 },
 "Premier League|Man United|Nott'm Forest|2026-12-27": {
 "campionato": "Premier League",
@@ -1369,8 +1368,53 @@
 2,
 2
 ],
-"profitto": -0.25,
-"provvisorio": true
+"profitto": -0.25
+},
+"Championship|Birmingham|Cardiff|2026-12-29": {
+"campionato": "Championship",
+"casa": "Birmingham",
+"trasferta": "Cardiff",
+"inizio": "2026-12-29T20:00:00+00:00",
+"mercato": "cart",
+"linea": "3.5",
+"lato": "under",
+"book": "snai.it",
+"quota": 3.0,
+"reale": 2.546,
+"valore": 0.1784,
+"fonti": "P",
+"alta": false,
+"attesi": 4.05,
+"accordo": true,
+"stake": 0.25,
+"visto": "2026-12-29T07:41+00:00",
+"esito": null,
+"fid": "id1000001872340224",
+"q_ch": 3.0,
+"q_ch_ora": "2026-12-29T07:41+00:00"
+},
+"Championship|Southampton|West Ham|2026-12-29": {
+"campionato": "Championship",
+"casa": "Southampton",
+"trasferta": "West Ham",
+"inizio": "2026-12-29T20:15:00+00:00",
+"mercato": "cart_casa",
+"linea": "2.5",
+"lato": "under",
+"book": "snai.it",
+"quota": 1.6,
+"reale": 1.475,
+"valore": 0.0851,
+"fonti": "PE",
+"alta": false,
+"attesi": 1.97,
+"accordo": true,
+"stake": 0.25,
+"visto": "2026-12-29T07:41+00:00",
+"esito": null,
+"fid": "id1000001872340238",
+"q_ch": 1.6,
+"q_ch_ora": "2026-12-29T07:41+00:00"
 }
 },
 "cart_1x2": {
@@ -1401,8 +1445,29 @@
 2,
 5
 ],
-"profitto": -0.25,
-"provvisorio": true
+"profitto": -0.25
+},
+"Championship|Millwall|Portsmouth|2026-12-29": {
+"campionato": "Championship",
+"casa": "Millwall",
+"trasferta": "Portsmouth",
+"inizio": "2026-12-29T19:45:00+00:00",
+"mercato": "cart_1x2",
+"linea": "0.0",
+"lato": "1",
+"book": "snai.it",
+"quota": 3.0,
+"reale": 2.761,
+"valore": 0.0868,
+"fonti": "P",
+"stake": 0.25,
+"visto": "2026-12-29T07:41+00:00",
+"esito": null,
+"fid": "id1000001872340234",
+"q_ch": 3.0,
+"q_ch_ora": "2026-12-29T07:41+00:00",
+"pin_ch": 2.761,
+"clv": 0.0868
 }
 },
 "doppie": {
@@ -1592,6 +1657,63 @@
 "q_ch": 5.6,
 "q_def": true,
 "profitto": -0.1
+},
+"doppia||snai.it||Championship|Birmingham|Cardiff|2026-12-29||Championship|Southampton|West Ham|2026-12-29": {
+"k": "doppia||snai.it||Championship|Birmingham|Cardiff|2026-12-29||Championship|Southampton|West Ham|2026-12-29",
+"giorno": "2026-12-29",
+"book": "snai.it",
+"inizio": "2026-12-29T20:00:00+00:00",
+"gambe": [
+{
+"campionato": "Championship",
+"casa": "Birmingham",
+"trasferta": "Cardiff",
+"inizio": "2026-12-29T20:00:00+00:00",
+"mercato": "cart",
+"linea": "3.5",
+"lato": "under",
+"quota": 3.0,
+"giusta": 2.546,
+"minima": 2.75,
+"tipo": "cartellini",
+"ref": "Championship|Birmingham|Cardiff|2026-12-29",
+"test": false,
+"book": "snai.it",
+"fid": "id1000001872340224",
+"q_ch": 3.0,
+"q_ch_ora": "2026-12-29T07:41+00:00",
+"esito": null
+},
+{
+"campionato": "Championship",
+"casa": "Southampton",
+"trasferta": "West Ham",
+"inizio": "2026-12-29T20:15:00+00:00",
+"mercato": "cart_casa",
+"linea": "2.5",
+"lato": "under",
+"quota": 1.6,
+"giusta": 1.475,
+"minima": 1.59,
+"tipo": "cartellini",
+"ref": "Championship|Southampton|West Ham|2026-12-29",
+"test": false,
+"book": "snai.it",
+"fid": "id1000001872340238",
+"q_ch": 1.6,
+"q_ch_ora": "2026-12-29T07:41+00:00",
+"esito": null
+}
+],
+"quota": 4.8,
+"reale": 3.76,
+"minima": 4.38,
+"stake": 0.1,
+"visto": "2026-12-29T07:41+00:00",
+"esito": null,
+"q_ch": 4.8,
+"q_def": false,
+"ok": true
 }
 },
 "doppie_test": {
@@ -1625,8 +1747,7 @@
 1,
 4
 ],
-"profitto": 0,
-"provvisorio": true
+"profitto": 0
 },
 {
 "campionato": "Championship",
@@ -1693,8 +1814,7 @@
 1,
 4
 ],
-"profitto": 0,
-"provvisorio": true
+"profitto": 0
 },
 {
 "campionato": "Championship",
@@ -1720,8 +1840,7 @@
 0,
 2
 ],
-"profitto": 0.0,
-"provvisorio": true
+"profitto": 0.0
 }
 ],
 "quota": 12.25,
@@ -1788,8 +1907,7 @@
 1,
 4
 ],
-"profitto": 0,
-"provvisorio": true
+"profitto": 0
 }
 ],
 "quota": 13.12,
@@ -1835,8 +1953,7 @@
 1,
 4
 ],
-"profitto": 0,
-"provvisorio": true
+"profitto": 0
 },
 {
 "campionato": "Premier League",
@@ -1863,8 +1980,7 @@
 0,
 1
 ],
-"profitto": 0,
-"provvisorio": true
+"profitto": 0
 }
 ],
 "quota": 13.12,
@@ -1931,8 +2047,7 @@
 0,
 2
 ],
-"profitto": 0.0,
-"provvisorio": true
+"profitto": 0.0
 }
 ],
 "quota": 15.75,
@@ -2062,8 +2177,7 @@
 0,
 1
 ],
-"profitto": 0,
-"provvisorio": true
+"profitto": 0
 }
 ],
 "quota": 16.88,
@@ -2130,8 +2244,7 @@
 0,
 2
 ],
-"profitto": 0.0,
-"provvisorio": true
+"profitto": 0.0
 }
 ],
 "quota": 13.12,
@@ -2177,8 +2290,7 @@
 0,
 2
 ],
-"profitto": 0.0,
-"provvisorio": true
+"profitto": 0.0
 },
 {
 "campionato": "Premier League",
@@ -2205,8 +2317,7 @@
 0,
 1
 ],
-"profitto": 0,
-"provvisorio": true
+"profitto": 0
 }
 ],
 "quota": 13.12,
@@ -2274,8 +2385,7 @@
 0,
 1
 ],
-"profitto": 0,
-"provvisorio": true
+"profitto": 0
 }
 ],
 "quota": 14.06,
@@ -2290,6 +2400,120 @@
 "q_ch": 14.06,
 "q_def": true,
 "profitto": -0.1
+},
+"doppiatest||snai.it||Championship|Birmingham|Cardiff|2026-12-29||Championship|Millwall|Portsmouth|2026-12-29": {
+"k": "doppiatest||snai.it||Championship|Birmingham|Cardiff|2026-12-29||Championship|Millwall|Portsmouth|2026-12-29",
+"giorno": "2026-12-29",
+"book": "snai.it",
+"inizio": "2026-12-29T19:45:00+00:00",
+"gambe": [
+{
+"campionato": "Championship",
+"casa": "Millwall",
+"trasferta": "Portsmouth",
+"inizio": "2026-12-29T19:45:00+00:00",
+"mercato": "cart_1x2",
+"linea": "0.0",
+"lato": "1",
+"quota": 3.0,
+"giusta": 2.761,
+"minima": 2.98,
+"tipo": "cart_1x2",
+"ref": "Championship|Millwall|Portsmouth|2026-12-29",
+"test": true,
+"book": "snai.it",
+"fid": "id1000001872340234",
+"q_ch": 3.0,
+"q_ch_ora": "2026-12-29T07:41+00:00",
+"esito": null
+},
+{
+"campionato": "Championship",
+"casa": "Birmingham",
+"trasferta": "Cardiff",
+"inizio": "2026-12-29T20:00:00+00:00",
+"mercato": "cart",
+"linea": "3.5",
+"lato": "under",
+"quota": 3.0,
+"giusta": 2.546,
+"minima": 2.75,
+"tipo": "cartellini",
+"ref": "Championship|Birmingham|Cardiff|2026-12-29",
+"test": false,
+"book": "snai.it",
+"fid": "id1000001872340224",
+"q_ch": 3.0,
+"q_ch_ora": "2026-12-29T07:41+00:00",
+"esito": null
+}
+],
+"quota": 9.0,
+"reale": 7.03,
+"minima": 8.2,
+"stake": 0.1,
+"visto": "2026-12-29T07:41+00:00",
+"esito": null,
+"q_ch": 9.0,
+"q_def": false,
+"ok": true
+},
+"doppiatest||snai.it||Championship|Millwall|Portsmouth|2026-12-29||Championship|Southampton|West Ham|2026-12-29": {
+"k": "doppiatest||snai.it||Championship|Millwall|Portsmouth|2026-12-29||Championship|Southampton|West Ham|2026-12-29",
+"giorno": "2026-12-29",
+"book": "snai.it",
+"inizio": "2026-12-29T19:45:00+00:00",
+"gambe": [
+{
+"campionato": "Championship",
+"casa": "Millwall",
+"trasferta": "Portsmouth",
+"inizio": "2026-12-29T19:45:00+00:00",
+"mercato": "cart_1x2",
+"linea": "0.0",
+"lato": "1",
+"quota": 3.0,
+"giusta": 2.761,
+"minima": 2.98,
+"tipo": "cart_1x2",
+"ref": "Championship|Millwall|Portsmouth|2026-12-29",
+"test": true,
+"book": "snai.it",
+"fid": "id1000001872340234",
+"q_ch": 3.0,
+"q_ch_ora": "2026-12-29T07:41+00:00",
+"esito": null
+},
+{
+"campionato": "Championship",
+"casa": "Southampton",
+"trasferta": "West Ham",
+"inizio": "2026-12-29T20:15:00+00:00",
+"mercato": "cart_casa",
+"linea": "2.5",
+"lato": "under",
+"quota": 1.6,
+"giusta": 1.475,
+"minima": 1.59,
+"tipo": "cartellini",
+"ref": "Championship|Southampton|West Ham|2026-12-29",
+"test": false,
+"book": "snai.it",
+"fid": "id1000001872340238",
+"q_ch": 1.6,
+"q_ch_ora": "2026-12-29T07:41+00:00",
+"esito": null
+}
+],
+"quota": 4.8,
+"reale": 4.07,
+"minima": 4.74,
+"stake": 0.1,
+"visto": "2026-12-29T07:41+00:00",
+"esito": null,
+"q_ch": 4.8,
+"q_def": false,
+"ok": true
 }
 },
 "cart_betaland": {}
