@@ -722,7 +722,10 @@
 "k": "Primeira Liga|Estoril|Alverca|2026-12-30|corner_1x2|0.0|1",
 "fid": "id1000023872531092",
 "q_ch": 2.25,
-"q_ch_ora": "2026-12-27T14:53+00:00"
+"q_ch_ora": "2026-12-27T14:53+00:00",
+"pin_ch": 2.059,
+"clv": 0.0928,
+"pin_ch_ora": "2026-12-30T07:32+00:00"
 },
 "Premier League|Man United|Sunderland|2026-12-30|corner|9.5|over": {
 "campionato": "Premier League",
@@ -743,11 +746,11 @@
 "esito": null,
 "k": "Premier League|Man United|Sunderland|2026-12-30|corner|9.5|over",
 "fid": "id1000001772221550",
-"q_ch": 1.8,
-"q_ch_ora": "2026-12-29T15:05+00:00",
-"pin_ch": 1.95,
-"clv": 0.0772,
-"pin_ch_ora": "2026-12-29T15:05+00:00"
+"q_ch": 1.85,
+"q_ch_ora": "2026-12-30T07:32+00:00",
+"pin_ch": 1.982,
+"clv": 0.0593,
+"pin_ch_ora": "2026-12-30T07:32+00:00"
 },
 "Premier League|Aston Villa|Liverpool|2026-12-30|corner|11.5|under": {
 "campionato": "Premier League",
@@ -768,8 +771,11 @@
 "esito": null,
 "k": "Premier League|Aston Villa|Liverpool|2026-12-30|corner|11.5|under",
 "fid": "id1000001772221536",
-"q_ch": 1.57,
-"q_ch_ora": "2026-12-29T15:05+00:00"
+"q_ch": 1.62,
+"q_ch_ora": "2026-12-30T07:32+00:00",
+"pin_ch": 1.776,
+"clv": -0.116,
+"pin_ch_ora": "2026-12-30T07:32+00:00"
 },
 "Premier League|Aston Villa|Liverpool|2026-12-30|corner|10.5|under": {
 "campionato": "Premier League",
@@ -790,8 +796,11 @@
 "esito": null,
 "k": "Premier League|Aston Villa|Liverpool|2026-12-30|corner|10.5|under",
 "fid": "id1000001772221536",
-"q_ch": 1.85,
-"q_ch_ora": "2026-12-29T15:05+00:00"
+"q_ch": 2.0,
+"q_ch_ora": "2026-12-30T07:32+00:00",
+"pin_ch": 2.195,
+"clv": -0.1573,
+"pin_ch_ora": "2026-12-30T07:32+00:00"
 }
 },
 "versione": 2,
@@ -1432,12 +1441,19 @@
 "accordo": true,
 "stake": 0.25,
 "visto": "2026-12-29T07:41+00:00",
-"esito": null,
+"esito": "vinta",
 "fid": "id1000001872340224",
 "q_ch": 2.3,
-"q_ch_ora": "2026-12-29T15:05+00:00",
+"q_ch_ora": "2026-12-29T17:43+00:00",
 "pin_ch": 2.571,
-"clv": 0.1668
+"clv": 0.1668,
+"q_def": true,
+"cartellini": [
+1,
+2
+],
+"profitto": 0.5,
+"provvisorio": true
 },
 "Championship|Southampton|West Ham|2026-12-29": {
 "campionato": "Championship",
@@ -1457,12 +1473,19 @@
 "accordo": true,
 "stake": 0.25,
 "visto": "2026-12-29T07:41+00:00",
-"esito": null,
+"esito": "vinta",
 "fid": "id1000001872340238",
 "q_ch": 1.6,
-"q_ch_ora": "2026-12-29T15:05+00:00",
+"q_ch_ora": "2026-12-29T13:36+00:00",
 "pin_ch": 1.527,
-"clv": 0.0478
+"clv": 0.0478,
+"q_def": true,
+"cartellini": [
+1,
+4
+],
+"profitto": 0.15,
+"provvisorio": true
 },
 "Championship|Middlesbrough|Bolton|2026-12-29": {
 "campionato": "Championship",
@@ -1482,12 +1505,19 @@
 "accordo": true,
 "stake": 0.25,
 "visto": "2026-12-29T11:07+00:00",
-"esito": null,
+"esito": "persa",
 "fid": "id1000001872340232",
 "q_ch": 3.0,
-"q_ch_ora": "2026-12-29T11:07+00:00",
+"q_ch_ora": "2026-12-29T17:17+00:00",
 "pin_ch": 2.752,
-"clv": 0.0903
+"clv": 0.0903,
+"q_def": true,
+"cartellini": [
+2,
+1
+],
+"profitto": -0.25,
+"provvisorio": true
 },
 "Premier League|Everton|Man City|2026-12-29": {
 "campionato": "Premier League",
@@ -1507,12 +1537,19 @@
 "accordo": false,
 "stake": 0.25,
 "visto": "2026-12-29T11:07+00:00",
-"esito": null,
+"esito": "persa",
 "fid": "id1000001772221542",
-"q_ch": 3.8,
-"q_ch_ora": "2026-12-29T15:05+00:00",
+"q_ch": 3.85,
+"q_ch_ora": "2026-12-29T20:05+00:00",
 "pin_ch": 3.371,
-"clv": 0.0977
+"clv": 0.0977,
+"q_def": true,
+"cartellini": [
+0,
+2
+],
+"profitto": -0.25,
+"provvisorio": true
 }
 },
 "cart_1x2": {
@@ -1560,12 +1597,19 @@
 "fonti": "P",
 "stake": 0.25,
 "visto": "2026-12-29T07:41+00:00",
-"esito": null,
+"esito": "persa",
 "fid": "id1000001872340234",
-"q_ch": 3.0,
-"q_ch_ora": "2026-12-29T07:41+00:00",
+"q_ch": 2.9,
+"q_ch_ora": "2026-12-29T19:01+00:00",
 "pin_ch": 2.761,
-"clv": 0.0868
+"clv": 0.0868,
+"q_def": true,
+"cartellini": [
+1,
+2
+],
+"profitto": -0.25,
+"provvisorio": true
 }
 },
 "doppie": {
@@ -1779,8 +1823,9 @@
 "book": "snai.it",
 "fid": "id1000001872340224",
 "q_ch": 2.3,
-"q_ch_ora": "2026-12-29T15:05+00:00",
-"esito": null
+"q_ch_ora": "2026-12-29T17:43+00:00",
+"esito": "vinta",
+"q_def": true
 },
 {
 "campionato": "Championship",
@@ -1799,8 +1844,9 @@
 "book": "snai.it",
 "fid": "id1000001872340238",
 "q_ch": 1.6,
-"q_ch_ora": "2026-12-29T15:05+00:00",
-"esito": null
+"q_ch_ora": "2026-12-29T13:36+00:00",
+"esito": "vinta",
+"q_def": true
 }
 ],
 "quota": 4.8,
@@ -1808,12 +1854,14 @@
 "minima": 4.38,
 "stake": 0.1,
 "visto": "2026-12-29T07:41+00:00",
-"esito": null,
+"esito": "vinta",
 "q_ch": 3.68,
-"q_def": false,
+"q_def": true,
 "ok": false,
 "pin_ch": 3.926,
-"clv": 0.2226
+"clv": 0.2226,
+"pagata": 4.8,
+"profitto": 0.38
 },
 "doppia||snai.it||Championship|Birmingham|Cardiff|2026-12-29||Championship|Middlesbrough|Bolton|2026-12-29": {
 "k": "doppia||snai.it||Championship|Birmingham|Cardiff|2026-12-29||Championship|Middlesbrough|Bolton|2026-12-29",
@@ -1838,8 +1886,9 @@
 "book": "snai.it",
 "fid": "id1000001872340232",
 "q_ch": 3.0,
-"q_ch_ora": "2026-12-29T11:07+00:00",
-"esito": null
+"q_ch_ora": "2026-12-29T17:17+00:00",
+"esito": "persa",
+"q_def": true
 },
 {
 "campionato": "Championship",
@@ -1858,8 +1907,9 @@
 "book": "snai.it",
 "fid": "id1000001872340224",
 "q_ch": 2.3,
-"q_ch_ora": "2026-12-29T15:05+00:00",
-"esito": null
+"q_ch_ora": "2026-12-29T17:43+00:00",
+"esito": "vinta",
+"q_def": true
 }
 ],
 "quota": 8.25,
@@ -1867,12 +1917,13 @@
 "minima": 7.89,
 "stake": 0.1,
 "visto": "2026-12-29T11:07+00:00",
-"esito": null,
+"esito": "persa",
 "q_ch": 6.9,
-"q_def": false,
+"q_def": true,
 "ok": false,
 "pin_ch": 7.075,
-"clv": 0.1661
+"clv": 0.1661,
+"profitto": -0.1
 }
 },
 "doppie_test": {
@@ -2582,9 +2633,10 @@
 "test": true,
 "book": "snai.it",
 "fid": "id1000001872340234",
-"q_ch": 3.1,
-"q_ch_ora": "2026-12-29T11:07+00:00",
-"esito": null
+"q_ch": 2.9,
+"q_ch_ora": "2026-12-29T19:01+00:00",
+"esito": "persa",
+"q_def": true
 },
 {
 "campionato": "Championship",
@@ -2603,8 +2655,9 @@
 "book": "snai.it",
 "fid": "id1000001872340224",
 "q_ch": 2.3,
-"q_ch_ora": "2026-12-29T15:05+00:00",
-"esito": null
+"q_ch_ora": "2026-12-29T17:43+00:00",
+"esito": "vinta",
+"q_def": true
 }
 ],
 "quota": 9.0,
@@ -2612,12 +2665,13 @@
 "minima": 8.2,
 "stake": 0.1,
 "visto": "2026-12-29T07:41+00:00",
-"esito": null,
-"q_ch": 7.13,
-"q_def": false,
+"esito": "persa",
+"q_ch": 6.67,
+"q_def": true,
 "ok": false,
 "pin_ch": 7.099,
-"clv": 0.2678
+"clv": 0.2678,
+"profitto": -0.1
 },
 "doppiatest||snai.it||Championship|Millwall|Portsmouth|2026-12-29||Championship|Southampton|West Ham|2026-12-29": {
 "k": "doppiatest||snai.it||Championship|Millwall|Portsmouth|2026-12-29||Championship|Southampton|West Ham|2026-12-29",
@@ -2641,9 +2695,10 @@
 "test": true,
 "book": "snai.it",
 "fid": "id1000001872340234",
-"q_ch": 3.1,
-"q_ch_ora": "2026-12-29T11:07+00:00",
-"esito": null
+"q_ch": 2.9,
+"q_ch_ora": "2026-12-29T19:01+00:00",
+"esito": "persa",
+"q_def": true
 },
 {
 "campionato": "Championship",
@@ -2662,8 +2717,9 @@
 "book": "snai.it",
 "fid": "id1000001872340238",
 "q_ch": 1.6,
-"q_ch_ora": "2026-12-29T15:05+00:00",
-"esito": null
+"q_ch_ora": "2026-12-29T13:36+00:00",
+"esito": "vinta",
+"q_def": true
 }
 ],
 "quota": 4.8,
@@ -2671,12 +2727,13 @@
 "minima": 4.74,
 "stake": 0.1,
 "visto": "2026-12-29T07:41+00:00",
-"esito": null,
-"q_ch": 4.96,
-"q_def": false,
+"esito": "persa",
+"q_ch": 4.64,
+"q_def": true,
 "ok": false,
 "pin_ch": 4.216,
-"clv": 0.1385
+"clv": 0.1385,
+"profitto": -0.1
 },
 "doppiatest||snai.it||Championship|Middlesbrough|Bolton|2026-12-29||Championship|Millwall|Portsmouth|2026-12-29": {
 "k": "doppiatest||snai.it||Championship|Middlesbrough|Bolton|2026-12-29||Championship|Millwall|Portsmouth|2026-12-29",
@@ -2700,9 +2757,10 @@
 "test": true,
 "book": "snai.it",
 "fid": "id1000001872340234",
-"q_ch": 3.1,
-"q_ch_ora": "2026-12-29T11:07+00:00",
-"esito": null
+"q_ch": 2.9,
+"q_ch_ora": "2026-12-29T19:01+00:00",
+"esito": "persa",
+"q_def": true
 },
 {
 "campionato": "Championship",
@@ -2721,8 +2779,9 @@
 "book": "snai.it",
 "fid": "id1000001872340232",
 "q_ch": 3.0,
-"q_ch_ora": "2026-12-29T11:07+00:00",
-"esito": null
+"q_ch_ora": "2026-12-29T17:17+00:00",
+"esito": "persa",
+"q_def": true
 }
 ],
 "quota": 9.3,
@@ -2730,12 +2789,13 @@
 "minima": 8.71,
 "stake": 0.1,
 "visto": "2026-12-29T11:07+00:00",
-"esito": null,
-"q_ch": 9.3,
-"q_def": false,
+"esito": "persa",
+"q_ch": 8.7,
+"q_def": true,
 "ok": false,
 "pin_ch": 7.598,
-"clv": 0.224
+"clv": 0.224,
+"profitto": -0.1
 }
 },
 "cart_betaland": {}
