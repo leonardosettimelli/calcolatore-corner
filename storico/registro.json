@@ -728,10 +728,9 @@
 "pin_ch_ora": "2026-12-30T15:06+00:00",
 "corner": [
 5,
-6
+5
 ],
-"profitto": -0.25,
-"provvisorio": true
+"profitto": -0.25
 },
 "Premier League|Man United|Sunderland|2026-12-30|corner|9.5|over": {
 "campionato": "Premier League",
@@ -762,8 +761,7 @@
 1,
 5
 ],
-"profitto": -0.5,
-"provvisorio": true
+"profitto": -0.5
 },
 "Premier League|Aston Villa|Liverpool|2026-12-30|corner|11.5|under": {
 "campionato": "Premier League",
@@ -794,8 +792,7 @@
 9,
 5
 ],
-"profitto": -0.5,
-"provvisorio": true
+"profitto": -0.5
 },
 "Premier League|Aston Villa|Liverpool|2026-12-30|corner|10.5|under": {
 "campionato": "Premier League",
@@ -826,8 +823,7 @@
 9,
 5
 ],
-"profitto": -0.25,
-"provvisorio": true
+"profitto": -0.25
 },
 "Premier League|Brighton|Man United|2027-01-02|corner_hcp|-0.5|casa": {
 "campionato": "Premier League",
@@ -849,10 +845,10 @@
 "k": "Premier League|Brighton|Man United|2027-01-02|corner_hcp|-0.5|casa",
 "fid": "id1000001772221562",
 "q_ch": 1.57,
-"q_ch_ora": "2026-12-31T07:33+00:00",
+"q_ch_ora": "2026-12-31T11:02+00:00",
 "pin_ch": 1.732,
 "clv": -0.0356,
-"pin_ch_ora": "2026-12-31T07:33+00:00"
+"pin_ch_ora": "2026-12-31T11:02+00:00"
 },
 "Premier League|Brighton|Man United|2027-01-02|corner_hcp|-1.5|casa": {
 "campionato": "Premier League",
@@ -874,10 +870,10 @@
 "k": "Premier League|Brighton|Man United|2027-01-02|corner_hcp|-1.5|casa",
 "fid": "id1000001772221562",
 "q_ch": 1.88,
-"q_ch_ora": "2026-12-31T07:33+00:00",
+"q_ch_ora": "2026-12-31T11:02+00:00",
 "pin_ch": 2.066,
 "clv": -0.0415,
-"pin_ch_ora": "2026-12-31T07:33+00:00"
+"pin_ch_ora": "2026-12-31T11:02+00:00"
 },
 "Premier League|Brighton|Man United|2027-01-02|corner_1x2|0.0|1": {
 "campionato": "Premier League",
@@ -899,10 +895,10 @@
 "k": "Premier League|Brighton|Man United|2027-01-02|corner_1x2|0.0|1",
 "fid": "id1000001772221562",
 "q_ch": 1.57,
-"q_ch_ora": "2026-12-31T07:33+00:00",
-"pin_ch": 1.701,
-"clv": -0.018,
-"pin_ch_ora": "2026-12-31T07:33+00:00"
+"q_ch_ora": "2026-12-31T11:02+00:00",
+"pin_ch": 1.7,
+"clv": -0.0175,
+"pin_ch_ora": "2026-12-31T11:02+00:00"
 },
 "Premier League|Arsenal|Ipswich|2027-01-02|corner_casa|7.5|over": {
 "campionato": "Premier League",
@@ -924,10 +920,10 @@
 "k": "Premier League|Arsenal|Ipswich|2027-01-02|corner_casa|7.5|over",
 "fid": "id1000001772221556",
 "q_ch": 2.1,
-"q_ch_ora": "2026-12-31T07:33+00:00",
-"pin_ch": 2.255,
-"clv": 0.1088,
-"pin_ch_ora": "2026-12-31T07:33+00:00"
+"q_ch_ora": "2026-12-31T11:02+00:00",
+"pin_ch": 2.254,
+"clv": 0.109,
+"pin_ch_ora": "2026-12-31T11:02+00:00"
 },
 "Premier League|Brentford|Crystal Palace|2027-01-02|corner_hcp|-2.5|ospite": {
 "campionato": "Premier League",
@@ -949,10 +945,10 @@
 "k": "Premier League|Brentford|Crystal Palace|2027-01-02|corner_hcp|-2.5|ospite",
 "fid": "id1000001772221560",
 "q_ch": 1.95,
-"q_ch_ora": "2026-12-31T07:33+00:00",
+"q_ch_ora": "2026-12-31T11:02+00:00",
 "pin_ch": 2.195,
 "clv": -0.1344,
-"pin_ch_ora": "2026-12-31T07:33+00:00"
+"pin_ch_ora": "2026-12-31T11:02+00:00"
 },
 "Championship|Norwich|Lincoln|2027-01-01|corner|9.5|over": {
 "campionato": "Championship",
@@ -973,8 +969,149 @@
 "esito": null,
 "k": "Championship|Norwich|Lincoln|2027-01-01|corner|9.5|over",
 "fid": "id1000001872340260",
+"q_ch": 1.75,
+"q_ch_ora": "2026-12-31T11:02+00:00"
+},
+"Serie A|Torino|Venezia|2027-01-02|corner_1x2|0.0|1": {
+"campionato": "Serie A",
+"casa": "Torino",
+"trasferta": "Venezia",
+"inizio": "2027-01-02T14:00:00+00:00",
+"mercato": "corner_1x2",
+"linea": "0.0",
+"lato": "1",
+"livello": "errprova",
+"book": "snai.it",
+"quota": 1.85,
+"reale": 1.74,
+"stake": 0.25,
+"visto": "2026-12-31T11:02+00:00",
+"fonti": "PE",
+"margine": 1.13,
+"esito": null,
+"k": "Serie A|Torino|Venezia|2027-01-02|corner_1x2|0.0|1",
+"fid": "id1000002371945524",
+"q_ch": 1.85,
+"q_ch_ora": "2026-12-31T11:02+00:00",
+"pin_ch": 1.74,
+"clv": 0.0634,
+"pin_ch_ora": "2026-12-31T11:02+00:00"
+},
+"League One|Stockport|Burton|2027-01-02|corner|9.5|over": {
+"campionato": "League One",
+"casa": "Stockport",
+"trasferta": "Burton",
+"inizio": "2027-01-02T15:00:00+00:00",
+"mercato": "corner",
+"linea": "9.5",
+"lato": "over",
+"livello": "errprova",
+"book": "snai.it",
+"quota": 1.8,
+"reale": 1.677,
+"stake": 0.25,
+"visto": "2026-12-31T11:02+00:00",
+"fonti": "M",
+"margine": 1.1,
+"esito": null,
+"k": "League One|Stockport|Burton|2027-01-02|corner|9.5|over",
+"fid": "id1000002472341568",
+"q_ch": 1.8,
+"q_ch_ora": "2026-12-31T11:02+00:00"
+},
+"League One|Stockport|Burton|2027-01-02|corner|10.5|over": {
+"campionato": "League One",
+"casa": "Stockport",
+"trasferta": "Burton",
+"inizio": "2027-01-02T15:00:00+00:00",
+"mercato": "corner",
+"linea": "10.5",
+"lato": "over",
+"livello": "errprova",
+"book": "snai.it",
+"quota": 2.2,
+"reale": 2.067,
+"stake": 0.25,
+"visto": "2026-12-31T11:02+00:00",
+"fonti": "M",
+"margine": 0.1,
+"esito": null,
+"k": "League One|Stockport|Burton|2027-01-02|corner|10.5|over",
+"fid": "id1000002472341568",
+"q_ch": 2.2,
+"q_ch_ora": "2026-12-31T11:02+00:00"
+},
+"Serie A|Parma|Napoli|2027-01-03|corner_casa|3.5|over": {
+"campionato": "Serie A",
+"casa": "Parma",
+"trasferta": "Napoli",
+"inizio": "2027-01-03T17:00:00+00:00",
+"mercato": "corner_casa",
+"linea": "3.5",
+"lato": "over",
+"livello": "limite",
+"book": "snai.it",
+"quota": 2.2,
+"reale": 2.055,
+"stake": 0.25,
+"visto": "2026-12-31T11:02+00:00",
+"fonti": "P",
+"margine": 0.03,
+"esito": null,
+"k": "Serie A|Parma|Napoli|2027-01-03|corner_casa|3.5|over",
+"fid": "id1000002371945520",
+"q_ch": 2.2,
+"q_ch_ora": "2026-12-31T11:02+00:00",
+"pin_ch": 2.055,
+"clv": 0.0705,
+"pin_ch_ora": "2026-12-31T11:02+00:00"
+},
+"Serie A|Torino|Venezia|2027-01-02|corner_ospite|4.5|under": {
+"campionato": "Serie A",
+"casa": "Torino",
+"trasferta": "Venezia",
+"inizio": "2027-01-02T14:00:00+00:00",
+"mercato": "corner_ospite",
+"linea": "4.5",
+"lato": "under",
+"livello": "limite",
+"book": "snai.it",
+"quota": 1.72,
+"reale": 1.605,
+"stake": 0.5,
+"visto": "2026-12-31T11:02+00:00",
+"fonti": "PE",
+"margine": 0.27,
+"esito": null,
+"k": "Serie A|Torino|Venezia|2027-01-02|corner_ospite|4.5|under",
+"fid": "id1000002371945524",
 "q_ch": 1.72,
-"q_ch_ora": "2026-12-31T07:33+00:00"
+"q_ch_ora": "2026-12-31T11:02+00:00",
+"pin_ch": 1.605,
+"clv": 0.0714,
+"pin_ch_ora": "2026-12-31T11:02+00:00"
+},
+"League One|Leyton Orient|Oxford|2027-01-01|corner|10.5|under": {
+"campionato": "League One",
+"casa": "Leyton Orient",
+"trasferta": "Oxford",
+"inizio": "2027-01-01T15:00:00+00:00",
+"mercato": "corner",
+"linea": "10.5",
+"lato": "under",
+"livello": "limite",
+"book": "snai.it",
+"quota": 1.9,
+"reale": 1.791,
+"stake": 0.25,
+"visto": "2026-12-31T11:02+00:00",
+"fonti": "M",
+"margine": 0.28,
+"esito": null,
+"k": "League One|Leyton Orient|Oxford|2027-01-01|corner|10.5|under",
+"fid": "id1000002472341560",
+"q_ch": 1.9,
+"q_ch_ora": "2026-12-31T11:02+00:00"
 }
 },
 "versione": 2,
@@ -1615,7 +1752,7 @@
 "accordo": true,
 "stake": 0.25,
 "visto": "2026-12-29T07:41+00:00",
-"esito": "vinta",
+"esito": "persa",
 "fid": "id1000001872340224",
 "q_ch": 2.3,
 "q_ch_ora": "2026-12-29T17:43+00:00",
@@ -1623,11 +1760,10 @@
 "clv": 0.1668,
 "q_def": true,
 "cartellini": [
-1,
+2,
 2
 ],
-"profitto": 0.5,
-"provvisorio": true
+"profitto": -0.25
 },
 "Championship|Southampton|West Ham|2026-12-29": {
 "campionato": "Championship",
@@ -1658,8 +1794,7 @@
 1,
 4
 ],
-"profitto": 0.15,
-"provvisorio": true
+"profitto": 0.15
 },
 "Championship|Middlesbrough|Bolton|2026-12-29": {
 "campionato": "Championship",
@@ -1690,8 +1825,7 @@
 2,
 1
 ],
-"profitto": -0.25,
-"provvisorio": true
+"profitto": -0.25
 },
 "Premier League|Everton|Man City|2026-12-29": {
 "campionato": "Premier League",
@@ -1722,8 +1856,7 @@
 0,
 2
 ],
-"profitto": -0.25,
-"provvisorio": true
+"profitto": -0.25
 },
 "Premier League|Crystal Palace|Bournemouth|2026-12-30": {
 "campionato": "Premier League",
@@ -1754,8 +1887,7 @@
 4,
 2
 ],
-"profitto": -0.25,
-"provvisorio": true
+"profitto": -0.25
 }
 },
 "cart_1x2": {
@@ -1814,8 +1946,7 @@
 1,
 2
 ],
-"profitto": -0.25,
-"provvisorio": true
+"profitto": -0.25
 }
 },
 "doppie": {
@@ -2030,7 +2161,7 @@
 "fid": "id1000001872340224",
 "q_ch": 2.3,
 "q_ch_ora": "2026-12-29T17:43+00:00",
-"esito": "vinta",
+"esito": "persa",
 "q_def": true
 },
 {
@@ -2060,14 +2191,13 @@
 "minima": 4.38,
 "stake": 0.1,
 "visto": "2026-12-29T07:41+00:00",
-"esito": "vinta",
+"esito": "persa",
 "q_ch": 3.68,
 "q_def": true,
 "ok": false,
 "pin_ch": 3.926,
 "clv": 0.2226,
-"pagata": 4.8,
-"profitto": 0.38
+"profitto": -0.1
 },
 "doppia||snai.it||Championship|Birmingham|Cardiff|2026-12-29||Championship|Middlesbrough|Bolton|2026-12-29": {
 "k": "doppia||snai.it||Championship|Birmingham|Cardiff|2026-12-29||Championship|Middlesbrough|Bolton|2026-12-29",
@@ -2114,7 +2244,7 @@
 "fid": "id1000001872340224",
 "q_ch": 2.3,
 "q_ch_ora": "2026-12-29T17:43+00:00",
-"esito": "vinta",
+"esito": "persa",
 "q_def": true
 }
 ],
@@ -2862,7 +2992,7 @@
 "fid": "id1000001872340224",
 "q_ch": 2.3,
 "q_ch_ora": "2026-12-29T17:43+00:00",
-"esito": "vinta",
+"esito": "persa",
 "q_def": true
 }
 ],
