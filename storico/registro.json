@@ -718,14 +718,20 @@
 "visto": "2026-12-26T15:52+00:00",
 "fonti": "M",
 "margine": 0.16,
-"esito": null,
+"esito": "persa",
 "k": "Primeira Liga|Estoril|Alverca|2026-12-30|corner_1x2|0.0|1",
 "fid": "id1000023872531092",
 "q_ch": 2.25,
 "q_ch_ora": "2026-12-27T14:53+00:00",
 "pin_ch": 2.132,
 "clv": 0.0552,
-"pin_ch_ora": "2026-12-30T15:06+00:00"
+"pin_ch_ora": "2026-12-30T15:06+00:00",
+"corner": [
+5,
+6
+],
+"profitto": -0.25,
+"provvisorio": true
 },
 "Premier League|Man United|Sunderland|2026-12-30|corner|9.5|over": {
 "campionato": "Premier League",
@@ -743,14 +749,21 @@
 "visto": "2026-12-27T14:53+00:00",
 "fonti": "M",
 "margine": 0.43,
-"esito": null,
+"esito": "persa",
 "k": "Premier League|Man United|Sunderland|2026-12-30|corner|9.5|over",
 "fid": "id1000001772221550",
-"q_ch": 1.85,
-"q_ch_ora": "2026-12-30T15:06+00:00",
+"q_ch": 1.8,
+"q_ch_ora": "2026-12-30T15:54+00:00",
 "pin_ch": 1.978,
 "clv": 0.0617,
-"pin_ch_ora": "2026-12-30T15:06+00:00"
+"pin_ch_ora": "2026-12-30T15:06+00:00",
+"q_def": true,
+"corner": [
+1,
+5
+],
+"profitto": -0.5,
+"provvisorio": true
 },
 "Premier League|Aston Villa|Liverpool|2026-12-30|corner|11.5|under": {
 "campionato": "Premier League",
@@ -768,14 +781,21 @@
 "visto": "2026-12-29T15:05+00:00",
 "fonti": "M",
 "margine": 1.4,
-"esito": null,
+"esito": "persa",
 "k": "Premier League|Aston Villa|Liverpool|2026-12-30|corner|11.5|under",
 "fid": "id1000001772221536",
 "q_ch": 1.57,
-"q_ch_ora": "2026-12-30T15:06+00:00",
+"q_ch_ora": "2026-12-30T13:19+00:00",
 "pin_ch": 1.659,
 "clv": -0.0535,
-"pin_ch_ora": "2026-12-30T15:06+00:00"
+"pin_ch_ora": "2026-12-30T15:06+00:00",
+"q_def": true,
+"corner": [
+9,
+5
+],
+"profitto": -0.5,
+"provvisorio": true
 },
 "Premier League|Aston Villa|Liverpool|2026-12-30|corner|10.5|under": {
 "campionato": "Premier League",
@@ -793,14 +813,21 @@
 "visto": "2026-12-29T15:05+00:00",
 "fonti": "M",
 "margine": 0.4,
-"esito": null,
+"esito": "persa",
 "k": "Premier League|Aston Villa|Liverpool|2026-12-30|corner|10.5|under",
 "fid": "id1000001772221536",
 "q_ch": 1.85,
-"q_ch_ora": "2026-12-30T15:06+00:00",
+"q_ch_ora": "2026-12-30T13:19+00:00",
 "pin_ch": 2.0,
 "clv": -0.075,
-"pin_ch_ora": "2026-12-30T15:06+00:00"
+"pin_ch_ora": "2026-12-30T15:06+00:00",
+"q_def": true,
+"corner": [
+9,
+5
+],
+"profitto": -0.25,
+"provvisorio": true
 },
 "Premier League|Brighton|Man United|2027-01-02|corner_hcp|-0.5|casa": {
 "campionato": "Premier League",
@@ -821,8 +848,11 @@
 "esito": null,
 "k": "Premier League|Brighton|Man United|2027-01-02|corner_hcp|-0.5|casa",
 "fid": "id1000001772221562",
-"q_ch": 1.67,
-"q_ch_ora": "2026-12-30T11:01+00:00"
+"q_ch": 1.57,
+"q_ch_ora": "2026-12-31T07:33+00:00",
+"pin_ch": 1.732,
+"clv": -0.0356,
+"pin_ch_ora": "2026-12-31T07:33+00:00"
 },
 "Premier League|Brighton|Man United|2027-01-02|corner_hcp|-1.5|casa": {
 "campionato": "Premier League",
@@ -843,8 +873,11 @@
 "esito": null,
 "k": "Premier League|Brighton|Man United|2027-01-02|corner_hcp|-1.5|casa",
 "fid": "id1000001772221562",
-"q_ch": 1.98,
-"q_ch_ora": "2026-12-30T11:01+00:00"
+"q_ch": 1.88,
+"q_ch_ora": "2026-12-31T07:33+00:00",
+"pin_ch": 2.066,
+"clv": -0.0415,
+"pin_ch_ora": "2026-12-31T07:33+00:00"
 },
 "Premier League|Brighton|Man United|2027-01-02|corner_1x2|0.0|1": {
 "campionato": "Premier League",
@@ -865,8 +898,11 @@
 "esito": null,
 "k": "Premier League|Brighton|Man United|2027-01-02|corner_1x2|0.0|1",
 "fid": "id1000001772221562",
-"q_ch": 1.67,
-"q_ch_ora": "2026-12-30T11:01+00:00"
+"q_ch": 1.57,
+"q_ch_ora": "2026-12-31T07:33+00:00",
+"pin_ch": 1.701,
+"clv": -0.018,
+"pin_ch_ora": "2026-12-31T07:33+00:00"
 },
 "Premier League|Arsenal|Ipswich|2027-01-02|corner_casa|7.5|over": {
 "campionato": "Premier League",
@@ -887,8 +923,11 @@
 "esito": null,
 "k": "Premier League|Arsenal|Ipswich|2027-01-02|corner_casa|7.5|over",
 "fid": "id1000001772221556",
-"q_ch": 2.5,
-"q_ch_ora": "2026-12-30T11:01+00:00"
+"q_ch": 2.1,
+"q_ch_ora": "2026-12-31T07:33+00:00",
+"pin_ch": 2.255,
+"clv": 0.1088,
+"pin_ch_ora": "2026-12-31T07:33+00:00"
 },
 "Premier League|Brentford|Crystal Palace|2027-01-02|corner_hcp|-2.5|ospite": {
 "campionato": "Premier League",
@@ -909,8 +948,11 @@
 "esito": null,
 "k": "Premier League|Brentford|Crystal Palace|2027-01-02|corner_hcp|-2.5|ospite",
 "fid": "id1000001772221560",
-"q_ch": 1.9,
-"q_ch_ora": "2026-12-30T11:01+00:00"
+"q_ch": 1.95,
+"q_ch_ora": "2026-12-31T07:33+00:00",
+"pin_ch": 2.195,
+"clv": -0.1344,
+"pin_ch_ora": "2026-12-31T07:33+00:00"
 },
 "Championship|Norwich|Lincoln|2027-01-01|corner|9.5|over": {
 "campionato": "Championship",
@@ -931,8 +973,8 @@
 "esito": null,
 "k": "Championship|Norwich|Lincoln|2027-01-01|corner|9.5|over",
 "fid": "id1000001872340260",
-"q_ch": 1.85,
-"q_ch_ora": "2026-12-30T15:06+00:00"
+"q_ch": 1.72,
+"q_ch_ora": "2026-12-31T07:33+00:00"
 }
 },
 "versione": 2,
@@ -1701,12 +1743,19 @@
 "accordo": true,
 "stake": 0.25,
 "visto": "2026-12-30T11:01+00:00",
-"esito": null,
+"esito": "persa",
 "fid": "id1000001772221540",
 "q_ch": 4.25,
-"q_ch_ora": "2026-12-30T15:06+00:00",
+"q_ch_ora": "2026-12-30T18:53+00:00",
 "pin_ch": 3.712,
-"clv": 0.1448
+"clv": 0.1448,
+"q_def": true,
+"cartellini": [
+4,
+2
+],
+"profitto": -0.25,
+"provvisorio": true
 }
 },
 "cart_1x2": {
