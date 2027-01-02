@@ -845,10 +845,10 @@
 "k": "Premier League|Brighton|Man United|2027-01-02|corner_hcp|-0.5|casa",
 "fid": "id1000001772221562",
 "q_ch": 1.48,
-"q_ch_ora": "2027-01-02T10:31+00:00",
+"q_ch_ora": "2027-01-02T10:53+00:00",
 "pin_ch": 1.648,
 "clv": 0.0132,
-"pin_ch_ora": "2027-01-02T10:31+00:00"
+"pin_ch_ora": "2027-01-02T10:53+00:00"
 },
 "Premier League|Brighton|Man United|2027-01-02|corner_hcp|-1.5|casa": {
 "campionato": "Premier League",
@@ -870,10 +870,10 @@
 "k": "Premier League|Brighton|Man United|2027-01-02|corner_hcp|-1.5|casa",
 "fid": "id1000001772221562",
 "q_ch": 1.75,
-"q_ch_ora": "2027-01-02T10:31+00:00",
+"q_ch_ora": "2027-01-02T10:53+00:00",
 "pin_ch": 1.93,
 "clv": 0.0257,
-"pin_ch_ora": "2027-01-02T10:31+00:00"
+"pin_ch_ora": "2027-01-02T10:53+00:00"
 },
 "Premier League|Brighton|Man United|2027-01-02|corner_1x2|0.0|1": {
 "campionato": "Premier League",
@@ -895,10 +895,10 @@
 "k": "Premier League|Brighton|Man United|2027-01-02|corner_1x2|0.0|1",
 "fid": "id1000001772221562",
 "q_ch": 1.48,
-"q_ch_ora": "2027-01-02T10:31+00:00",
+"q_ch_ora": "2027-01-02T10:53+00:00",
 "pin_ch": 1.609,
-"clv": 0.0377,
-"pin_ch_ora": "2027-01-02T10:31+00:00"
+"clv": 0.0376,
+"pin_ch_ora": "2027-01-02T10:53+00:00"
 },
 "Premier League|Arsenal|Ipswich|2027-01-02|corner_casa|7.5|over": {
 "campionato": "Premier League",
@@ -920,10 +920,10 @@
 "k": "Premier League|Arsenal|Ipswich|2027-01-02|corner_casa|7.5|over",
 "fid": "id1000001772221556",
 "q_ch": 2.2,
-"q_ch_ora": "2027-01-02T10:31+00:00",
-"pin_ch": 2.291,
-"clv": 0.0915,
-"pin_ch_ora": "2027-01-02T10:31+00:00"
+"q_ch_ora": "2027-01-02T10:53+00:00",
+"pin_ch": 2.304,
+"clv": 0.0853,
+"pin_ch_ora": "2027-01-02T10:53+00:00"
 },
 "Premier League|Brentford|Crystal Palace|2027-01-02|corner_hcp|-2.5|ospite": {
 "campionato": "Premier League",
@@ -945,10 +945,10 @@
 "k": "Premier League|Brentford|Crystal Palace|2027-01-02|corner_hcp|-2.5|ospite",
 "fid": "id1000001772221560",
 "q_ch": 2.0,
-"q_ch_ora": "2027-01-02T10:31+00:00",
+"q_ch_ora": "2027-01-02T10:53+00:00",
 "pin_ch": 2.257,
 "clv": -0.1583,
-"pin_ch_ora": "2027-01-02T10:31+00:00"
+"pin_ch_ora": "2027-01-02T10:53+00:00"
 },
 "Championship|Norwich|Lincoln|2027-01-01|corner|9.5|over": {
 "campionato": "Championship",
@@ -1002,10 +1002,10 @@
 "k": "Serie A|Torino|Venezia|2027-01-02|corner_1x2|0.0|1",
 "fid": "id1000002371945524",
 "q_ch": 1.75,
-"q_ch_ora": "2027-01-02T10:31+00:00",
+"q_ch_ora": "2027-01-02T10:53+00:00",
 "pin_ch": 1.712,
 "clv": 0.0806,
-"pin_ch_ora": "2027-01-02T10:31+00:00"
+"pin_ch_ora": "2027-01-02T10:53+00:00"
 },
 "League One|Stockport|Burton|2027-01-02|corner|9.5|over": {
 "campionato": "League One",
@@ -1027,10 +1027,10 @@
 "k": "League One|Stockport|Burton|2027-01-02|corner|9.5|over",
 "fid": "id1000002472341568",
 "q_ch": 1.75,
-"q_ch_ora": "2027-01-02T10:31+00:00",
+"q_ch_ora": "2027-01-02T10:53+00:00",
 "pin_ch": 1.814,
 "clv": -0.0076,
-"pin_ch_ora": "2027-01-02T10:31+00:00"
+"pin_ch_ora": "2027-01-02T10:53+00:00"
 },
 "League One|Stockport|Burton|2027-01-02|corner|10.5|over": {
 "campionato": "League One",
@@ -1052,10 +1052,10 @@
 "k": "League One|Stockport|Burton|2027-01-02|corner|10.5|over",
 "fid": "id1000002472341568",
 "q_ch": 2.2,
-"q_ch_ora": "2027-01-02T10:31+00:00",
+"q_ch_ora": "2027-01-02T10:53+00:00",
 "pin_ch": 2.261,
 "clv": -0.027,
-"pin_ch_ora": "2027-01-02T10:31+00:00"
+"pin_ch_ora": "2027-01-02T10:53+00:00"
 },
 "Serie A|Parma|Napoli|2027-01-03|corner_casa|3.5|over": {
 "campionato": "Serie A",
@@ -1077,10 +1077,10 @@
 "k": "Serie A|Parma|Napoli|2027-01-03|corner_casa|3.5|over",
 "fid": "id1000002371945520",
 "q_ch": 2.0,
-"q_ch_ora": "2027-01-02T10:31+00:00",
+"q_ch_ora": "2027-01-02T10:53+00:00",
 "pin_ch": 2.055,
 "clv": 0.0705,
-"pin_ch_ora": "2027-01-02T10:31+00:00"
+"pin_ch_ora": "2027-01-02T10:53+00:00"
 },
 "Serie A|Torino|Venezia|2027-01-02|corner_ospite|4.5|under": {
 "campionato": "Serie A",
@@ -1101,11 +1101,11 @@
 "esito": null,
 "k": "Serie A|Torino|Venezia|2027-01-02|corner_ospite|4.5|under",
 "fid": "id1000002371945524",
-"q_ch": 1.57,
-"q_ch_ora": "2027-01-02T10:31+00:00",
-"pin_ch": 1.575,
-"clv": 0.0922,
-"pin_ch_ora": "2027-01-02T10:31+00:00"
+"q_ch": 1.62,
+"q_ch_ora": "2027-01-02T10:53+00:00",
+"pin_ch": 1.58,
+"clv": 0.0886,
+"pin_ch_ora": "2027-01-02T10:53+00:00"
 },
 "League One|Leyton Orient|Oxford|2027-01-01|corner|10.5|under": {
 "campionato": "League One",
@@ -1223,11 +1223,11 @@
 "esito": null,
 "k": "Serie A|Cagliari|Genoa|2027-01-02|corner_1x2|0.0|1",
 "fid": "id1000002371945510",
-"q_ch": 2.1,
-"q_ch_ora": "2027-01-02T10:31+00:00",
+"q_ch": 2.0,
+"q_ch_ora": "2027-01-02T10:53+00:00",
 "pin_ch": 2.022,
 "clv": 0.0634,
-"pin_ch_ora": "2027-01-02T10:31+00:00"
+"pin_ch_ora": "2027-01-02T10:53+00:00"
 }
 },
 "versione": 2,
@@ -1420,10 +1420,10 @@
 "k": "corner_1x2|Serie A|Torino|Venezia|2027-01-02",
 "fid": "id1000002371945524",
 "q_ch": 1.75,
-"q_ch_ora": "2027-01-02T10:31+00:00",
+"q_ch_ora": "2027-01-02T10:53+00:00",
 "pin_ch": 1.712,
 "clv": 0.0514,
-"pin_ch_ora": "2027-01-02T10:31+00:00"
+"pin_ch_ora": "2027-01-02T10:53+00:00"
 },
 "Premier League|Brighton|Man United|2027-01-02": {
 "campionato": "Premier League",
@@ -1442,10 +1442,10 @@
 "k": "corner_1x2|Premier League|Brighton|Man United|2027-01-02",
 "fid": "id1000001772221562",
 "q_ch": 1.67,
-"q_ch_ora": "2027-01-02T10:31+00:00",
+"q_ch_ora": "2027-01-02T10:53+00:00",
 "pin_ch": 1.609,
-"clv": 0.0377,
-"pin_ch_ora": "2027-01-02T10:31+00:00"
+"clv": 0.0376,
+"pin_ch_ora": "2027-01-02T10:53+00:00"
 }
 },
 "candidato_hcp": {},
@@ -2164,7 +2164,7 @@
 "esito": null,
 "fid": "id1000001772221572",
 "q_ch": 4.5,
-"q_ch_ora": "2027-01-02T10:31+00:00",
+"q_ch_ora": "2027-01-02T10:53+00:00",
 "pin_ch": 3.857,
 "clv": 0.2317
 },
@@ -2189,9 +2189,9 @@
 "esito": null,
 "fid": "id1000002371945510",
 "q_ch": 3.95,
-"q_ch_ora": "2027-01-02T10:31+00:00",
-"pin_ch": 3.569,
-"clv": 0.1768
+"q_ch_ora": "2027-01-02T10:53+00:00",
+"pin_ch": 3.774,
+"clv": 0.1129
 },
 "Premier League|Arsenal|Ipswich|2027-01-02": {
 "campionato": "Premier League",
@@ -2214,7 +2214,7 @@
 "esito": null,
 "fid": "id1000001772221556",
 "q_ch": 3.1,
-"q_ch_ora": "2027-01-02T10:31+00:00",
+"q_ch_ora": "2027-01-02T10:53+00:00",
 "pin_ch": 3.027,
 "clv": 0.0736
 },
@@ -2238,10 +2238,10 @@
 "visto": "2027-01-02T07:19+00:00",
 "esito": null,
 "fid": "id1000001772221568",
-"q_ch": 2.5,
-"q_ch_ora": "2027-01-02T10:31+00:00",
-"pin_ch": 2.376,
-"clv": 0.0941
+"q_ch": 2.25,
+"q_ch_ora": "2027-01-02T10:53+00:00",
+"pin_ch": 2.408,
+"clv": 0.0797
 },
 "Serie A|Fiorentina|Lazio|2027-01-02": {
 "campionato": "Serie A",
@@ -2264,7 +2264,9 @@
 "esito": null,
 "fid": "id1000002371945514",
 "q_ch": 3.8,
-"q_ch_ora": "2027-01-02T10:31+00:00"
+"q_ch_ora": "2027-01-02T10:53+00:00",
+"pin_ch": 3.48,
+"clv": 0.0921
 },
 "La Liga 2|Girona|Sabadell|2027-01-02": {
 "campionato": "La Liga 2",
@@ -2287,7 +2289,9 @@
 "esito": null,
 "fid": "id1000005472477722",
 "q_ch": 3.95,
-"q_ch_ora": "2027-01-02T10:31+00:00"
+"q_ch_ora": "2027-01-02T10:53+00:00",
+"pin_ch": 3.59,
+"clv": 0.1004
 }
 },
 "cart_1x2": {
@@ -3617,8 +3621,8 @@
 "test": false,
 "book": "snai.it",
 "fid": "id1000001772221568",
-"q_ch": 2.5,
-"q_ch_ora": "2027-01-02T10:31+00:00",
+"q_ch": 2.25,
+"q_ch_ora": "2027-01-02T10:53+00:00",
 "esito": null
 },
 {
@@ -3638,7 +3642,7 @@
 "book": "snai.it",
 "fid": "id1000001772221572",
 "q_ch": 4.5,
-"q_ch_ora": "2027-01-02T10:31+00:00",
+"q_ch_ora": "2027-01-02T10:53+00:00",
 "esito": null
 }
 ],
@@ -3648,11 +3652,11 @@
 "stake": 0.1,
 "visto": "2027-01-02T07:19+00:00",
 "esito": null,
-"q_ch": 11.25,
+"q_ch": 10.12,
 "q_def": false,
 "ok": false,
-"pin_ch": 9.164,
-"clv": 0.2767
+"pin_ch": 9.288,
+"clv": 0.2597
 },
 "doppiatest||snai.it||Premier League|Arsenal|Ipswich|2027-01-02||Premier League|Liverpool|Coventry|2027-01-02": {
 "k": "doppiatest||snai.it||Premier League|Arsenal|Ipswich|2027-01-02||Premier League|Liverpool|Coventry|2027-01-02",
@@ -3676,8 +3680,8 @@
 "test": false,
 "book": "snai.it",
 "fid": "id1000001772221568",
-"q_ch": 2.5,
-"q_ch_ora": "2027-01-02T10:31+00:00",
+"q_ch": 2.25,
+"q_ch_ora": "2027-01-02T10:53+00:00",
 "esito": null
 },
 {
@@ -3697,7 +3701,7 @@
 "book": "snai.it",
 "fid": "id1000001772221556",
 "q_ch": 3.1,
-"q_ch_ora": "2027-01-02T10:31+00:00",
+"q_ch_ora": "2027-01-02T10:53+00:00",
 "esito": null
 }
 ],
@@ -3707,11 +3711,11 @@
 "stake": 0.1,
 "visto": "2027-01-02T07:19+00:00",
 "esito": null,
-"q_ch": 7.75,
+"q_ch": 6.98,
 "q_def": false,
 "ok": false,
-"pin_ch": 7.192,
-"clv": 0.1749
+"pin_ch": 7.289,
+"clv": 0.1593
 },
 "doppiatest||snai.it||Premier League|Arsenal|Ipswich|2027-01-02||Premier League|Nott'm Forest|Fulham|2027-01-02": {
 "k": "doppiatest||snai.it||Premier League|Arsenal|Ipswich|2027-01-02||Premier League|Nott'm Forest|Fulham|2027-01-02",
@@ -3736,7 +3740,7 @@
 "book": "snai.it",
 "fid": "id1000001772221572",
 "q_ch": 4.5,
-"q_ch_ora": "2027-01-02T10:31+00:00",
+"q_ch_ora": "2027-01-02T10:53+00:00",
 "esito": null
 },
 {
@@ -3756,7 +3760,7 @@
 "book": "snai.it",
 "fid": "id1000001772221556",
 "q_ch": 3.1,
-"q_ch_ora": "2027-01-02T10:31+00:00",
+"q_ch_ora": "2027-01-02T10:53+00:00",
 "esito": null
 }
 ],
@@ -3795,7 +3799,7 @@
 "book": "eurobet.it",
 "fid": "id1000002371945510",
 "q_ch": 3.95,
-"q_ch_ora": "2027-01-02T10:31+00:00",
+"q_ch_ora": "2027-01-02T10:53+00:00",
 "esito": null
 },
 {
@@ -3815,7 +3819,7 @@
 "book": "eurobet.it",
 "fid": "id1000005472477722",
 "q_ch": 3.95,
-"q_ch_ora": "2027-01-02T10:31+00:00",
+"q_ch_ora": "2027-01-02T10:53+00:00",
 "esito": null
 }
 ],
@@ -3827,7 +3831,9 @@
 "esito": null,
 "q_ch": 15.6,
 "q_def": false,
-"ok": true
+"ok": false,
+"pin_ch": 13.549,
+"clv": 0.1514
 }
 },
 "cart_betaland": {}
