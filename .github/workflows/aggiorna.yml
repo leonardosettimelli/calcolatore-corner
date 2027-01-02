@@ -6,6 +6,8 @@ on:
     # Il Mac ne avvia altri 5 dopo aver letto Betaland (6, 10, 14, 18, 22): in tutto 8 al giorno, circa ogni 2 ore.
     # Al massimo 18 richieste OddsPapi l'uno = circa 4.400 al mese su 5.000: non aggiungerne altri.
     - cron: "17 6,10,14 * * *"
+    # Riserva: se il Mac è spento prende il posto dei suoi 5 avvii; se il Mac ha già aggiornato si ferma subito (lavoro "serve").
+    - cron: "25 5,9,13,17,21 * * *"
   workflow_dispatch:          # pulsante "Run workflow" per aggiornare a mano
     inputs:
       test_notifica:
@@ -14,17 +16,39 @@ on:
         default: false
 
 permissions:
+  actions: read        # per vedere se il Mac ha già aggiornato
   contents: write      # serve per salvare il registro dei conteggi
   pages: write
   id-token: write
 
-concurrency:
-  group: pages
-  cancel-in-progress: true
-
 jobs:
-  aggiorna:
+  serve:
     runs-on: ubuntu-latest
+    outputs:
+      vai: ${{ steps.c.outputs.vai }}
+    steps:
+      - id: c
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ORARIO: ${{ github.event.schedule }}
+        run: |
+          vai=si
+          if [ "$ORARIO" = "25 5,9,13,17,21 * * *" ]; then
+            da=$(date -u -d '100 minutes ago' +%Y-%m-%dT%H:%M:%SZ)
+            n=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/aggiorna.yml/runs?per_page=20" \
+              --jq "[.workflow_runs[] | select(.id != $GITHUB_RUN_ID and .created_at >= \"$da\" and (.status != \"completed\" or .conclusion == \"success\"))] | length") || n=0
+            echo "aggiornamenti negli ultimi 100 minuti: $n"
+            [ "$n" = 0 ] || vai=no
+          fi
+          echo "vai=$vai" >> "$GITHUB_OUTPUT"
+
+  aggiorna:
+    needs: serve
+    if: needs.serve.outputs.vai == 'si'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: pages
+      cancel-in-progress: true
     environment:
       name: github-pages
       url: ${{ steps.pubblica.outputs.page_url }}
