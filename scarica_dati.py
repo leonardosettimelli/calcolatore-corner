@@ -11,6 +11,7 @@ Output (nella cartella "dati/"):
 """
 import io
 import os
+import time
 
 import numpy as np
 import pandas as pd
@@ -119,7 +120,11 @@ def main():
     blocchi = []
     for div, nome in CAMPIONATI.items():
         for stagione in STAGIONI:
-            grezzo = scarica(div, stagione)
+            for prova in range(3):       # a volte il file arriva vuoto: si riprova
+                grezzo = scarica(div, stagione)
+                if grezzo is not None and not grezzo.empty:
+                    break
+                time.sleep(5)
             if grezzo is None or grezzo.empty:
                 print(f"  ! {nome} {stagione}: file vuoto o mancante")
                 continue
